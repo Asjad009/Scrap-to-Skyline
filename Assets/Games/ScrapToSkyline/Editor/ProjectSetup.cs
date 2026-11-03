@@ -236,16 +236,18 @@ namespace Games.ScrapToSkyline.Editor
             BuildOptions options = BuildOptions.CompressWithLz4;
             if (development)
                 options |= BuildOptions.Development | BuildOptions.ConnectWithProfiler;
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            string outputPath = $"Builds/{configuration}/ScrapToSkyline.apk";
+            // The profile overload preserves its texture subtarget. Passing an explicit
+            // BuildPlayerOptions.target without a subtarget resets the profile to Generic.
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions
             {
-                scenes = new[] { BootstrapPath, YardPath },
-                target = BuildTarget.Android,
-                locationPathName = $"Builds/{configuration}/ScrapToSkyline.apk",
+                buildProfile = profile,
+                locationPathName = outputPath,
                 options = options
             });
-            Debug.Log($"STS_BUILD_RESULT: {configuration}: {report.summary.result}; {report.summary.totalSize} bytes.");
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"{configuration} failed with {report.summary.totalErrors} errors.");
+            Debug.Log($"STS_BUILD_RESULT: {configuration}: {report.summary.result}; APK {new FileInfo(outputPath).Length} bytes; Unity report total {report.summary.totalSize} bytes.");
         }
     }
 }

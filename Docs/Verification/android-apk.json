@@ -1,0 +1,67 @@
+{
+  "verified_utc": "2026-11-03T17:31:28.384438+00:00",
+  "artifact": "Builds/Android_Development/ScrapToSkyline.apk",
+  "source_commit": "31d8e087eb237bc1d132561f079848cef7d99bfd",
+  "source_sha256": {
+    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "60839435b4eb13983d5d8efbd2143c91c4f0dfd014fdf9f15b8778f6e652be3e",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/GameBootstrap.cs": "122551c3ce9b4e28774c9c46817fc63df387deda3dda633e43631512cb4bf5ea",
+    "Assets/Tests/PlayMode/BootstrapTests.cs": "1a4983a3d928c077b7b62360fb1eef7001576c1e843440edd92eb504683bc84f"
+  },
+  "size_bytes": 35715573,
+  "sha256": "67179d17bd4db3471d8ebf9384f627b13ea4879ea5c35444ffa5924eecfc1db7",
+  "apk_entries_uncompressed_bytes": 103770656,
+  "uncompressed_archive_is_not_installed_size": true,
+  "package": "com.asjad.scraptoskyline.dev",
+  "version_name": "0.0.1",
+  "version_code": 1,
+  "min_sdk": 26,
+  "target_sdk": 36,
+  "gles_requirement": "3.1",
+  "portrait_feature": true,
+  "native_abis": [
+    "arm64-v8a"
+  ],
+  "il2cpp_library_present": true,
+  "archive_valid": true,
+  "signature_v2_verified": true,
+  "permissions": [
+    "android.permission.INTERNET"
+  ],
+  "development_build": true,
+  "native_profiles_after_build": {
+    "Android_Development": {
+      "m_Development": 1,
+      "m_ConnectProfiler": 1,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0
+    },
+    "Android_ReleaseLike": {
+      "m_Development": 0,
+      "m_ConnectProfiler": 0,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0
+    }
+  },
+  "profile_etc2_preserved_after_build": true,
+  "installed_on_device": false,
+  "emulator_tested": false,
+  "physical_device_tested": false,
+  "build_log": "Logs/android-development-build-profile.log",
+  "initial_build_before_profile_fix": {
+    "artifact": "Builds/Android_Development/ScrapToSkyline.apk",
+    "source_commit": "d9ab4ad",
+    "size_bytes": 34910056,
+    "sha256": "b15b57db977f6cf102b7242bc98f0499c0ff3aaffcb00e5138fddda60721b11a",
+    "native_abis": [
+      "arm64-v8a"
+    ],
+    "archive_valid": true,
+    "development_build": true,
+    "installed_on_device": false,
+    "emulator_tested": false,
+    "physical_device_tested": false,
+    "build_log": "Logs/android-development-build.log"
+  }
+}

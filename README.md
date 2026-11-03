@@ -37,4 +37,4 @@ For local APK builds, start with `-batchmode -quit -buildTarget Android -project
 
 Outputs stay in ignored `Builds/Android_Development/` or `Builds/Android_ReleaseLike/`. These are reproducible build configurations in one project. Never pass test-assembly build flags to ordinary APK builds. The development-only app ID is `com.asjad.scraptoskyline.dev`; production identity/signing/Play configuration remain undecided.
 
-See [BUILD_REPORT.md](BUILD_REPORT.md), [AUTOMATION_REPORT.md](AUTOMATION_REPORT.md) and [Android testing plan](Docs/ANDROID_TEST_PLAN.md) for actual results and coverage limits. All scene geometry/materials are original greybox prototypes, not final assets.
+See [BUILD_REPORT.md](BUILD_REPORT.md), [AUTOMATION_REPORT.md](AUTOMATION_REPORT.md) and [Android testing plan](Docs/ANDROID_TEST_PLAN.md) for actual results and coverage limits. Scene geometry uses Unity primitives and a project-authored greybox material. [Asset register](Docs/ASSET_REGISTER.md) records their prototype status and source.

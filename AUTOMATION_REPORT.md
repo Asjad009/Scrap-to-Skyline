@@ -9,3 +9,7 @@
 - `Docs/Verification/supplied-file-hashes.json`: point-in-time SHA-256 baseline for supplied files. PROJECT_STATUS.md is intentionally updated; compare all other supplied sources/archive unchanged. Original status is preserved in local Git/history and the marked historical section.
 
 Commands and prerequisites are in README.md. Successful process launch is not successful setup/build/test; use exit status, complete logs and test results. Native profiles and build commands use one Unity project; ordinary test assemblies do not ship.
+
+The development command is verified through a successful APK build, package/ABI/signature/ZIP inspection, and post-build ETC2 checks. ReleaseLike is configured but not built. `BuildPlayerWithProfileOptions` consumes the profile's target/subtarget and scene list; the earlier explicit-target overload reset the texture subtarget and was corrected (SETUP-003). This matches [Unity 6.6 subtarget API guidance](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/buildplayeroptions/subtarget).
+
+Additional checks executed: paired .meta files, assembly GUID resolution, normal-player test/editor exclusion, original supplied-file hashes and authored source/document whitespace. Unity-generated YAML's empty-field trailing spaces are preserved; it is not rewritten to satisfy authored-text formatting rules. `.utmp/` is a generated Android/CMake build cache and is ignored alongside Library/Logs/Builds and signing files. Receipts are in `Docs/Verification/`; full logs remain local under ignored `Logs/`.

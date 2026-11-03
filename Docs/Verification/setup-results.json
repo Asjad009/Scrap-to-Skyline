@@ -36,7 +36,10 @@
     "Logs/playmode-results.xml",
     "Logs/android-profiles.log",
     "Logs/android-profile-discovery.log",
-    "Logs/android-profiles-final.log"
+    "Logs/android-profiles-final.log",
+    "Logs/android-development-build.log",
+    "Logs/android-development-build-profile.log",
+    "Docs/Verification/android-apk.json"
   ],
   "physical_device_tested": false,
   "emulator_tested": false,
@@ -64,7 +67,7 @@
     }
   ],
   "source_sha256": {
-    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "8c9c4804969e55e22b86c0f410fc555b7cf28d4dca0659fae208a0426061ce38",
+    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "60839435b4eb13983d5d8efbd2143c91c4f0dfd014fdf9f15b8778f6e652be3e",
     "Assets/Games/ScrapToSkyline/Runtime/Composition/GameBootstrap.cs": "122551c3ce9b4e28774c9c46817fc63df387deda3dda633e43631512cb4bf5ea",
     "Assets/Tests/PlayMode/BootstrapTests.cs": "1a4983a3d928c077b7b62360fb1eef7001576c1e843440edd92eb504683bc84f"
   },
@@ -95,7 +98,10 @@
   "normal_player_assembly_check": {
     "runtime_present": true,
     "editor_and_test_assemblies_absent": true,
-    "player_compilation_path": "Library/Bee/artifacts/1300b0aPDev.dag"
+    "player_compilation_path": "Library/Bee/PlayerScriptAssemblies"
   },
-  "staged_cache_and_signing_exclusions_valid": true
+  "staged_cache_and_signing_exclusions_valid": true,
+  "runtime_and_test_sources_unchanged_since_playmode_pass": true,
+  "verified_build_source_commit": "31d8e087eb237bc1d132561f079848cef7d99bfd",
+  "android_development_apk_verified": true
 }

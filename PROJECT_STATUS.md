@@ -38,14 +38,14 @@ The ZIP and its aggregate reading copy remain historical and unchanged. Its arch
 | Local Git | Completed: main branch, Unity exclusions, line-ending rules; no remote/push. Commit author explicitly Codex; global identity unchanged. |
 | M1a.1 root project | Completed and verified for current source: pinned Editor/dependencies/lock, root URP project, successful Editor and Android-target compilation. Bootstrap/setup/test assemblies added only where consumed; unused Studio modules are deferred. No reusable Core is claimed implemented. |
 | M1a.2 baseline/scenes | Completed and verified: setup exits 0; Bootstrap → Yard_001 and repeated startup pass the PlayMode test (1/1). Native Android_Development/Android_ReleaseLike profiles verified with distinct diagnostic flags and ETC2. Portrait, minimal mobile URP, Player/WorldObstacle collision mask, layers 8–12, ARM64/IL2CPP and approved dev ID recorded in settings. |
-| M1a.3 Android smoke | Partially implemented: development APK build in progress; physical installation/cold-start is blocked by unconfirmed device access. BUILD_REPORT.md records actual outcomes. |
+| M1a.3 Android smoke | Partially implemented: development APK built and verified (35,715,573 bytes; ARM64/IL2CPP; approved ID; API 26/36; ES 3.1; signature/ZIP integrity pass). ETC2 preserved after build. Physical installation/cold-start remains blocked by unconfirmed device access; BUILD_REPORT.md and JSON receipt contain exact evidence. |
 | M1b–M4b gameplay | Not started. No movement, collection, inventory, recipes, save system, UI/replay, audio, events or reusable Core has been claimed complete. |
 | M5–M10 | Not started: observation, polish, economy/services, cohorts, release and post-launch work remain gated. |
 
 ## Execution plan and blockers
 
 1. Editor setup/compile and bootstrap/duplicate-root PlayMode proof are complete; retain their logs/results.
-2. Android tools and both native profiles are verified. Finish the plain ARM64 development APK attempt and record actual artifact/errors.
+2. Android tools, both native profiles and the plain ARM64 development APK are verified; source fix commit `31d8e08` and full artifact receipt are recorded in BUILD_REPORT.md. Setup defects SETUP-001–003 are verified/closed.
 3. Execute best-effort preliminary tests when compatible emulator access exists. No emulator or image installation is implied by the plan.
 4. Complete M1a on a named physical Android phone when available. Do not call a build or Editor pass physical smoke acceptance; follow M1b only after the approved preceding gate is met.
 

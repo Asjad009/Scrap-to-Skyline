@@ -1,6 +1,6 @@
 # Performance report
 
-3 November 2026. **Not started: no performance measurements.** The runtime frame-rate setting is a 30 fps target, not measured performance. TESTING_GUIDE §§8–9 controls budgets and profiling methods.
+3 November 2026. **Runtime profiling not started.** The runtime frame-rate setting is a 30 fps target, not measured performance. TESTING_GUIDE §§8–9 controls budgets and profiling methods.
 
 | Environment | Result |
 |---|---|
@@ -9,5 +9,6 @@
 | Android release-like build | No profile. |
 | Emulator | No run; would be preliminary compatibility only. |
 | Physical Android | No confirmed devices or measurements. |
+| Artifact size only | Compressed development smoke APK: 35,715,573 bytes (34.06 MiB), verified from the actual file. This empty-yard build is not the final gameplay/art workload. Hash/evidence in BUILD_REPORT.md. |
 
 No FPS, CPU/GPU timing, PSS, draw-call/triangle, GC, startup, build-size improvement or thermal claim is made. Capture separate evidence for each build/device when the workload exists.

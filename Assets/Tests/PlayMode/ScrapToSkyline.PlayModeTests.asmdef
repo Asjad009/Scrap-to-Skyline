@@ -1,0 +1,10 @@
+{
+  "name": "ScrapToSkyline.PlayModeTests",
+  "rootNamespace": "Games.ScrapToSkyline.Tests",
+  "references": [
+    "GUID:f879f7f5dd624688ae3148ac236e71ca"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

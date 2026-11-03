@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-03",
+  "editor": "6000.6.7f1",
+  "supplied_sources_unchanged": {
+    "ASSET_PRODUCTION_PLAN.md": true,
+    "DEVELOPMENT_ROADMAP.md": true,
+    "FINAL_AUDIT_REPORT.md": true,
+    "Game_Studio_Phase_1.md": true,
+    "MONETIZATION_PLAN.md": true,
+    "PROJECT_SETUP_BLUEPRINT.md": true,
+    "RELEASE_PUBLISHING_PLAN.md": true,
+    "Scrap_to_Skyline_Design_v1.zip": true,
+    "TECHNICAL_ARCHITECTURE.md": true,
+    "TESTING_GUIDE.md": true
+  },
+  "status_intentionally_updated": true,
+  "playmode": {
+    "result": "Passed",
+    "total": "1",
+    "passed": "1",
+    "failed": "0",
+    "skipped": "0",
+    "duration": "0.453448"
+  },
+  "tests": [
+    {
+      "name": "Games.ScrapToSkyline.Tests.BootstrapTests.BootstrapLoadsYardAndSurvivesRepeatedStartup",
+      "result": "Passed"
+    }
+  ],
+  "evidence": [
+    "Logs/initial-import.log",
+    "Logs/project-setup.log",
+    "Logs/project-setup-fixed.log",
+    "Logs/playmode-tests.log",
+    "Logs/playmode-results.xml",
+    "Logs/android-profiles.log",
+    "Logs/android-profile-discovery.log",
+    "Logs/android-profiles-final.log"
+  ],
+  "physical_device_tested": false,
+  "emulator_tested": false,
+  "asset_meta_pairs_valid": true,
+  "assembly_reference_check": [
+    {
+      "name": "ScrapToSkyline.Editor",
+      "references": [
+        "GUID:f879f7f5dd624688ae3148ac236e71ca",
+        "Unity.RenderPipelines.Universal.Runtime"
+      ],
+      "test_only": false
+    },
+    {
+      "name": "ScrapToSkyline.Runtime",
+      "references": [],
+      "test_only": false
+    },
+    {
+      "name": "ScrapToSkyline.PlayModeTests",
+      "references": [
+        "GUID:f879f7f5dd624688ae3148ac236e71ca"
+      ],
+      "test_only": true
+    }
+  ],
+  "source_sha256": {
+    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "8c9c4804969e55e22b86c0f410fc555b7cf28d4dca0659fae208a0426061ce38",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/GameBootstrap.cs": "122551c3ce9b4e28774c9c46817fc63df387deda3dda633e43631512cb4bf5ea",
+    "Assets/Tests/PlayMode/BootstrapTests.cs": "1a4983a3d928c077b7b62360fb1eef7001576c1e843440edd92eb504683bc84f"
+  },
+  "native_profiles": {
+    "Android_Development": {
+      "m_Development": 1,
+      "m_ConnectProfiler": 1,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0
+    },
+    "Android_ReleaseLike": {
+      "m_Development": 0,
+      "m_ConnectProfiler": 0,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0
+    }
+  },
+  "android_toolchain": {
+    "ndk": "27.2.12479018",
+    "jdk": "17.0.18+8",
+    "sdk_build_tools": "36.0.0",
+    "adb": "37.0.1-15733141",
+    "target_api": 36,
+    "min_api": 26
+  },
+  "normal_player_assembly_check": {
+    "runtime_present": true,
+    "editor_and_test_assemblies_absent": true,
+    "player_compilation_path": "Library/Bee/artifacts/1300b0aPDev.dag"
+  },
+  "staged_cache_and_signing_exclusions_valid": true
+}

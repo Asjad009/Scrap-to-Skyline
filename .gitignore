@@ -1,0 +1,36 @@
+# Unity caches and local output
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/MemoryCaptures/
+/Recordings/
+
+# Generated IDE state
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.suo
+
+# Signing and local credentials
+*.keystore
+*.jks
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+*.local.secrets.json
+
+# OS and source-tool backup files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.blend1
+*.blend2

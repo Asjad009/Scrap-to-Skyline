@@ -1,4 +1,61 @@
-# Scrap to Skyline — Project status
+# Scrap to Skyline — Current development status
+
+Updated: 3 November 2026. Continue in `C:\Users\adf11\Downloads\game`; this is the existing repository and Unity project root.
+
+## Current authority and decisions
+
+- The current implementation request authorizes readiness/setup and approved P0 development here. FINAL_AUDIT_REPORT §1 confirms completed planning and earlier design/architecture/structure approvals. Do not repeat those phases or treat old pending-approval headings as new gates.
+- The new brief explicitly selects **Unity 6.6**, superseding the plans' Unity 6.3 LTS version choice. Installed/pinned Editor: **6000.6.7f1 (b22767f04f04)**. Other architecture contracts remain unchanged.
+- Owner explicitly approved Android Build Support with matching SDK/NDK/OpenJDK, the required URP/Input System/uGUI/TMP/Test Framework packages, Visual Studio integration and their transitive dependencies. No unrelated software/SDK/asset installation is authorized.
+- After reviewing the documented owner/game identity, proposed `com.asjad.scraptoskyline.dev`; owner replied “wo karru jo best h” (use best judgment). Use it only for local development. Product name: Scrap to Skyline. Asjad is the owner namespace; no legal studio brand or production identity has been invented.
+- No physical phone model or emulator is confirmed. Prepare preliminary Editor/emulator checks while retaining physical-device acceptance gates. No Play Store setup, remote upload, paid service or publication is authorized.
+
+## Source-of-truth map
+
+| Decision | Controlling source |
+|---|---|
+| Current authorization/version/dependencies/test identity | Latest owner instructions above; this current status records them |
+| Approved gameplay/recipes/controls/replay/accent | ZIP entry `Scrap_to_Skyline_Design_v1/GAME_DESIGN_DOCUMENT.md` v0.1 |
+| Modules, composition, interaction and two-slot transactions | Root `TECHNICAL_ARCHITECTURE.md` v0.2, especially explicit boundaries, scene lifecycle and persistence sections |
+| Folders, ownership, naming and Android setup | Root `PROJECT_SETUP_BLUEPRINT.md` v0.1; create folders/assemblies as files actually need them |
+| Execution order and acceptance | Root `DEVELOPMENT_ROADMAP.md` v0.2, M0 then M1a–M4b; no gate bypass |
+| Art/source/license budgets and greybox status | Root `ASSET_PRODUCTION_PLAN.md` v0.1 |
+| Tests, severities and performance acceptance | Root `TESTING_GUIDE.md` v0.2; new `Docs/ANDROID_TEST_PLAN.md` supplements preliminary testing |
+| P0 local events/no ads and later economy/privacy | Root `MONETIZATION_PLAN.md` v0.2 |
+| Later signing/store/release gates | Root `RELEASE_PUBLISHING_PLAN.md` v0.1 |
+| Audit findings / stale handoff reconciliation | Unchanged `FINAL_AUDIT_REPORT.md`, AUD-01–12 |
+| Stable content IDs/tuning, reuse and coding discipline | ZIP entries `GAME_THEME_CONFIGURATION.md`, `REUSABLE_FRAMEWORK.md`, `CODING_RULES.md` |
+| Historical design research | `Game_Studio_Phase_1.md`; does not override the selected GDD |
+
+The ZIP and its aggregate reading copy remain historical and unchanged. Its architecture v0.1 is superseded: implement alternating checksum/revision save slots and a separate Continue transaction from root v0.2. The explicit later scope defers functional upgrades; the older module summary does not authorize them in P0/P1. Original images/concept board are absent; no claim to have reviewed them in this session.
+
+## Current implementation and evidence
+
+| Area | State / evidence |
+|---|---|
+| Preservation | Completed and verified: local baseline commit `fe3e967` contains all supplied files; SHA-256 snapshot `Docs/Verification/supplied-file-hashes.json`. Existing subject documents/ZIP preserved; this status receives the current update. |
+| Environment review | Completed and verified for installed tools, including editor-matched Android Build Support, SDK/NDK/OpenJDK; see `Docs/ENVIRONMENT_REPORT.md`. Owner approved the Windows prompt directly. |
+| Local Git | Completed: main branch, Unity exclusions, line-ending rules; no remote/push. Commit author explicitly Codex; global identity unchanged. |
+| M1a.1 root project | Completed and verified for current source: pinned Editor/dependencies/lock, root URP project, successful Editor and Android-target compilation. Bootstrap/setup/test assemblies added only where consumed; unused Studio modules are deferred. No reusable Core is claimed implemented. |
+| M1a.2 baseline/scenes | Completed and verified: setup exits 0; Bootstrap → Yard_001 and repeated startup pass the PlayMode test (1/1). Native Android_Development/Android_ReleaseLike profiles verified with distinct diagnostic flags and ETC2. Portrait, minimal mobile URP, Player/WorldObstacle collision mask, layers 8–12, ARM64/IL2CPP and approved dev ID recorded in settings. |
+| M1a.3 Android smoke | Partially implemented: development APK build in progress; physical installation/cold-start is blocked by unconfirmed device access. BUILD_REPORT.md records actual outcomes. |
+| M1b–M4b gameplay | Not started. No movement, collection, inventory, recipes, save system, UI/replay, audio, events or reusable Core has been claimed complete. |
+| M5–M10 | Not started: observation, polish, economy/services, cohorts, release and post-launch work remain gated. |
+
+## Execution plan and blockers
+
+1. Editor setup/compile and bootstrap/duplicate-root PlayMode proof are complete; retain their logs/results.
+2. Android tools and both native profiles are verified. Finish the plain ARM64 development APK attempt and record actual artifact/errors.
+3. Execute best-effort preliminary tests when compatible emulator access exists. No emulator or image installation is implied by the plan.
+4. Complete M1a on a named physical Android phone when available. Do not call a build or Editor pass physical smoke acceptance; follow M1b only after the approved preceding gate is met.
+
+Remaining decisions stay at their relevant audit gates: OS backup/transfer policy (AUD-06); mixed newer-schema slot precedence before M2b (AUD-08); frame-time precision before M4b (AUD-05); production art/language choices before their slice; P0→P1 rewards/telemetry/privacy/providers before M7; production identity/signing/release later. None licenses speculative systems or changes approved mechanics.
+
+## Historical migration snapshot
+
+The following original review is preserved as dated history. Its “awaiting instruction/approval” and “no Unity/Git” statements describe the earlier migration, not current authorization or implementation.
+
+# Scrap to Skyline — Project status (historical)
 
 Reviewed: 3 November 2026. Documentation migration review only; awaiting the owner's next instruction.
 

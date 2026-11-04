@@ -4,6 +4,8 @@ Updated: 4 November 2026. Continue in `C:\Users\adf11\Downloads\game`; this is t
 
 M2a handover completed in this existing repository. Recovered the original clean `m2a-inventory-collection` branch at `48a717fd537cafdbaeda9beb7df93cac2fcce12b` from `C:\Users\adf11\.copilot\copilot-worktrees\Scrap-to-Skyline\asjad009-scaling-fishstick` through a verified Git bundle. Local `main` remains at `e197796`; no push, merge or history rewrite. The owner's handover authorizes M2a Editor integration/validation; M2b remains out of scope and physical Android acceptance remains pending.
 
+Latest request completed: independent review/evidence audit, a development APK from unchanged runtime source `c12b7ad`, and `Docs/M2A_DEVICE_ACCEPTANCE.md`. Android build and packaging checks pass; fresh ADB query lists zero devices. Three review findings remain open (M2A-007–009); no physical result or full gameplay acceptance is claimed.
+
 ## Current authority and decisions
 
 - The current implementation request authorizes readiness/setup and approved P0 development here. FINAL_AUDIT_REPORT §1 confirms completed planning and earlier design/architecture/structure approvals. Do not repeat those phases or treat old pending-approval headings as new gates.
@@ -43,6 +45,7 @@ The ZIP and its aggregate reading copy remain historical and unchanged. Its arch
 | M1a.3 Android smoke | Partially implemented: development APK built and verified (35,715,573 bytes; ARM64/IL2CPP; approved ID; API 26/36; ES 3.1; signature/ZIP integrity pass). ETC2 preserved after build. Physical installation/cold-start remains blocked by unconfirmed device access; BUILD_REPORT.md and JSON receipt contain exact evidence. |
 | M1b Editor slice | Completed and verified within the owner-approved Editor scope: worker/cart proxies, combined CharacterController, reusable Studio input/movement/camera, perimeter collision and prototype pause/resume. Final PlayMode suite **4 passed / 0 failed**, including tall-portrait corner framing/escape, UI priority, focus/resume/new press, touch ownership and bootstrap reload. `Logs/m1b-verified.log` exits 0; receipt `Docs/Verification/m1b-editor.json`. No M1b Android build or physical acceptance. |
 | M2a inventory/collection | **EDITOR VERIFIED:** actual Yard_001 saves M2aBlockout, WoodSupply, MetalSupply, ReturnPad, collector/feedback, scanner and empty stack anchor with serialized references. Core build: 0 warnings/errors. EditMode **6/6**, PlayMode **12/12**, exit 0, including reopen/repair/idempotence and all four M1 regressions. Receipt: `Docs/Verification/m2a-editor.json`. No Android/device acceptance claim. |
+| M2a Android development | **BUILD VERIFIED:** source `c12b7ad`, Unity build exit 0; APK 49,719,100 bytes (47.42 MiB), ARM64/IL2CPP, API 26/36, portrait/ES 3.1, development/profiler enabled. CRC/signature/manifest/M2a metadata and profile preservation checks pass. Receipt: `Docs/Verification/m2a-android-apk.json`. No phone install or performance result; known review findings remain open. |
 | M2b–M4b gameplay | Not started: bench objective, persistence, recipes, complete UI/replay, audio, events and final reusable systems. |
 | M5–M10 | Not started: observation, polish, economy/services, cohorts, release and post-launch work remain gated. |
 
@@ -53,7 +56,14 @@ The ZIP and its aggregate reading copy remain historical and unchanged. Its arch
 3. Execute best-effort preliminary tests when compatible emulator access exists. No emulator or image installation is implied by the plan.
 4. Complete the M1a smoke install/cold-start and M1b device-facing checks on named compatible phones when available. The approved sequencing exception covers the verified Editor M1b slice; physical acceptance remains open.
 
-4 November scope: the latest handover explicitly authorizes finishing M2a serialized integration and Editor validation. This is verified; it does not grant physical acceptance or authorize M2b. Phone acceptance, manual touch feel/traversal, device safe areas and Android lifecycle remain pending. The on-disk APK remains the 3 November M1a snapshot; no M2a APK was built.
+4 November scope: the handover authorizes M2a serialized integration/Editor validation; the follow-up authorizes review, a development APK and device-acceptance preparation. These preparation results do not grant physical acceptance or authorize M2b. The primary APK now contains M2a source `c12b7ad`; the old M1a artifact is archived at `Builds/M1a_31d8e08/ScrapToSkyline.apk`. Phone acceptance, manual visual/touch/traversal, safe areas, lifecycle and performance remain pending.
+
+## M2a device-acceptance preparation — 4 November 2026
+
+- Independently rechecked source/lifecycle/scene/build configuration and verified every recorded source/result/log hash in the Editor receipt. Existing 6/6 EditMode and 12/12 PlayMode results were reused because runtime source is unchanged; no fresh phone test is implied.
+- Development build exits 0. APK SHA-256: `43f2df215542b76e918b91d9ef04679cefc330f5d8914aafb168a27113e0649a`. Main remains unchanged. No gameplay code, dependency, test, scene or build-profile revision was made for this task.
+- Open P2 findings: some pickup visuals inherit flattened supply scales and sit inside opaque bases; full-cart feedback only logs; a direct oversized bulk-add command overflows the Core count. Ordinary scanner collection adds one and does not reach that overflow. Details/proposed fixes: `Docs/M2A_REVIEW.md`. APK availability is not closure of these issues.
+- Checklist covers launch, movement/touch, camera, both materials, capacity, feedback, return, replenishment, stability, FPS/PSS and pause/resume. Every physical row is NOT RUN; performance NOT MEASURED. Current ADB device count is zero. M2b remains out of scope.
 
 ## M2a integration completion — 4 November 2026
 

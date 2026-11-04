@@ -1,5 +1,7 @@
 # Android preliminary and physical-device testing
 
+4 November M2a update: use [M2A_DEVICE_ACCEPTANCE.md](M2A_DEVICE_ACCEPTANCE.md) and the current `Docs/Verification/m2a-android-apk.json` receipt for the built development APK from `c12b7ad`. Build/packaging checks passed; device count is zero and all physical cases remain NOT RUN. [M2A_REVIEW.md](M2A_REVIEW.md) records open findings. The earlier general plan below remains historical context; Android modules are installed and no new installation is needed for this build.
+
 3 November 2026. Supplements the existing [TESTING_GUIDE.md](../TESTING_GUIDE.md); its case IDs and acceptance gates remain authoritative. No physical phones or emulator instance have been confirmed. No device results are claimed.
 
 ## Preliminary checks now

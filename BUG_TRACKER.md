@@ -38,4 +38,14 @@ Targets/risks from FINAL_AUDIT_REPORT are not automatically runtime bugs. Record
 | M2A-006 | Stack-anchor helper creates an unintended cube/collider; scanner mask/supply parent rely on runtime defaults. | Verified/closed: empty transform anchor, explicit saved bindings, static and Editor tests pass. |
 | TEST-003 | Authored yard scanner consumes isolated fixtures at the origin; stack assertion precedes deferred destruction; recollection assumes one overlap. | Verified/closed: distant fixtures, synchronized collider transforms, frame-end wait and item-accounting assertion. Final PlayMode 12/12; failed-run XML retained. |
 
-No M2a Android build, physical lifecycle/performance, manual visual/touch/traversal acceptance is certified. Full-cart feedback retains its existing console-log prototype. M2b is not started.
+M2a Android development packaging is now verified from source `c12b7ad`; physical lifecycle/performance and manual visual/touch/traversal acceptance remain unverified. Full-cart feedback retains its console-log prototype. M2b is not started.
+
+## 4 November — Independent device-preparation review
+
+| ID | Trigger / actual | Severity / state / evidence |
+|---|---|---|
+| M2A-007 | SupplyZone parents/scales pickups under a y=0.35 base and puts their local center at y=0.25: world pickup top 0.13125 is below opaque base top 0.175. Each front-row center pickup is fully inside the base. | P2 / open visual/readability defect. Static transform/dimension/material proof in `Docs/M2A_REVIEW.md`; no screenshot/device observation claimed. Use unscaled anchor/separate base and test visible routes. |
+| M2A-008 | Full-cart ReportFull only Debug.Logs; no visible/audio/haptic cue informs the player. | P2 / open user-facing feedback gap. Existing Editor pass covers log throttling only; device checklist separates diagnostics from the absent player cue. |
+| M2A-009 | Add 1 wood, then int.MaxValue wood through InventoryModel.TryAdd: capacity comparison overflows and accepts; Total/Wood become -2147483648. | P2 / open domain-bound defect, directly reproduced from actual Core source. Not reachable through current one-item CollectService caller. Use remaining-capacity comparison and reject-large-amount regression before claiming integer-bound coverage. |
+
+No newly confirmed P0/P1 current-pickup-path failure was established; this is not proof of physical reliability or final acceptance. The APK intentionally retains the reviewed source, including these open issues. Receipt: `Docs/Verification/m2a-android-apk.json`; device count 0; no install/physical pass.

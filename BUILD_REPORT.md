@@ -1,6 +1,26 @@
 # Build and test report
 
-## 4 November — Editor-only M1b
+## 4 November — M2a development APK and independent review
+
+Built the unchanged gameplay source at `c12b7ad5b108562e24e6a051e8843d0942b73972` on `m2a-inventory-collection`. All 37 hashes in the Editor receipt match before/after the build; retained EditMode 6/6, PlayMode 12/12 and four M1 passes remain valid for that exact source. Those suites were not rerun during this packaging task.
+
+| Check | Actual result |
+|---|---|
+| Unity Android build | **Succeeded, exit 0**, Unity 6000.6.7f1; `ProjectSetup.BuildDevelopment`, native Android_Development profile. Log: `Logs/m2a-android-development-build.log`. |
+| APK | `Builds/Android_Development/ScrapToSkyline.apk`, **49,719,100 bytes (47.42 MiB)**; SHA-256 `43f2df215542b76e918b91d9ef04679cefc330f5d8914aafb168a27113e0649a`. |
+| Archive / signature | ZIP CRC integrity passes; apksigner exits 0, v2 signature verifies with one Android Debug signer. Certificate SHA-256 matches the preserved M1a APK. |
+| Identity / manifest | AAPT2 exits 0: `com.asjad.scraptoskyline.dev`, version 0.0.1/code 1, min API 26, target/compile API 36, portrait, OpenGL ES 3.1, debuggable. INTERNET is the only declared permission. |
+| Native/runtime content | ARM64 only; libil2cpp.so present. APK metadata contains all eight M2a Core/collection/return types and the three diagnostic log markers. Player assembly manifest excludes project Editor/test assemblies, NUnit and Unity test runners. Unity Collections' shipped internal helper assemblies with Tests in their names are listed separately in the receipt. |
+| Scene inclusion | Build log imports/opens the saved Yard_001 and reports it as Level 1. Saved scene source hash matches the reviewed integration. The compressed shipped scene binary was not parsed independently. |
+| Build configuration | Development/profiler on, deep profiling/script debugging off. Both native profiles retain ETC2 (5), APK output and their original diagnostic settings; no tracked Unity source/settings changed. |
+| Size interpretation | ZIP entries expand to 103,879,450 bytes; Unity report total is 691,923,610 bytes. Neither is installed size, PSS or measured runtime memory. Compressed APK is below the existing 100 MB prototype target. |
+| Device / performance | Fresh ADB query lists **0 devices**. No installation, launch, touch, manual route, lifecycle, FPS/frame-time, PSS or thermal result. Release-like APK not rebuilt. |
+
+Receipt: `Docs/Verification/m2a-android-apk.json`. Review: `Docs/M2A_REVIEW.md`. Practical checklist: `Docs/M2A_DEVICE_ACCEPTANCE.md` (all device rows NOT RUN). Runtime source was intentionally kept at the requested commit; no M2b work, push or merge.
+
+Review findings remain open: M2A-007 (some pickup visuals embedded in supply bases), M2A-008 (full-cart feedback is log-only), M2A-009 (reproduced oversized bulk-add integer overflow; not reachable through the current one-item scanner). No newly confirmed P0/P1 failure through ordinary collection was established; this is not complete gameplay acceptance. The build log retains nonfatal licensing-token refresh and shutdown Curl diagnostics; entitlement resolution, build and process exit succeeded. No claim of a completely warning-free Android log is made.
+
+## 4 November — Historical Editor-only M1b snapshot
 
 Owner approved Editor-only joystick/cart/camera work while physical acceptance remains pending. Added an original primitive blockout, one combined CharacterController, Studio pointer/movement/camera components, safe-area prototype pause/resume and one EventSystem. Fixed a portrait corner clipping defect by expanding horizontal follow bounds while retaining fixed rotation/zoom.
 
@@ -10,7 +30,7 @@ Owner approved Editor-only joystick/cart/camera work while physical acceptance r
 - Earlier failures retained: `m1b-playmode.xml` (1/4), input diagnostic (queued events filtered by unfocused Editor), `m1b-playmode-focused.xml` (3/4; focus test needed Resume), `m1b-portrait.xml` (3/4; actual camera clipping). Test fixture temporarily routes synthetic input to the Game view and restores settings. Production focus cancellation remains enabled.
 - Optional screenshot helper failed compilation because ScreenCapture is not an enabled module (`Logs/m1b-final.log`). Removed that helper; no new package installed. Final suite compiles/passes. No screenshot/manual visual QA or device result is claimed.
 
-No Android build was produced for M1b. The artifact below remains the verified M1a snapshot. M1a/M1b physical acceptance and later gameplay gates remain open; inventory, collection, objectives and saves are not implemented.
+At that point no Android build had been produced for M1b; the recorded artifact was the M1a snapshot, before inventory/collection implementation. The newer M2a APK and its current limitations are recorded above. Physical acceptance remains open.
 
 ## 3 November — M1a build snapshot
 
@@ -33,9 +53,9 @@ Resume verification, 4 November 2026: existing APK hash/size still match the rec
 
 Exact direct package requests and resolved transitive versions are in `Packages/manifest.json` / `Packages/packages-lock.json`. Temporary test ID: `com.asjad.scraptoskyline.dev`; no production signing or publishing configured. APK outputs/logs are ignored local artifacts.
 
-## Current development artifact
+## Historical M1a development artifact
 
-- Path: `Builds/Android_Development/ScrapToSkyline.apk`.
+- Archived path: `Builds/M1a_31d8e08/ScrapToSkyline.apk`; original output was `Builds/Android_Development/ScrapToSkyline.apk`, now occupied by the M2a build above. Old artifact hash verified before archival.
 - SHA-256: `67179d17bd4db3471d8ebf9384f627b13ea4879ea5c35444ffa5924eecfc1db7`.
 - Inspected with the installed AAPT2/apksigner: app label Scrap to Skyline, ID `com.asjad.scraptoskyline.dev`, version 0.0.1/code 1, minimum API 26, target/compile API 36, portrait feature, OpenGL ES 3.1 requirement.
 - ZIP integrity passes; only `arm64-v8a` native libraries, including `libil2cpp.so`; v2 APK signature verifies with one signer. Normal player compilation excludes project Editor/test assemblies and Unity test runners.

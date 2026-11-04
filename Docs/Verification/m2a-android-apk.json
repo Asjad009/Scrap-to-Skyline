@@ -1,0 +1,222 @@
+{
+  "verified_utc": "2026-11-04T08:27:31.988317+00:00",
+  "classification": "ANDROID BUILD VERIFIED; PHYSICAL DEVICE NOT TESTED",
+  "branch": "m2a-inventory-collection",
+  "source_commit": "c12b7ad5b108562e24e6a051e8843d0942b73972",
+  "source_sha256": {
+    "Assets/Games/ScrapToSkyline/Content/Scenes/Yard_001.unity": "2b02489d9bd3e6cfb4ea7e31f73adc1f2c30f6ea72b1e8770c129ff0e5e8842a",
+    "Assets/Games/ScrapToSkyline/Content/Scenes/Yard_001.unity.meta": "c73e0b40a1938a9b3b469ca73b8f59d1c367f502fe4724e886d3650512d4f37f",
+    "Assets/Games/ScrapToSkyline/Editor/M2aSetup.cs": "43bfbca12d60481b24074ddcc236dd30889ba3c5c7831a41a3036e9141dd5144",
+    "Assets/Games/ScrapToSkyline/Editor/MovementSetup.cs": "cbec49fb5f876addc263500edafb2c412b1d389079500d2855e2e74d8ddf642b",
+    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "e65a5583528f88a384aabe07b1a428c967562ee35e343a0ef3e914dd1c8d8cc0",
+    "Assets/Games/ScrapToSkyline/Editor/ScrapToSkyline.Editor.asmdef": "bffa9e9688e83c5a8b65d10067e7e20e45fa91fcd56ec5fd666b4bf51fb197b7",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/GameBootstrap.cs": "122551c3ce9b4e28774c9c46817fc63df387deda3dda633e43631512cb4bf5ea",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/YardControls.cs": "bea0adf7dd53dee8862ddfa695b308f1532bbde4a36a4b76905310f5b9676e39",
+    "Assets/Games/ScrapToSkyline/Runtime/Gameplay/ReturnPad.cs": "4912c5ed12785c1ccad8f0c508348889e5a317db8b2ee5b06917936cf90ceca9",
+    "Assets/Games/ScrapToSkyline/Runtime/ScrapToSkyline.Runtime.asmdef": "5c76440ebbc5a866aeba9c76ca4cc1e3864ee6187605bea537be7606e4f08c41",
+    "Assets/Studio/Core/Inventory/InventoryChange.cs": "77cb19cabb09d4be1c956bd947e5fb6a8f02718584c4d13844a9374c8a9bc39d",
+    "Assets/Studio/Core/Inventory/InventoryModel.cs": "ef43bf61ebeb29e47bf2f00fe2fa5023b5e2fc236b9bbf78db7f366cee7343bf",
+    "Assets/Studio/Core/Inventory/MaterialType.cs": "bced7102033f1a10dbe06c3a4ddef49aa1710a9f03164cbdcce087bb5a524e90",
+    "Assets/Studio/Core/Studio.Core.asmdef": "da1308f3003963beffd3c184bb671585504c97cbd34146d82a3e18c79209bf5e",
+    "Assets/Studio/UnityRuntime/Camera/FollowCameraRig.cs": "9cd8b4b12b90d1ef96d213b24eaf21aa0a62c689dcaaf2bced20385a913dce0b",
+    "Assets/Studio/UnityRuntime/Collection/CollectService.cs": "ab6691a9edbb490a42aa3f521e0523934f5da5189cfb39f82ae5d7dc1d8b0f61",
+    "Assets/Studio/UnityRuntime/Collection/FullCartFeedback.cs": "d6fb83f4dd995758a57a56da60f58ef34049215100f7ad04c90af8b847711fa8",
+    "Assets/Studio/UnityRuntime/Collection/InventoryStackPresenter.cs": "8a1846591499b7e9a40bfb6bbc8ae6adc337a830583430c72d45a42c3a1f57b5",
+    "Assets/Studio/UnityRuntime/Collection/MaterialPickup.cs": "9391129522b25a80b2883f4be3713b2d0ee4655cb645ad0faa9418ba5f1b11a5",
+    "Assets/Studio/UnityRuntime/Collection/PickupScanner.cs": "bf1cd20e02b18b3df919684955cf6087bca385a1d220587b9b1c705f7ed14703",
+    "Assets/Studio/UnityRuntime/Collection/SupplyZone.cs": "5fca896276448b87a9c44dd01fb040758db8956d69042ee0f2c715d0ff4a605f",
+    "Assets/Studio/UnityRuntime/Input/PointerInputAdapter.cs": "187bebd86b80b61e75d1812cf48bb6c97674447f83598d05b82e2c1ddc57ca97",
+    "Assets/Studio/UnityRuntime/Movement/MovementMotor.cs": "87969c2ba89f73b2f8c8337d9d8b4228fb7577615485c768e1a3cad6d0a36ac4",
+    "Assets/Studio/UnityRuntime/Studio.UnityRuntime.asmdef": "213415a6e70328ac1685c5391c348fcb6709f3a03ef5ffc81984915bb2419d31",
+    "Assets/Tests/EditMode/Core/InventoryModelTests.cs": "b8de2653b452ee856c2de8545547cdc8a403307d9c509f1ffcca9c458f1db9fd",
+    "Assets/Tests/EditMode/Core/Studio.Core.Tests.asmdef": "7fd8821127b44ad4332aef6d45c379244272cc768e70e3806f3bd906cc86d7d9",
+    "Assets/Tests/EditMode/M2aSceneIntegrationTests.cs": "b963733e273d944cea352bf7e4ae1a384750c095ea34bba09936ea2ef7350348",
+    "Assets/Tests/EditMode/ScrapToSkyline.EditorTests.asmdef": "1c9d794fe600d570da0c0164c1f913eeaa628452b26db195335ac8138be8fc07",
+    "Assets/Tests/PlayMode/BootstrapTests.cs": "1a4983a3d928c077b7b62360fb1eef7001576c1e843440edd92eb504683bc84f",
+    "Assets/Tests/PlayMode/M2aCollectionTests.cs": "55da4a88959f46b4e9c6177eebabc782141b332f129adcaa715c13da919e669f",
+    "Assets/Tests/PlayMode/M2aYardTests.cs": "f8302733601ce6923dc1d4b9fbcecbfd57d5775d6f4a7fdc41ca2bf89707150f",
+    "Assets/Tests/PlayMode/MovementTests.cs": "c29a894219be5f8c6e2c9ef104ce8abaca47b857b5a7d254456f4c6c427756a5",
+    "Assets/Tests/PlayMode/ScrapToSkyline.PlayModeTests.asmdef": "589b0cd2a59932aa0265311f3a1087a2c387245299a6d876e2a4df16424b0999",
+    "Packages/manifest.json": "86a48098f6418bf322857ae408ce052edd9973e52c4d5757c1bb9fdf93dbfb71",
+    "Packages/packages-lock.json": "26804e413a23c89254d110b95359eb7f900dba11644e71cc6477614eac6b21e0",
+    "ProjectSettings/ProjectVersion.txt": "3eced9ed41159163054650f608db424646bf10cec5a40218e286b4db5ba0cb34",
+    "ProjectSettings/TagManager.asset": "9322148a848c1b358a0fbafa60c928405e1494eb7f71faffc3e2044b613cbc88"
+  },
+  "source_hashes_match_before_and_after_build": true,
+  "editor_evidence": {
+    "receipt": "Docs/Verification/m2a-editor.json",
+    "receipt_sha256": "763fb8bb9aee5ddead932e34e5ab1f49f637952979aab89e278ba514e9a235e3",
+    "source_hashes_checked": 37,
+    "xml_hashes_match": true,
+    "core_and_setup_log_hashes_match": true,
+    "editmode_passed": 6,
+    "playmode_passed": 12,
+    "m1_regressions_passed": 4,
+    "editor_tests_rerun_this_task": false
+  },
+  "artifact": "Builds/Android_Development/ScrapToSkyline.apk",
+  "size_bytes": 49719100,
+  "size_mib": 47.415828704833984,
+  "sha256": "43f2df215542b76e918b91d9ef04679cefc330f5d8914aafb168a27113e0649a",
+  "apk_entries_uncompressed_bytes": 103879450,
+  "archive_valid": true,
+  "signature": {
+    "apksigner_exit_code": 0,
+    "v2_verified": true,
+    "signer_count": 1,
+    "signer_type": "Android Debug",
+    "certificate_sha256": "0e0dce0f8d4e1f11efc7c0a2193b62ef28451085e1d65c817d600e1e5f414adb",
+    "matches_preserved_m1a_certificate": true
+  },
+  "manifest": {
+    "aapt2_exit_code": 0,
+    "package": "com.asjad.scraptoskyline.dev",
+    "version_name": "0.0.1",
+    "version_code": 1,
+    "min_sdk": 26,
+    "target_sdk": 36,
+    "compile_sdk": 36,
+    "gles_requirement": "3.1",
+    "portrait_activity_orientation": 1,
+    "debuggable": true,
+    "launchable_activity": "com.unity3d.player.UnityPlayerActivity",
+    "permissions": [
+      "android.permission.INTERNET"
+    ]
+  },
+  "native_abis": [
+    "arm64-v8a"
+  ],
+  "il2cpp_library_present": true,
+  "development_build": true,
+  "profiler_enabled_in_apk": true,
+  "m2a_types_present_in_apk_metadata": {
+    "InventoryModel": true,
+    "CollectService": true,
+    "MaterialPickup": true,
+    "PickupScanner": true,
+    "SupplyZone": true,
+    "InventoryStackPresenter": true,
+    "FullCartFeedback": true,
+    "ReturnPad": true
+  },
+  "project_editor_test_and_runner_assemblies_excluded": [
+    "ScrapToSkyline.Editor.dll",
+    "ScrapToSkyline.EditorTests.dll",
+    "ScrapToSkyline.PlayModeTests.dll",
+    "Studio.Core.Tests.dll",
+    "nunit.framework.dll",
+    "UnityEngine.TestRunner.dll",
+    "UnityEditor.TestRunner.dll"
+  ],
+  "unity_package_helpers_with_test_names": [
+    "Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate.dll",
+    "Unity.Collections.Tests.CoreCLR.PrivateJobNested.dll",
+    "Unity.Collections.Tests.CoreCLR.ProtectedJobNested.dll",
+    "Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric.dll"
+  ],
+  "scene_inclusion_evidence": {
+    "build_log_opened_saved_yard": true,
+    "level_1_reported_in_build": true,
+    "bundled_scene_binary_parsed": false
+  },
+  "native_profiles_after_build": {
+    "Android_Development": {
+      "m_Development": 1,
+      "m_ConnectProfiler": 1,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0,
+      "m_BuildWithDeepProfilingSupport": 0
+    },
+    "Android_ReleaseLike": {
+      "m_Development": 0,
+      "m_ConnectProfiler": 0,
+      "m_AllowDebugging": 0,
+      "m_BuildSubtarget": 5,
+      "m_BuildAppBundle": 0,
+      "m_BuildWithDeepProfilingSupport": 0
+    }
+  },
+  "profile_etc2_preserved_after_build": true,
+  "unity": {
+    "version": "6000.6.7f1",
+    "revision": "b22767f04f04",
+    "execute_method": "Games.ScrapToSkyline.Editor.ProjectSetup.BuildDevelopment",
+    "command": "\"C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.7f1\\Editor\\Unity.exe\" -batchmode -nographics -quit -buildTarget Android -projectPath \"C:\\Users\\adf11\\Downloads\\game\" -executeMethod Games.ScrapToSkyline.Editor.ProjectSetup.BuildDevelopment -logFile \"C:\\Users\\adf11\\Downloads\\game\\Logs\\m2a-android-development-build.log\"",
+    "exit_code": 0,
+    "reported_result": "Succeeded",
+    "reported_total_bytes": 691923610,
+    "nonfatal_diagnostics": [
+      "Licensing access-token refresh error followed by successful existing Personal entitlement resolution.",
+      "Curl callback-aborted message during shutdown after build success."
+    ]
+  },
+  "local_evidence": {
+    "Logs/m2a-android-development-build.log": "a322f889d91f1ff4a7d2136cfbfef34fd31f6eac4d888941ddc15b635442d129",
+    "Logs/m2a-android-badging.txt": "78bcb52caa5aec88082db75acab6be6cbc5c3e9b7ff40b7369538019fcdb8677",
+    "Logs/m2a-android-signature.txt": "4dd976d4ea4bc4a7e2cf155af8ec148087a56ceccdea1e54a26282cde9b1e8df",
+    "Logs/m2a-android-manifest.txt": "9ccbd9def17f3f9526f1ba75f755519eab0bf611c97c3f75f07f149e1fd89e9d"
+  },
+  "previous_m1a_artifact": {
+    "archived_at": "Builds/M1a_31d8e08/ScrapToSkyline.apk",
+    "sha256": "67179d17bd4db3471d8ebf9384f627b13ea4879ea5c35444ffa5924eecfc1db7",
+    "original_receipt": "Docs/Verification/android-apk.json"
+  },
+  "review": "Docs/M2A_REVIEW.md",
+  "acceptance_checklist": "Docs/M2A_DEVICE_ACCEPTANCE.md",
+  "known_open_findings": [
+    "M2A-007: flattened supply parent embeds some pickup visuals inside the base.",
+    "M2A-008: full-cart feedback has no player-facing cue; logging only.",
+    "M2A-009: oversized bulk-add integer overflow; not reachable through current one-item scanner."
+  ],
+  "devices": {
+    "listed": 0,
+    "authorized": 0,
+    "installed_on_device": false,
+    "physical_device_tested": false,
+    "emulator_tested": false
+  },
+  "performance": {
+    "fps_measured": false,
+    "frame_pacing_measured": false,
+    "pss_measured": false,
+    "thermal_run": false,
+    "package_size_below_100_decimal_mb_target": true
+  },
+  "release_like_built_this_task": false,
+  "main_preserved_at": "e197796de71afa575bd9c3292d117435d13415b0",
+  "pushed_or_merged": false,
+  "review_probes": {
+    "inventory": {
+      "Finding": "M2A-009",
+      "FirstAmount": 1,
+      "SecondAmount": 2147483647,
+      "FirstAccepted": true,
+      "OversizedAccepted": true,
+      "Total": -2147483648,
+      "Wood": -2147483648,
+      "Capacity": 12,
+      "RuntimeCallerAddsOneOnly": true
+    },
+    "supply_geometry": [
+      {
+        "finding": "M2A-007",
+        "supply": "WoodSupply",
+        "pickupTopY": 0.13124999999999998,
+        "opaqueBaseTopY": 0.175,
+        "frontCenterTokenFullyInsideBase": true,
+        "classification": "Static geometry proof; no rendered or device observation"
+      },
+      {
+        "finding": "M2A-007",
+        "supply": "MetalSupply",
+        "pickupTopY": 0.13124999999999998,
+        "opaqueBaseTopY": 0.175,
+        "frontCenterTokenFullyInsideBase": true,
+        "classification": "Static geometry proof; no rendered or device observation"
+      }
+    ],
+    "feedback_source": "FullCartFeedback.ReportFull only calls Debug.Log; no visible/audio/haptic output."
+  }
+}

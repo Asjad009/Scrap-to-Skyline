@@ -2,6 +2,7 @@
   "name": "Studio.UnityRuntime",
   "rootNamespace": "Studio.Runtime",
   "references": [
+    "GUID:6f7a4e0fa1bb4a9b91d1738a9db7c003",
     "Unity.InputSystem",
     "UnityEngine.UI"
   ]

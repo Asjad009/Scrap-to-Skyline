@@ -1,5 +1,14 @@
 # Development log
 
+## 4 November 2026 — M2a implementation
+
+- Created task branch `m2a-inventory-collection` from the unchanged `main` tip; `main` was not modified.
+- Added the plain `Studio.Core` inventory model with stable Wood/Metal material IDs, nonnegative counts, capacity 12, rejected invalid operations and explicit return results.
+- Added Unity runtime collection components: pickup token reservation, nonallocating scanner, bounded supply respawn, non-authoritative held-stack visuals and rate-limited full-cart feedback.
+- Added game-side return-pad behavior that clears held inventory on entry without charge, plus an Editor-only scene setup method for the existing M1b yard.
+- Added EditMode inventory tests and PlayMode collection/capacity/return tests. No Android test or claim was made.
+- Unity batch setup/test execution is currently blocked by the installed Editor's licensing client: exit 198 reports no valid Unity Editor license. The M2a scene setup method therefore has not been executed in this environment, and M2a remains pending Editor verification.
+
 ## 4 November 2026 — Resume after usage reset
 
 - Resumed the same project from clean commit `85b98a4`; verified the existing APK still matches its recorded SHA-256 and byte length. Retained the successful prior build/test results without repeating unchanged checks.

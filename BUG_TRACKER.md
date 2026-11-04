@@ -20,3 +20,9 @@ Targets/risks from FINAL_AUDIT_REPORT are not automatically runtime bugs. Record
 | TEST-001 | Synthetic mouse/touch presses filtered out by unfocused Editor routing; initial 3 input tests failed. | Fixture corrected to temporarily use Game-view routing/IgnoreFocus and restore settings; movement and touch cases pass in subsequent runs. Diagnostic: `Logs/m1b-input-diagnostic.log`. Production cancellation is unchanged. |
 | M1B-001 | Tall portrait at the northeast corner clips the footprint; viewport edge x=1.05555. | Verified/closed in Editor: horizontal follow bound x=5, zoom/rotation unchanged; corner framing/escape regression passes in `Logs/m1b-verified.xml`. Physical coverage remains pending. |
 | TEST-002 | Optional screenshot helper references an absent ScreenCapture module and fails compilation. | Verified/closed: helper removed without adding packages; final suite compiles and passes 4/4. Initial failure retained in `Logs/m1b-final.log`. |
+
+## 4 November — M2a implementation
+
+| ID | Trigger / actual | State / evidence |
+|---|---|---|
+| ENV-004 | Unity batch setup/test launch cannot acquire the existing Editor entitlement; licensing client reports no valid license and exits 198 before project compilation. | Open environment blocker. `Logs/m2a-setup.log` records the failure. M2a source/tests are present, but Editor scene wiring and test results cannot be claimed until the existing Unity license session is restored. |

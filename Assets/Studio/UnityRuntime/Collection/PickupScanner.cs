@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace Studio.Runtime.Collection
+{
+    public sealed class PickupScanner : MonoBehaviour
+    {
+        [SerializeField] private CollectService _collector;
+        [SerializeField] private float _radius = 0.8f;
+        [SerializeField] private float _scanInterval = 0.05f;
+        [SerializeField] private LayerMask _pickupMask;
+        private readonly Collider[] _hits = new Collider[32];
+        private float _nextScan;
+
+        private void Awake()
+        {
+            if (_pickupMask.value == 0)
+                _pickupMask = 1 << LayerMask.NameToLayer("PickupQuery");
+        }
+
+        private void Update()
+        {
+            if (Time.time < _nextScan || _collector == null)
+                return;
+            _nextScan = Time.time + _scanInterval;
+            int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _radius, _hits, _pickupMask);
+            for (int i = 0; i < hitCount; i++)
+            {
+                MaterialPickup pickup = _hits[i].GetComponentInParent<MaterialPickup>();
+                if (pickup != null)
+                    _collector.TryCollect(pickup);
+            }
+        }
+    }
+}

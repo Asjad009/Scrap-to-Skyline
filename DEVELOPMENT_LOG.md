@@ -1,5 +1,14 @@
 # Development log
 
+## 4 November 2026 — Close the three M2a P2 findings
+
+- Started clean at `677dc28` on the existing `m2a-inventory-collection` branch; main remains `e197796`. Restricted implementation to M2A-007–009 and focused regression coverage; no dependency or M1 movement/camera change.
+- Saved a unit-world-scale PickupAnchor under each flattened supply base, placing pickup bottoms 0.05 units above the base top. Left SupplyZone pooling/replenishment logic and PickupQuery assignment unchanged. Saved a fixed-text, non-raycasting full-cart banner under the existing MovementUI SafeArea with serialized collector/feedback references; retained 0.75-second rate limiting, reused the same banner while full, added unscaled two-second expiry and dismissal when cargo is returned. No runtime UI construction or per-notification string/coroutine was introduced; existing throttled logging remains.
+- Replaced the overflow-prone addition in the capacity check with a remaining-capacity comparison. Direct reproduction now returns Accepted=false for add(1 wood), then add(int.MaxValue wood); Total/Wood remain 1 and capacity stays 12. Added empty/partly full/full/cross-material rejection cases and exact remaining-capacity coverage.
+- Core .NET Standard 2.1 build: **0 warnings, 0 errors**, exit 0 (`Logs/m2a-p2-core-build.log`). Unity M2a setup/save exit 0 (`Logs/m2a-p2-setup.log`). EditMode **14 passed/0 failed**, exit 0 (`Logs/m2a-p2-editmode.xml`): nine Core cases and five scene/layout cases, including reference repair/idempotence/reopen and portrait sizes 320×568, 360×800, 1080×2400.
+- Full PlayMode **13 passed/0 failed**, exit 0 (`Logs/m2a-p2-playmode.xml`), including all four M1 regressions. Saved-yard collection validates collider/renderer clearance on all six pickups per source before/after refill, full-cart UI display and return dismissal; a focused test confirms throttling, object reuse and expiry while timeScale=0. Static serialization resolves 328 local references/24 external GUIDs across 160 records/34 objects, preserving original M1 data except additive lists. Whitespace normalization changes no deserialized values; git diff --check passes.
+- Current receipt: `Docs/Verification/m2a-p2-fixes.json`; updated status/tracker/review and clarified the earlier APK/checklist. No physical Android test, device performance result, APK rebuild or M2b work. The 49,719,100-byte APK still packages c12b7ad and excludes these fixes. No push/merge; commit stays on the existing M2a branch.
+
 ## 4 November 2026 — M2a development APK and device checklist
 
 - Started clean on `m2a-inventory-collection` at `c12b7ad5b108562e24e6a051e8843d0942b73972`; main is still `e197796`. Fresh review checked the existing M2a implementation and all 37 hashes/NUnit XML/Core/setup log evidence in `m2a-editor.json`. No mismatch; retained 6 EditMode and 12 PlayMode passes (including four M1 cases) were reused without rerunning unchanged source.

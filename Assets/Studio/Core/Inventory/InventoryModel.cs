@@ -32,7 +32,7 @@ namespace Studio.Core.Inventory
                 return new InventoryChange(false, 0, "Material is not supported.");
             if (amount <= 0)
                 return new InventoryChange(false, 0, "Amount must be positive.");
-            if (Total + amount > Capacity)
+            if (amount > Capacity - Total)
                 return new InventoryChange(false, 0, "Inventory capacity is full.");
 
             _counts[(int)material] += amount;

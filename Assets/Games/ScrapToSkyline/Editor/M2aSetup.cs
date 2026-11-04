@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Games.ScrapToSkyline.Editor
 {
@@ -31,6 +32,14 @@ namespace Games.ScrapToSkyline.Editor
             FullCartFeedback feedback = GetOrAdd<FullCartFeedback>(root);
             collector.Configure(feedback);
             SetReference(collector, "_feedback", feedback);
+            GameObject movementUI = GameObject.Find("MovementUI");
+            Transform safeArea = movementUI != null ? movementUI.transform.Find("SafeArea") : null;
+            if (safeArea == null)
+                throw new InvalidOperationException("M1b safe-area UI is required before M2a setup.");
+            GameObject notification = ConfigureFullCartNotification(safeArea);
+            feedback.Configure(collector, notification);
+            SetReference(feedback, "_collector", collector);
+            SetReference(feedback, "_notification", notification);
 
             PickupScanner scanner = GetOrAdd<PickupScanner>(player);
             scanner.Configure(collector);
@@ -69,12 +78,63 @@ namespace Games.ScrapToSkyline.Editor
             value.transform.position = position;
             value.transform.localScale = new Vector3(2.4f, 0.35f, 1.8f);
             SupplyZone supply = GetOrAdd<SupplyZone>(value);
+            // Keep the authored base dimensions while spawning full-size pickups
+            // above its top, independent of the base's flattened transform.
+            Transform pickupAnchor = FindOrCreateChild(value.transform, "PickupAnchor").transform;
+            pickupAnchor.localPosition = new Vector3(0f, 0.1f / value.transform.localScale.y, 0f);
+            pickupAnchor.localRotation = Quaternion.identity;
+            pickupAnchor.localScale = new Vector3(1f / value.transform.localScale.x,
+                1f / value.transform.localScale.y, 1f / value.transform.localScale.z);
             SerializedObject data = new SerializedObject(supply);
             data.FindProperty("_material").intValue = (int)material;
             data.FindProperty("_startingCount").intValue = 6;
             data.FindProperty("_respawnSeconds").floatValue = 2f;
-            data.FindProperty("_pickupParent").objectReferenceValue = value.transform;
+            data.FindProperty("_pickupParent").objectReferenceValue = pickupAnchor;
             data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject ConfigureFullCartNotification(Transform safeArea)
+        {
+            GameObject banner = FindOrCreateRect(safeArea, "FullCartNotification");
+            RectTransform rect = banner.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(-32f, 80f);
+            rect.anchoredPosition = new Vector2(0f, -100f);
+            Image background = GetOrAdd<Image>(banner);
+            background.color = new Color(0.08f, 0.12f, 0.16f, 0.96f);
+            background.raycastTarget = false;
+
+            GameObject label = FindOrCreateRect(banner.transform, "Message");
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.one * 8f;
+            labelRect.offsetMax = Vector2.one * -8f;
+            Text text = GetOrAdd<Text>(label);
+            text.text = "Cart full (12/12)\nUnload at the return pad.";
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 24;
+            text.fontStyle = FontStyle.Bold;
+            text.color = Color.white;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 16;
+            text.resizeTextMaxSize = 24;
+            text.raycastTarget = false;
+            banner.SetActive(false);
+            return banner;
+        }
+
+        private static GameObject FindOrCreateRect(Transform parent, string name)
+        {
+            Transform existing = parent.Find(name);
+            if (existing != null)
+                return existing.gameObject;
+            GameObject value = new GameObject(name, typeof(RectTransform));
+            value.transform.SetParent(parent, false);
+            return value;
         }
 
         private static T GetOrAdd<T>(GameObject value) where T : Component

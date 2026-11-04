@@ -158,6 +158,36 @@ namespace Games.ScrapToSkyline.Tests
             Assert.That(stackObject.transform.childCount, Is.Zero);
         }
 
+        [UnityTest]
+        public IEnumerator FullCartNotificationReusesItsObjectExpiresWhilePausedAndClearsOnReturn()
+        {
+            GameObject notification = new GameObject("FullCartNotification");
+            notification.transform.SetParent(_root.transform, false);
+            FullCartFeedback feedback = _root.AddComponent<FullCartFeedback>();
+            feedback.Configure(_collector, notification);
+            _collector.Inventory.TryAdd(MaterialType.Wood, 12);
+            int objectCount = _root.GetComponentsInChildren<Transform>(true).Length;
+
+            Assert.That(notification.activeSelf, Is.False);
+            feedback.ReportFull();
+            for (int i = 0; i < 10; i++)
+                feedback.ReportFull();
+            Assert.That(notification.activeSelf, Is.True);
+            Assert.That(feedback.ReportCount, Is.EqualTo(1));
+
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(2.1f);
+            Assert.That(notification.activeSelf, Is.False, "Notification expiry must not get stuck on pause.");
+            feedback.ReportFull();
+            Assert.That(notification.activeSelf, Is.True);
+            Assert.That(feedback.ReportCount, Is.EqualTo(2));
+            _collector.Inventory.ReturnAll();
+            yield return null;
+            yield return null;
+            Assert.That(notification.activeSelf, Is.False, "Returning cargo must dismiss stale full-cart feedback.");
+            Assert.That(_root.GetComponentsInChildren<Transform>(true), Has.Length.EqualTo(objectCount));
+        }
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -165,6 +195,7 @@ namespace Games.ScrapToSkyline.Tests
                 if (value != null)
                     Object.Destroy(value);
             Object.Destroy(_root);
+            Time.timeScale = 1f;
             yield return null;
             _created.Clear();
         }

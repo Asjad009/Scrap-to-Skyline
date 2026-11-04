@@ -12,6 +12,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Games.ScrapToSkyline.EditorTests
 {
@@ -31,6 +32,7 @@ namespace Games.ScrapToSkyline.EditorTests
             ClearReference(GameObject.Find("WorkerCart").GetComponent<PickupScanner>(), "_collector");
             ClearReference(GameObject.Find("WorkerCart").GetComponent<InventoryStackPresenter>(), "_stackRoot");
             ClearReference(GameObject.Find("ReturnPad").GetComponent<ReturnPad>(), "_player");
+            ClearReference(GameObject.Find("M2aBlockout").GetComponent<FullCartFeedback>(), "_notification");
             Assert.That(EditorSceneManager.SaveScene(original), Is.True);
             ProjectSetup.Configure();
             string firstSave = File.ReadAllText(ProjectSetup.YardPath);
@@ -95,7 +97,7 @@ namespace Games.ScrapToSkyline.EditorTests
         {
             Transform[] objects = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<Transform>(true)).ToArray();
-            foreach (string name in new[] { "M1bBlockout", "WorkerCart", "M2aBlockout", "WoodSupply", "MetalSupply", "ReturnPad", "HeldMaterialStack" })
+            foreach (string name in new[] { "M1bBlockout", "WorkerCart", "M2aBlockout", "WoodSupply", "MetalSupply", "ReturnPad", "HeldMaterialStack", "FullCartNotification" })
                 Assert.That(objects.Count(value => value.name == name), Is.EqualTo(1), name);
 
             GameObject root = GameObject.Find("M2aBlockout");
@@ -103,6 +105,14 @@ namespace Games.ScrapToSkyline.EditorTests
             CollectService collector = root.GetComponent<CollectService>();
             Assert.That(collector.Capacity, Is.EqualTo(12));
             AssertReference(collector, "_feedback", root.GetComponent<FullCartFeedback>());
+            Transform safeArea = GameObject.Find("MovementUI").transform.Find("SafeArea");
+            Transform notification = safeArea.Find("FullCartNotification");
+            AssertReference(root.GetComponent<FullCartFeedback>(), "_collector", collector);
+            AssertReference(root.GetComponent<FullCartFeedback>(), "_notification", notification.gameObject);
+            Assert.That(notification.gameObject.activeSelf, Is.False);
+            Assert.That(notification.GetComponentsInChildren<Graphic>(true).All(value => !value.raycastTarget), Is.True);
+            Assert.That(notification.GetComponentInChildren<Text>(true).text,
+                Is.EqualTo("Cart full (12/12)\nUnload at the return pad."));
             PickupScanner scanner = player.GetComponent<PickupScanner>();
             AssertReference(scanner, "_collector", collector);
             Assert.That(new SerializedObject(scanner).FindProperty("_pickupMask").intValue,
@@ -118,7 +128,11 @@ namespace Games.ScrapToSkyline.EditorTests
                 SupplyZone supply = GameObject.Find(material + "Supply").GetComponent<SupplyZone>();
                 Assert.That(supply.transform.parent, Is.SameAs(root.transform));
                 Assert.That(supply.Material, Is.EqualTo(material));
-                AssertReference(supply, "_pickupParent", supply.transform);
+                Transform anchor = supply.transform.Find("PickupAnchor");
+                Assert.That(supply.transform.GetComponentsInChildren<Transform>(true).Count(value => value.name == "PickupAnchor"), Is.EqualTo(1));
+                AssertReference(supply, "_pickupParent", anchor);
+                Assert.That(Vector3.Distance(anchor.lossyScale, Vector3.one), Is.LessThan(0.00001f));
+                Assert.That(anchor.position.y - supply.transform.position.y, Is.EqualTo(0.1f).Within(0.00001f));
             }
 
             ReturnPad returnPad = GameObject.Find("ReturnPad").GetComponent<ReturnPad>();
@@ -130,6 +144,40 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(GameObject.Find("M1bBlockout").GetComponents<YardControls>(), Has.Length.EqualTo(1));
             Assert.That(UnityEngine.Camera.main.GetComponents<FollowCameraRig>(), Has.Length.EqualTo(1));
             AssertReference(UnityEngine.Camera.main.GetComponent<FollowCameraRig>(), "_target", player.transform);
+        }
+
+        [TestCase(320, 568)]
+        [TestCase(360, 800)]
+        [TestCase(1080, 2400)]
+        public void FullCartBannerFitsPortraitSafeAreaWithoutBlockingTouch(int width, int height)
+        {
+            EditorSceneManager.OpenScene(ProjectSetup.YardPath);
+            GameObject source = GameObject.Find("MovementUI").transform.Find("SafeArea/FullCartNotification").gameObject;
+            GameObject canvasObject = new GameObject("PortraitLayoutTest", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                canvasObject.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                RectTransform area = canvasObject.GetComponent<RectTransform>();
+                area.sizeDelta = new Vector2(width, height);
+                GameObject copy = Object.Instantiate(source, area, false);
+                copy.SetActive(true);
+                Canvas.ForceUpdateCanvases();
+
+                Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(area, copy.transform);
+                Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(-width * 0.5f + 15.9f));
+                Assert.That(bounds.max.x, Is.LessThanOrEqualTo(width * 0.5f - 15.9f));
+                Assert.That(bounds.max.y, Is.LessThanOrEqualTo(height * 0.5f - 99.9f));
+                Assert.That(bounds.min.y, Is.GreaterThan(-height * 0.5f));
+                Text label = copy.GetComponentInChildren<Text>();
+                Assert.That(label.cachedTextGenerator.Populate(label.text,
+                    label.GetGenerationSettings(label.rectTransform.rect.size)), Is.True);
+                Assert.That(label.cachedTextGenerator.lineCount, Is.EqualTo(2), "Both message lines must fit without clipping.");
+                Assert.That(copy.GetComponentsInChildren<Graphic>().All(value => !value.raycastTarget), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvasObject);
+            }
         }
 
         private static void AssertReference(Component component, string property, Object expected)

@@ -1,5 +1,9 @@
 # Build and test report
 
+## 4 November — P2 source-fix verification, no APK rebuild
+
+The three M2a P2 findings are now corrected in source and the serialized yard. Core build: 0 warnings/errors; fresh EditMode 14/14 and PlayMode 13/13, both exit 0, including all four M1 regressions. Save/reopen/idempotence, pickup clearance/refill and reusable portrait full-cart UI checks pass. Receipt: `Docs/Verification/m2a-p2-fixes.json`. No physical Android test was performed. **The APK described below is still the c12b7ad artifact and does not contain these fixes; rebuild it before their device acceptance.** Its original build receipt remains historical evidence and was not overwritten.
+
 ## 4 November — M2a development APK and independent review
 
 Built the unchanged gameplay source at `c12b7ad5b108562e24e6a051e8843d0942b73972` on `m2a-inventory-collection`. All 37 hashes in the Editor receipt match before/after the build; retained EditMode 6/6, PlayMode 12/12 and four M1 passes remain valid for that exact source. Those suites were not rerun during this packaging task.

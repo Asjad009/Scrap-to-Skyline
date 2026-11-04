@@ -59,5 +59,39 @@ namespace Studio.Core.Tests
             Assert.That(inventory.Total, Is.Zero);
             Assert.Throws<ArgumentOutOfRangeException>(() => inventory.Count((MaterialType)99));
         }
+
+        [TestCase(MaterialType.Wood, 0)]
+        [TestCase(MaterialType.Wood, 1)]
+        [TestCase(MaterialType.Wood, 12)]
+        [TestCase(MaterialType.Metal, 1)]
+        public void OversizedAdditionIsRejectedWithoutChangingCounts(MaterialType material, int initialWood)
+        {
+            var inventory = new InventoryModel();
+            if (initialWood > 0)
+                inventory.TryAdd(MaterialType.Wood, initialWood);
+
+            InventoryChange result = inventory.TryAdd(material, int.MaxValue);
+
+            Assert.That(result.Accepted, Is.False);
+            Assert.That(result.Amount, Is.Zero);
+            Assert.That(inventory.Capacity, Is.EqualTo(12));
+            Assert.That(inventory.Wood, Is.EqualTo(initialWood));
+            Assert.That(inventory.Metal, Is.Zero);
+            Assert.That(inventory.Total, Is.EqualTo(initialWood));
+        }
+
+        [Test]
+        public void RejectedOversizedAdditionStillAllowsExactlyTheRemainingCapacity()
+        {
+            var inventory = new InventoryModel();
+            inventory.TryAdd(MaterialType.Wood, 5);
+
+            Assert.That(inventory.TryAdd(MaterialType.Metal, int.MaxValue).Accepted, Is.False);
+            Assert.That(inventory.TryAdd(MaterialType.Metal, 7).Accepted, Is.True);
+            Assert.That(inventory.TryAdd(MaterialType.Wood).Accepted, Is.False);
+            Assert.That(inventory.Wood, Is.EqualTo(5));
+            Assert.That(inventory.Metal, Is.EqualTo(7));
+            Assert.That(inventory.Total, Is.EqualTo(12));
+        }
     }
 }

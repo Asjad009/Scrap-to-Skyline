@@ -18,6 +18,9 @@ namespace Games.ScrapToSkyline.Tests
         public IEnumerator SetUp()
         {
             _root = new GameObject("M2aTestRoot");
+            // Bootstrap tests can leave the authored yard loaded. Keep isolated
+            // pickups outside its scanner instead of letting it consume fixtures.
+            _root.transform.position = new Vector3(100f, 0f, 100f);
             _collector = _root.AddComponent<CollectService>();
             yield return null;
         }
@@ -72,6 +75,7 @@ namespace Games.ScrapToSkyline.Tests
         public IEnumerator SupplyReplenishesByReusingItsPool()
         {
             GameObject supplyObject = new GameObject("WoodSupply");
+            supplyObject.transform.position = _root.transform.position;
             _created.Add(supplyObject);
             SupplyZone supply = supplyObject.AddComponent<SupplyZone>();
             supply.Configure(MaterialType.Wood, 2, 0.05f);
@@ -94,6 +98,7 @@ namespace Games.ScrapToSkyline.Tests
         public IEnumerator ScannerCollectsNearbyPickup()
         {
             GameObject player = new GameObject("ScannerPlayer");
+            player.transform.position = _root.transform.position;
             _created.Add(player);
             PickupScanner scanner = player.AddComponent<PickupScanner>();
             scanner.Configure(_collector);
@@ -106,6 +111,7 @@ namespace Games.ScrapToSkyline.Tests
             ignoredObject.transform.position = player.transform.position;
             MaterialPickup ignoredPickup = ignoredObject.AddComponent<MaterialPickup>();
             ignoredPickup.Configure(MaterialType.Wood, null);
+            Physics.SyncTransforms();
 
             yield return new WaitForSeconds(0.08f);
 
@@ -148,6 +154,7 @@ namespace Games.ScrapToSkyline.Tests
 
             _collector.Inventory.ReturnAll();
             yield return null;
+            yield return null; // Refresh schedules Destroy; Unity removes visuals at frame end.
             Assert.That(stackObject.transform.childCount, Is.Zero);
         }
 
@@ -159,6 +166,7 @@ namespace Games.ScrapToSkyline.Tests
                     Object.Destroy(value);
             Object.Destroy(_root);
             yield return null;
+            _created.Clear();
         }
 
         private GameObject CreatePickupObject()

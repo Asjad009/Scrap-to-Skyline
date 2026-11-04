@@ -1,6 +1,6 @@
 # Bug tracker
 
-Updated 3 November 2026. Severity/workflow authority: TESTING_GUIDE §11. Environment blockers are separate from game defects; no gameplay has been tested yet.
+Updated 4 November 2026. Severity/workflow authority: TESTING_GUIDE §11. M1/M2a Editor coverage is recorded below; physical acceptance remains pending.
 
 | ID | Trigger / expected / actual | Severity / state | Evidence / verification |
 |---|---|---|---|
@@ -25,10 +25,17 @@ Targets/risks from FINAL_AUDIT_REPORT are not automatically runtime bugs. Record
 
 | ID | Trigger / actual | State / evidence |
 |---|---|---|
-| ENV-004 | Unity batch setup/test launch cannot acquire the existing Editor entitlement; licensing client reports no valid license and exits 198 before project compilation. | Open environment blocker. `Logs/m2a-setup.log` records the failure. M2a source/tests are present, but Editor scene wiring and test results cannot be claimed until the existing Unity license session is restored. |
+| ENV-004 | Standalone batch Editor exits 198 with no cached token/license files and zero entitlements; `com.unity.editor.headless` lookup fails. | Resolved for this session by opening existing signed-in Store Hub 3.22.5 with activated Personal license. Fresh setup/EditMode/PlayMode exit 0. Failure: `Logs/m2a-license-probe.log`; successful evidence: `Docs/Verification/m2a-editor.json`. No missing installation component established. |
 
-| M2A-001 | M2a review found a missing SceneManagement import, unbounded supply respawn allocation, setup not integrated into the setup workflow, missing integration/regression coverage, and leaked test objects. | Source fixes committed on `m2a-inventory-collection`; Unity compilation and tests remain unverified because ENV-004 blocks the Editor before compilation. |
+| M2A-001 | M2a review found a missing SceneManagement import, unbounded supply respawn allocation, setup not integrated into the setup workflow, missing integration/regression coverage, and leaked test objects. | Verified/closed in the final M2a setup/EditMode/PlayMode runs; see receipt. |
 
-| M2A-002 | Follow-up review found a scanner fixture missing the PickupQuery layer, deferred stack destruction that could repeat before end-of-frame removal, weak idempotent setup repair, unverified committed Yard_001 integration, and generated metadata whitespace. | Source and metadata fixes applied on `m2a-inventory-collection`; scene integration remains open because the approved setup workflow still exits 198 before compilation. | Working-tree diff, Core compilation, Unity setup/test logs; no serialized Yard_001 change is claimed. |
+| M2A-002 | Follow-up review found a scanner fixture missing the PickupQuery layer, deferred stack destruction that could repeat before end-of-frame removal, weak idempotent setup repair, unverified committed Yard_001 integration, and generated metadata whitespace. | Verified/closed: actual Yard_001 serialization, repair/idempotence/reopen and scanner/stack tests now pass. |
 
-| M2A-003 | Final audit hardened unsupported material handling and lifecycle initialization, applied PickupQuery filtering to pooled pickups, and expanded behavioral/idempotence/serialization test coverage. | Source changes complete; Editor verification remains blocked. | Core compilation: 0 warnings/0 errors. Unity setup, EditMode and PlayMode exit before compilation with license error 198; no Yard_001 serialization or Unity test pass claimed. |
+| M2A-003 | Final audit hardened unsupported material handling and lifecycle initialization, applied PickupQuery filtering to pooled pickups, and expanded behavioral/idempotence/serialization test coverage. | Verified/closed: Core build 0 warnings/errors; EditMode 6/6 and PlayMode 12/12, exit 0. |
+
+| M2A-004 | Two EditMode asmdefs share a folder, blocking compilation; Editor asmdef lacks a direct Core reference used by setup. | Verified/closed: isolated Core test assembly without changing GUIDs and added the reference; corrected setup and both test platforms pass. |
+| M2A-005 | M2aSetup assigns ReturnPad `_player` via SerializedObject, but that field was not serialized. | Verified/closed: SerializeField added; saved reference survives deliberate repair/reopen and automatic repeated pad-entry checks. |
+| M2A-006 | Stack-anchor helper creates an unintended cube/collider; scanner mask/supply parent rely on runtime defaults. | Verified/closed: empty transform anchor, explicit saved bindings, static and Editor tests pass. |
+| TEST-003 | Authored yard scanner consumes isolated fixtures at the origin; stack assertion precedes deferred destruction; recollection assumes one overlap. | Verified/closed: distant fixtures, synchronized collider transforms, frame-end wait and item-accounting assertion. Final PlayMode 12/12; failed-run XML retained. |
+
+No M2a Android build, physical lifecycle/performance, manual visual/touch/traversal acceptance is certified. Full-cart feedback retains its existing console-log prototype. M2b is not started.

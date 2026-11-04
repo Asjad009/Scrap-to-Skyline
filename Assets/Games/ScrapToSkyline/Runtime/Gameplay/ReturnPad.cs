@@ -7,7 +7,7 @@ namespace Games.ScrapToSkyline.Gameplay
     {
         [SerializeField] private CollectService _collector;
         [SerializeField] private float _radius = 1.4f;
-        private Transform _player;
+        [SerializeField] private Transform _player;
         private bool _inside;
 
         public void Configure(CollectService collector, Transform player)

@@ -15,13 +15,17 @@ namespace Games.ScrapToSkyline.Editor
         public static void Configure()
         {
             Scene scene = EditorSceneManager.OpenScene(ProjectSetup.YardPath);
-            GameObject root = GameObject.Find("M2aBlockout");
-            if (root == null)
-                root = new GameObject("M2aBlockout");
+            int pickupLayer = LayerMask.NameToLayer("PickupQuery");
+            if (pickupLayer < 0)
+                throw new InvalidOperationException("PickupQuery layer is required before M2a setup.");
 
             GameObject player = GameObject.Find("WorkerCart");
             if (player == null)
                 throw new InvalidOperationException("M1b WorkerCart is required before M2a setup.");
+
+            GameObject root = GameObject.Find("M2aBlockout");
+            if (root == null)
+                root = new GameObject("M2aBlockout");
 
             CollectService collector = GetOrAdd<CollectService>(root);
             FullCartFeedback feedback = GetOrAdd<FullCartFeedback>(root);
@@ -31,6 +35,9 @@ namespace Games.ScrapToSkyline.Editor
             PickupScanner scanner = GetOrAdd<PickupScanner>(player);
             scanner.Configure(collector);
             SetReference(scanner, "_collector", collector);
+            SerializedObject scannerData = new SerializedObject(scanner);
+            scannerData.FindProperty("_pickupMask").intValue = 1 << pickupLayer;
+            scannerData.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject stack = FindOrCreateChild(player.transform, "HeldMaterialStack");
             stack.transform.localPosition = new Vector3(0f, 2.2f, 0f);
@@ -63,9 +70,10 @@ namespace Games.ScrapToSkyline.Editor
             value.transform.localScale = new Vector3(2.4f, 0.35f, 1.8f);
             SupplyZone supply = GetOrAdd<SupplyZone>(value);
             SerializedObject data = new SerializedObject(supply);
-            data.FindProperty("_material").enumValueIndex = (int)material - 1;
+            data.FindProperty("_material").intValue = (int)material;
             data.FindProperty("_startingCount").intValue = 6;
             data.FindProperty("_respawnSeconds").floatValue = 2f;
+            data.FindProperty("_pickupParent").objectReferenceValue = value.transform;
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -75,12 +83,12 @@ namespace Games.ScrapToSkyline.Editor
             return component != null ? component : value.AddComponent<T>();
         }
 
-        private static GameObject FindOrCreateChild(Transform parent, string name, PrimitiveType primitive = PrimitiveType.Cube)
+        private static GameObject FindOrCreateChild(Transform parent, string name, PrimitiveType? primitive = null)
         {
             Transform existing = parent.Find(name);
             if (existing != null)
                 return existing.gameObject;
-            GameObject value = GameObject.CreatePrimitive(primitive);
+            GameObject value = primitive.HasValue ? GameObject.CreatePrimitive(primitive.Value) : new GameObject();
             value.name = name;
             value.transform.SetParent(parent, false);
             return value;

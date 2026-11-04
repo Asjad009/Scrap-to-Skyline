@@ -55,6 +55,13 @@ The ZIP and its aggregate reading copy remain historical and unchanged. Its arch
 
 4 November exception and next gate: the owner authorized the Editor-only M1b slice ahead of physical M1a acceptance. That Editor work is now verified. M1a/M1b phone acceptance, manual touch feel, actual cart/route traversal, device safe areas and Android lifecycle remain pending; M2 and later implementation have not been authorized to bypass those gates. The on-disk APK remains the 3 November M1a snapshot, not the new movement slice.
 
+## M2a audit continuation — 4 November 2026
+
+- Added unsupported-material guards, lazy inventory initialization, safe scanner behavior for an unconfigured layer, PickupQuery assignment for pooled pickups, and a test seam for stack presentation.
+- Expanded regression coverage for unsupported materials, pool identity reuse, scanner layer filtering, distinct full-cart attempts, stack shrink after return, setup idempotence, serialized references and scene reopen persistence.
+- Core inventory compilation passes with 0 warnings and 0 errors. Unity setup, EditMode and PlayMode launches remain blocked before compilation by license error 198; no Unity test result is claimed.
+- `Yard_001.unity` still contains no serialized M2a objects because the licensed setup workflow could not run. Restore a valid Unity Editor entitlement, run `ProjectSetup.Configure()`, save the scene, then close/reopen it and run both test platforms.
+
 Remaining decisions stay at their relevant audit gates: OS backup/transfer policy (AUD-06); mixed newer-schema slot precedence before M2b (AUD-08); frame-time precision before M4b (AUD-05); production art/language choices before their slice; P0→P1 rewards/telemetry/privacy/providers before M7; production identity/signing/release later. None licenses speculative systems or changes approved mechanics.
 
 ## Historical migration snapshot

@@ -19,11 +19,12 @@ namespace Studio.Runtime.Collection
 
         private void Awake()
         {
-            _inventory = new InventoryModel(_capacity);
+            EnsureInventory();
         }
 
         public InventoryChange TryCollect(MaterialPickup pickup)
         {
+            EnsureInventory();
             if (pickup == null || !pickup.TryReserve())
                 return new InventoryChange(false, 0, "Pickup is already reserved.");
 
@@ -37,6 +38,12 @@ namespace Studio.Runtime.Collection
 
             pickup.Consume();
             return result;
+        }
+
+        private void EnsureInventory()
+        {
+            if (_inventory == null)
+                _inventory = new InventoryModel(Mathf.Max(1, _capacity));
         }
     }
 }

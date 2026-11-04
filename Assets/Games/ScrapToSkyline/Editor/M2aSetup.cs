@@ -35,6 +35,7 @@ namespace Games.ScrapToSkyline.Editor
             GameObject stack = FindOrCreateChild(player.transform, "HeldMaterialStack");
             stack.transform.localPosition = new Vector3(0f, 2.2f, 0f);
             InventoryStackPresenter presenter = GetOrAdd<InventoryStackPresenter>(player);
+            presenter.Configure(collector, stack.transform);
             SetReference(presenter, "_collector", collector);
             SetReference(presenter, "_stackRoot", stack.transform);
 

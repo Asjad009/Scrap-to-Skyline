@@ -19,12 +19,20 @@ namespace Studio.Runtime.Collection
         private void Awake()
         {
             if (_pickupMask.value == 0)
-                _pickupMask = 1 << LayerMask.NameToLayer("PickupQuery");
+            {
+                int pickupLayer = LayerMask.NameToLayer("PickupQuery");
+                if (pickupLayer >= 0)
+                    _pickupMask = 1 << pickupLayer;
+                else
+                    Debug.LogError("PickupQuery layer is not configured; scanner will remain inactive.", this);
+            }
         }
 
         private void Update()
         {
             if (Time.time < _nextScan || _collector == null)
+                return;
+            if (_pickupMask.value == 0)
                 return;
             _nextScan = Time.time + _scanInterval;
             int hitCount = Physics.OverlapSphereNonAlloc(transform.position, _radius, _hits, _pickupMask);

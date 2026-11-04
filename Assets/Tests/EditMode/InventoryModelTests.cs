@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Studio.Core.Inventory;
+using System;
 
 namespace Studio.Core.Tests
 {
@@ -45,6 +46,18 @@ namespace Studio.Core.Tests
             Assert.That(result.Accepted, Is.True);
             Assert.That(result.Amount, Is.EqualTo(8));
             Assert.That(inventory.Total, Is.Zero);
+        }
+
+        [Test]
+        public void UnsupportedMaterialIsRejected()
+        {
+            var inventory = new InventoryModel();
+
+            InventoryChange result = inventory.TryAdd((MaterialType)99);
+
+            Assert.That(result.Accepted, Is.False);
+            Assert.That(inventory.Total, Is.Zero);
+            Assert.Throws<ArgumentOutOfRangeException>(() => inventory.Count((MaterialType)99));
         }
     }
 }

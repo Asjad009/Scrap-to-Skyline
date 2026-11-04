@@ -86,6 +86,7 @@ namespace Games.ScrapToSkyline.Tests
 
             Assert.That(supply.ActiveCount, Is.EqualTo(2));
             Assert.That(supply.PoolCount, Is.EqualTo(2));
+            Assert.That(supplyObject.GetComponentInChildren<MaterialPickup>(), Is.SameAs(first));
             yield return null;
         }
 
@@ -101,11 +102,16 @@ namespace Games.ScrapToSkyline.Tests
             pickupObject.transform.position = player.transform.position;
             MaterialPickup pickup = pickupObject.AddComponent<MaterialPickup>();
             pickup.Configure(MaterialType.Metal, null);
+            GameObject ignoredObject = CreatePickupObject();
+            ignoredObject.transform.position = player.transform.position;
+            MaterialPickup ignoredPickup = ignoredObject.AddComponent<MaterialPickup>();
+            ignoredPickup.Configure(MaterialType.Wood, null);
 
             yield return new WaitForSeconds(0.08f);
 
             Assert.That(_collector.Inventory.Metal, Is.EqualTo(1));
             Assert.That(pickup.gameObject.activeSelf, Is.False);
+            Assert.That(ignoredPickup.gameObject.activeSelf, Is.True);
         }
 
         [UnityTest]
@@ -116,14 +122,33 @@ namespace Games.ScrapToSkyline.Tests
             FullCartFeedback feedback = feedbackObject.AddComponent<FullCartFeedback>();
             _collector.Configure(feedback);
             _collector.Inventory.TryAdd(MaterialType.Wood, 12);
-            MaterialPickup pickup = CreatePickupObject().AddComponent<MaterialPickup>();
-            pickup.Configure(MaterialType.Wood, null);
+            MaterialPickup first = CreatePickupObject().AddComponent<MaterialPickup>();
+            first.Configure(MaterialType.Wood, null);
+            MaterialPickup second = CreatePickupObject().AddComponent<MaterialPickup>();
+            second.Configure(MaterialType.Wood, null);
 
-            _collector.TryCollect(pickup);
-            _collector.TryCollect(pickup);
+            _collector.TryCollect(first);
+            _collector.TryCollect(second);
 
             Assert.That(feedback.ReportCount, Is.EqualTo(1));
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator StackShrinksAfterInventoryReturn()
+        {
+            GameObject stackObject = new GameObject("HeldMaterialStack");
+            _created.Add(stackObject);
+            InventoryStackPresenter presenter = _root.AddComponent<InventoryStackPresenter>();
+            presenter.Configure(_collector, stackObject.transform);
+
+            _collector.Inventory.TryAdd(MaterialType.Wood, 3);
+            yield return null;
+            Assert.That(stackObject.transform.childCount, Is.EqualTo(3));
+
+            _collector.Inventory.ReturnAll();
+            yield return null;
+            Assert.That(stackObject.transform.childCount, Is.Zero);
         }
 
         [UnityTearDown]

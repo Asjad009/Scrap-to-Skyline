@@ -12,6 +12,14 @@
 - Follow-up review fixes: assigned the `PickupQuery` layer in the scanner test, replaced deferred stack-child destruction with a bounded loop, made `M2aSetup.Configure()` reconcile existing supplies/components/references, and removed trailing whitespace from generated M2a `.meta` files without changing metadata values.
 - Re-ran the approved `ProjectSetup.Configure()` workflow for scene integration. Unity again exited before compilation with license error 198 (`No valid Unity Editor license found`), so `Yard_001.unity` was not changed and serialized M2a scene integration remains unverified.
 
+## 4 November 2026 — M2a final audit continuation
+
+- Hardened the Core inventory against unsupported enum values and made collection initialization safe when lifecycle ordering is unusual.
+- Applied PickupQuery layer assignment to spawned and reused supply pickups, retained bounded stack-child destruction, and exposed a narrow stack presenter configuration seam for tests/setup.
+- Added regression assertions for pool identity reuse, scanner layer filtering, full-cart rate limiting with separate pickups, stack shrink after return, setup idempotence, serialized references and close/reopen persistence.
+- Core compilation passed with 0 warnings and 0 errors. Repeated setup, EditMode and PlayMode attempts remained blocked before compilation by Unity license error 198: no access token, zero matching entitlements and missing `com.unity.editor.headless`.
+- No scene serialization or Unity test pass is claimed; `Yard_001.unity` remains unchanged. No Android device testing was performed.
+
 ## 4 November 2026 — Resume after usage reset
 
 - Resumed the same project from clean commit `85b98a4`; verified the existing APK still matches its recorded SHA-256 and byte length. Retained the successful prior build/test results without repeating unchanged checks.

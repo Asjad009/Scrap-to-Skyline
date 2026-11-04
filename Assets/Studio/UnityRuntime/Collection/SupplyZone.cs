@@ -76,6 +76,9 @@ namespace Studio.Runtime.Collection
                 _pickups.Add(pickup);
             }
 
+            int pickupLayer = LayerMask.NameToLayer("PickupQuery");
+            if (pickupLayer >= 0)
+                pickup.gameObject.layer = pickupLayer;
             pickup.transform.localPosition = new Vector3((slot % 3 - 1) * _spacing, 0.25f, slot / 3 * _spacing);
             pickup.Configure(_material, this);
             ActiveCount++;

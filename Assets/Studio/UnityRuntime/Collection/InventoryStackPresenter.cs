@@ -10,6 +10,12 @@ namespace Studio.Runtime.Collection
         [SerializeField] private int _maxVisible = InventoryModel.DefaultCapacity;
         private int _lastTotal = -1;
 
+        public void Configure(CollectService collector, Transform stackRoot)
+        {
+            _collector = collector;
+            _stackRoot = stackRoot;
+        }
+
         private void Update()
         {
             if (_collector == null || _collector.Inventory == null)

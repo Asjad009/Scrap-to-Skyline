@@ -22,11 +22,14 @@ namespace Studio.Core.Inventory
 
         public int Count(MaterialType material)
         {
+            ValidateMaterial(material);
             return _counts[(int)material];
         }
 
         public InventoryChange TryAdd(MaterialType material, int amount = 1)
         {
+            if (!IsSupportedMaterial(material))
+                return new InventoryChange(false, 0, "Material is not supported.");
             if (amount <= 0)
                 return new InventoryChange(false, 0, "Amount must be positive.");
             if (Total + amount > Capacity)
@@ -38,6 +41,8 @@ namespace Studio.Core.Inventory
 
         public InventoryChange TryRemove(MaterialType material, int amount = 1)
         {
+            if (!IsSupportedMaterial(material))
+                return new InventoryChange(false, 0, "Material is not supported.");
             if (amount <= 0)
                 return new InventoryChange(false, 0, "Amount must be positive.");
             if (Count(material) < amount)
@@ -53,6 +58,17 @@ namespace Studio.Core.Inventory
             _counts[(int)MaterialType.Wood] = 0;
             _counts[(int)MaterialType.Metal] = 0;
             return new InventoryChange(true, returned, string.Empty);
+        }
+
+        private static bool IsSupportedMaterial(MaterialType material)
+        {
+            return material == MaterialType.Wood || material == MaterialType.Metal;
+        }
+
+        private static void ValidateMaterial(MaterialType material)
+        {
+            if (!IsSupportedMaterial(material))
+                throw new ArgumentOutOfRangeException(nameof(material), material, "Material is not supported.");
         }
     }
 }

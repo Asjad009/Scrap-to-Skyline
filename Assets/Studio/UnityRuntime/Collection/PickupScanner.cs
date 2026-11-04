@@ -11,6 +11,11 @@ namespace Studio.Runtime.Collection
         private readonly Collider[] _hits = new Collider[32];
         private float _nextScan;
 
+        public void Configure(CollectService collector)
+        {
+            _collector = collector;
+        }
+
         private void Awake()
         {
             if (_pickupMask.value == 0)

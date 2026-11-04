@@ -8,6 +8,7 @@
 - Added game-side return-pad behavior that clears held inventory on entry without charge, plus an Editor-only scene setup method for the existing M1b yard.
 - Added EditMode inventory tests and PlayMode collection/capacity/return tests. No Android test or claim was made.
 - Unity batch setup/test execution is currently blocked by the installed Editor's licensing client: exit 198 reports no valid Unity Editor license. The M2a scene setup method therefore has not been executed in this environment, and M2a remains pending Editor verification.
+- Review fixes: imported `UnityEngine.SceneManagement`, made supply respawn reuse a bounded pool, invoked M2a setup from `ProjectSetup.Configure`, added scene-integration and replenishment/scanner/full-cart tests, and cleaned up test-created objects.
 
 ## 4 November 2026 — Resume after usage reset
 

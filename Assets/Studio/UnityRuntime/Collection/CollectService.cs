@@ -12,6 +12,11 @@ namespace Studio.Runtime.Collection
         public InventoryModel Inventory => _inventory;
         public int Capacity => _capacity;
 
+        public void Configure(FullCartFeedback feedback)
+        {
+            _feedback = feedback;
+        }
+
         private void Awake()
         {
             _inventory = new InventoryModel(_capacity);

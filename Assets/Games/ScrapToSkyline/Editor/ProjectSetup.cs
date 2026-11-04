@@ -50,6 +50,7 @@ namespace Games.ScrapToSkyline.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(BootstrapPath));
             CreateBootstrapIfMissing();
             CreateYardIfMissing();
+            M2aSetup.Configure();
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(BootstrapPath, true),

@@ -26,3 +26,5 @@ Targets/risks from FINAL_AUDIT_REPORT are not automatically runtime bugs. Record
 | ID | Trigger / actual | State / evidence |
 |---|---|---|
 | ENV-004 | Unity batch setup/test launch cannot acquire the existing Editor entitlement; licensing client reports no valid license and exits 198 before project compilation. | Open environment blocker. `Logs/m2a-setup.log` records the failure. M2a source/tests are present, but Editor scene wiring and test results cannot be claimed until the existing Unity license session is restored. |
+
+| M2A-001 | M2a review found a missing SceneManagement import, unbounded supply respawn allocation, setup not integrated into the setup workflow, missing integration/regression coverage, and leaked test objects. | Source fixes committed on `m2a-inventory-collection`; Unity compilation and tests remain unverified because ENV-004 blocks the Editor before compilation. |

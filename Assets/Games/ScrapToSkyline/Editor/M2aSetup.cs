@@ -6,6 +6,7 @@ using Studio.Runtime.Collection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Games.ScrapToSkyline.Editor
 {
@@ -15,7 +16,10 @@ namespace Games.ScrapToSkyline.Editor
         {
             Scene scene = EditorSceneManager.OpenScene(ProjectSetup.YardPath);
             if (GameObject.Find("M2aBlockout") != null)
-                throw new InvalidOperationException("M2a blockout already exists; refusing to duplicate or overwrite it.");
+            {
+                Debug.Log("STS_M2A_SETUP_READY: existing M2a wiring retained.");
+                return;
+            }
 
             GameObject root = new GameObject("M2aBlockout");
             GameObject player = GameObject.Find("WorkerCart");
@@ -24,14 +28,10 @@ namespace Games.ScrapToSkyline.Editor
 
             CollectService collector = root.AddComponent<CollectService>();
             FullCartFeedback feedback = root.AddComponent<FullCartFeedback>();
-            SerializedObject collectorData = new SerializedObject(collector);
-            collectorData.FindProperty("_feedback").objectReferenceValue = feedback;
-            collectorData.ApplyModifiedPropertiesWithoutUndo();
+            collector.Configure(feedback);
 
             PickupScanner scanner = player.AddComponent<PickupScanner>();
-            SerializedObject scannerData = new SerializedObject(scanner);
-            scannerData.FindProperty("_collector").objectReferenceValue = collector;
-            scannerData.ApplyModifiedPropertiesWithoutUndo();
+            scanner.Configure(collector);
 
             GameObject stack = new GameObject("HeldMaterialStack");
             stack.transform.SetParent(player.transform, false);

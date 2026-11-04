@@ -17,6 +17,7 @@ namespace Studio.Runtime.Collection
         private int _pendingRespawns;
 
         public int ActiveCount { get; private set; }
+        public int PoolCount => _pickups.Count;
         public MaterialType Material => _material;
 
         private void Start()
@@ -53,12 +54,30 @@ namespace Studio.Runtime.Collection
         private void SpawnPickup(int index)
         {
             EnsureParent();
-            MaterialPickup pickup = _pickupPrefab != null
-                ? Instantiate(_pickupPrefab, _pickupParent)
-                : CreatePickup();
-            pickup.transform.localPosition = new Vector3((index % 3 - 1) * _spacing, 0.25f, index / 3 * _spacing);
+            MaterialPickup pickup = null;
+            int slot = index;
+            for (int i = 0; i < _pickups.Count; i++)
+            {
+                if (!_pickups[i].gameObject.activeSelf)
+                {
+                    pickup = _pickups[i];
+                    slot = i;
+                    break;
+                }
+            }
+
+            if (pickup == null)
+            {
+                if (_pickups.Count >= _startingCount)
+                    return;
+                pickup = _pickupPrefab != null
+                    ? Instantiate(_pickupPrefab, _pickupParent)
+                    : CreatePickup();
+                _pickups.Add(pickup);
+            }
+
+            pickup.transform.localPosition = new Vector3((slot % 3 - 1) * _spacing, 0.25f, slot / 3 * _spacing);
             pickup.Configure(_material, this);
-            _pickups.Add(pickup);
             ActiveCount++;
         }
 

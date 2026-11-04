@@ -1,5 +1,11 @@
 # Development log
 
+## 4 November 2026 — Resume after usage reset
+
+- Resumed the same project from clean commit `85b98a4`; verified the existing APK still matches its recorded SHA-256 and byte length. Retained the successful prior build/test results without repeating unchanged checks.
+- Queried bundled ADB: no listed devices. Checked both the Unity SDK and standard per-user SDK emulator paths: neither contains emulator.exe. No new installation or device assumption made.
+- M1a physical smoke acceptance remains open. Requested an explicit sequencing exception for Editor-only M1b joystick/cart/camera work while retaining pending Android device acceptance; no gameplay implementation begins before the answer.
+
 ## 3 November 2026 — Resume existing project / M0 and M1a
 
 - Inspected the exact existing root and design archive before editing. Found documentation only, no initialized Unity project or Git history. Checked FINAL_AUDIT_REPORT and resolved stale approval metadata through the current instruction; preserved all approved subject documents and the ZIP.

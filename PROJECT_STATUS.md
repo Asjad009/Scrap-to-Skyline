@@ -1,6 +1,8 @@
 # Scrap to Skyline — Current development status
 
-Updated: 3 November 2026. Continue in `C:\Users\adf11\Downloads\game`; this is the existing repository and Unity project root.
+Updated: 4 November 2026. Continue in `C:\Users\adf11\Downloads\game`; this is the existing repository and Unity project root.
+
+Resume check: continued from commit `85b98a4` with a clean working tree. The saved APK still matches its verified size/SHA-256. ADB currently lists no devices; no emulator executable was found in the Unity-bundled or standard per-user Android SDK location. No build/test was repeated because implementation was unchanged. Owner decision requested on allowing Editor-only M1b work before physical M1a acceptance; that sequencing exception is pending and has not been applied.
 
 ## Current authority and decisions
 

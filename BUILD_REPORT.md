@@ -2,6 +2,8 @@
 
 3 November 2026. Root project, bootstrap test and Android development APK verified. **M1a remains blocked at the physical-phone cold-start gate.** Gameplay implementation has not started.
 
+Resume verification, 4 November 2026: existing APK hash/size still match the receipt; no implementation change or rebuild. Bundled ADB lists no devices. Emulator binary absent in both checked SDK locations. Prior Editor/build results remain valid within their stated scope; device acceptance remains pending.
+
 | Run | Actual result | Evidence |
 |---|---|---|
 | Initial import | Completed and verified: Unity 6000.6.7f1 batch import exits 0. | `Logs/initial-import.log`, ending “Exiting batchmode successfully” and return code 0. |

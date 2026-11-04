@@ -33,8 +33,9 @@ namespace Studio.Runtime.Collection
                 visual.transform.localScale = new Vector3(0.18f, 0.12f, 0.28f);
                 Destroy(visual.GetComponent<Collider>());
             }
-            while (_stackRoot.childCount > total)
-                Destroy(_stackRoot.GetChild(_stackRoot.childCount - 1).gameObject);
+            int excess = _stackRoot.childCount - total;
+            for (int i = 0; i < excess; i++)
+                Destroy(_stackRoot.GetChild(_stackRoot.childCount - 1 - i).gameObject);
             for (int i = 0; i < _stackRoot.childCount; i++)
                 _stackRoot.GetChild(i).localPosition = new Vector3(0f, i * 0.14f, 0f);
         }

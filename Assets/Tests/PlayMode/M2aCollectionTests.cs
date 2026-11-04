@@ -97,6 +97,7 @@ namespace Games.ScrapToSkyline.Tests
             PickupScanner scanner = player.AddComponent<PickupScanner>();
             scanner.Configure(_collector);
             GameObject pickupObject = CreatePickupObject();
+            pickupObject.layer = LayerMask.NameToLayer("PickupQuery");
             pickupObject.transform.position = player.transform.position;
             MaterialPickup pickup = pickupObject.AddComponent<MaterialPickup>();
             pickup.Configure(MaterialType.Metal, null);

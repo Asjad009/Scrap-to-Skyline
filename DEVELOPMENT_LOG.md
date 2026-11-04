@@ -9,6 +9,8 @@
 - Added EditMode inventory tests and PlayMode collection/capacity/return tests. No Android test or claim was made.
 - Unity batch setup/test execution is currently blocked by the installed Editor's licensing client: exit 198 reports no valid Unity Editor license. The M2a scene setup method therefore has not been executed in this environment, and M2a remains pending Editor verification.
 - Review fixes: imported `UnityEngine.SceneManagement`, made supply respawn reuse a bounded pool, invoked M2a setup from `ProjectSetup.Configure`, added scene-integration and replenishment/scanner/full-cart tests, and cleaned up test-created objects.
+- Follow-up review fixes: assigned the `PickupQuery` layer in the scanner test, replaced deferred stack-child destruction with a bounded loop, made `M2aSetup.Configure()` reconcile existing supplies/components/references, and removed trailing whitespace from generated M2a `.meta` files without changing metadata values.
+- Re-ran the approved `ProjectSetup.Configure()` workflow for scene integration. Unity again exited before compilation with license error 198 (`No valid Unity Editor license found`), so `Yard_001.unity` was not changed and serialized M2a scene integration remains unverified.
 
 ## 4 November 2026 — Resume after usage reset
 

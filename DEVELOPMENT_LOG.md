@@ -4,7 +4,10 @@
 
 - Resumed the same project from clean commit `85b98a4`; verified the existing APK still matches its recorded SHA-256 and byte length. Retained the successful prior build/test results without repeating unchanged checks.
 - Queried bundled ADB: no listed devices. Checked both the Unity SDK and standard per-user SDK emulator paths: neither contains emulator.exe. No new installation or device assumption made.
-- M1a physical smoke acceptance remains open. Requested an explicit sequencing exception for Editor-only M1b joystick/cart/camera work while retaining pending Android device acceptance; no gameplay implementation begins before the answer.
+- Owner explicitly approved Editor-only M1b while retaining pending M1a physical smoke acceptance. Added theme-independent Studio pointer/movement/camera components and an additive yard blockout with worker/cart proxies, boundary walls and prototype pause/resume controls.
+- First setup attempt stopped before compilation with license exit 198; opening the existing Hub session restored entitlement and the setup then compiled/generated the scene successfully. No new dependency or authentication automation.
+- Initial movement suite failed 3 input cases: diagnostics showed queued synthetic presses were filtered by unfocused batch Editor input routing. The test fixture now temporarily routes virtual input to the Game view and restores settings afterwards. Production focus cancellation remains enabled.
+- The next run passed movement/collision/touch ownership; the focus test was corrected to exercise the actual Resume button after focus loss opens Pause. A tall-portrait corner regression then exposed right-edge clipping; expanded camera center-follow bounds without changing zoom/rotation. Final regression passes **4/4**, exit 0, in `Logs/m1b-verified.log`. Optional screenshot helper failed compilation and was removed; no package added. The existing Android APK remains the M1a build.
 
 ## 3 November 2026 — Resume existing project / M0 and M1a
 

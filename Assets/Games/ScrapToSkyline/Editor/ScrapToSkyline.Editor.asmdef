@@ -3,7 +3,10 @@
   "rootNamespace": "Games.ScrapToSkyline.Editor",
   "references": [
     "GUID:f879f7f5dd624688ae3148ac236e71ca",
-    "Unity.RenderPipelines.Universal.Runtime"
+    "Unity.RenderPipelines.Universal.Runtime",
+    "GUID:4606bad2f1134f66a98777810df69c47",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [
     "Editor"

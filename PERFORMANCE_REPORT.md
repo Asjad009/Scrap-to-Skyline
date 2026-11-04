@@ -1,5 +1,7 @@
 # Performance report
 
+4 November: Editor-only movement/camera blockout added and functionally tested. No frame-time, PSS, GC or device profile performed for this workload. The measured APK size below belongs to the earlier M1a artifact and excludes these new scene/runtime changes.
+
 3 November 2026. **Runtime profiling not started.** The runtime frame-rate setting is a 30 fps target, not measured performance. TESTING_GUIDE §§8–9 controls budgets and profiling methods.
 
 | Environment | Result |

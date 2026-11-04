@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-04",
+  "scope": "Owner-approved Editor-only M1b; physical M1a/M1b acceptance remains pending",
+  "result": "Passed",
+  "total": "4",
+  "passed": "4",
+  "failed": "0",
+  "duration_seconds": "11.3238567",
+  "cases": [
+    {
+      "name": "Games.ScrapToSkyline.Tests.BootstrapTests.BootstrapLoadsYardAndSurvivesRepeatedStartup",
+      "result": "Passed"
+    },
+    {
+      "name": "Games.ScrapToSkyline.Tests.MovementTests.DragMovesInScreenDirectionStopsAndCollidesWithBoundary",
+      "result": "Passed"
+    },
+    {
+      "name": "Games.ScrapToSkyline.Tests.MovementTests.SecondTouchCannotStealAnOwnedJoystick",
+      "result": "Passed"
+    },
+    {
+      "name": "Games.ScrapToSkyline.Tests.MovementTests.UIWinsAndFocusLossRequiresNewPress",
+      "result": "Passed"
+    }
+  ],
+  "source_sha256": {
+    "Assets/Games/ScrapToSkyline/Editor/MovementSetup.cs": "cbec49fb5f876addc263500edafb2c412b1d389079500d2855e2e74d8ddf642b",
+    "Assets/Games/ScrapToSkyline/Editor/ProjectSetup.cs": "60839435b4eb13983d5d8efbd2143c91c4f0dfd014fdf9f15b8778f6e652be3e",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/GameBootstrap.cs": "122551c3ce9b4e28774c9c46817fc63df387deda3dda633e43631512cb4bf5ea",
+    "Assets/Games/ScrapToSkyline/Runtime/Composition/YardControls.cs": "bea0adf7dd53dee8862ddfa695b308f1532bbde4a36a4b76905310f5b9676e39",
+    "Assets/Studio/UnityRuntime/Camera/FollowCameraRig.cs": "9cd8b4b12b90d1ef96d213b24eaf21aa0a62c689dcaaf2bced20385a913dce0b",
+    "Assets/Studio/UnityRuntime/Input/PointerInputAdapter.cs": "187bebd86b80b61e75d1812cf48bb6c97674447f83598d05b82e2c1ddc57ca97",
+    "Assets/Studio/UnityRuntime/Movement/MovementMotor.cs": "87969c2ba89f73b2f8c8337d9d8b4228fb7577615485c768e1a3cad6d0a36ac4",
+    "Assets/Tests/PlayMode/BootstrapTests.cs": "1a4983a3d928c077b7b62360fb1eef7001576c1e843440edd92eb504683bc84f",
+    "Assets/Tests/PlayMode/MovementTests.cs": "c29a894219be5f8c6e2c9ef104ce8abaca47b857b5a7d254456f4c6c427756a5"
+  },
+  "scene_sha256": "368b814b1044cd3faeda0c2f64cc444daa7bb9fcd6d3d98ec72dae590af214e0",
+  "meta_and_assembly_checks_passed": true,
+  "original_non_status_documents_unchanged": true,
+  "android_build_for_m1b": false,
+  "physical_device_tested": false,
+  "manual_visual_qa": false,
+  "result_xml": "Logs/m1b-verified.xml",
+  "log": "Logs/m1b-verified.log"
+}

@@ -11,3 +11,12 @@ Updated 3 November 2026. Severity/workflow authority: TESTING_GUIDE §11. Enviro
 | SETUP-003 | First successful APK build used BuildPlayerOptions with target but no subtarget; Unity persisted Generic (0) over the active ETC2 (5) profile. | Major build-configuration defect; verified/closed. | Switched to BuildPlayerWithProfileOptions. `Logs/android-development-build-profile.log` reports successful APK build/exit 0; both native profile assets still have ETC2 (5) after the build. |
 
 Targets/risks from FINAL_AUDIT_REPORT are not automatically runtime bugs. Record actual build/test failures here and close only with relevant evidence.
+
+## 4 November — M1b Editor verification
+
+| ID | Trigger / actual | State / evidence |
+|---|---|---|
+| ENV-003 | Batch Editor exits 198 before compilation because no valid license is resolved. | Resolved for this run by opening the existing Hub session; `Logs/m1b-setup.log` failure and `Logs/m1b-setup-hub-session.log` setup exit 0 retained. |
+| TEST-001 | Synthetic mouse/touch presses filtered out by unfocused Editor routing; initial 3 input tests failed. | Fixture corrected to temporarily use Game-view routing/IgnoreFocus and restore settings; movement and touch cases pass in subsequent runs. Diagnostic: `Logs/m1b-input-diagnostic.log`. Production cancellation is unchanged. |
+| M1B-001 | Tall portrait at the northeast corner clips the footprint; viewport edge x=1.05555. | Verified/closed in Editor: horizontal follow bound x=5, zoom/rotation unchanged; corner framing/escape regression passes in `Logs/m1b-verified.xml`. Physical coverage remains pending. |
+| TEST-002 | Optional screenshot helper references an absent ScreenCapture module and fails compilation. | Verified/closed: helper removed without adding packages; final suite compiles and passes 4/4. Initial failure retained in `Logs/m1b-final.log`. |

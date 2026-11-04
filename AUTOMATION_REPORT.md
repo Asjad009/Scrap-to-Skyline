@@ -1,5 +1,7 @@
 # Automation report
 
+4 November addition: `MovementSetup.Configure` adds the M1b blockout to the existing Yard_001 and refuses a duplicate `M1bBlockout`; it does not replace the scene. Already-authored scenes in Git do not need this generation step rerun. Final PlayMode suite (4/4) verifies startup plus the Editor input/movement/camera slice. To reproduce, run README's PlayMode command with `Logs/m1b-verified.xml` as the result path. The fixture changes Editor input routing only during each test, restoring prior values on teardown. Case logs and failed attempts are retained and summarized in BUILD_REPORT.md. No M1b Android build or device automation was executed.
+
 3 November 2026. Only M1a setup, local APK builds and bootstrap-lifecycle proof are automated; no external service, CI runner or recurring task is configured.
 
 - `ProjectSetup.Configure`: uses the existing editor/template, preserves existing scene files, rejects occupied layer indices, configures mobile settings and authors missing smoke scenes. Corrected run verified: exit 0; inspect `Logs/project-setup-fixed.log`.

@@ -1,5 +1,19 @@
 # Build and test report
 
+## 4 November — Editor-only M1b
+
+Owner approved Editor-only joystick/cart/camera work while physical acceptance remains pending. Added an original primitive blockout, one combined CharacterController, Studio pointer/movement/camera components, safe-area prototype pause/resume and one EventSystem. Fixed a portrait corner clipping defect by expanding horizontal follow bounds while retaining fixed rotation/zoom.
+
+- Scene setup: `Logs/m1b-setup-hub-session.log`, exit 0; no C# warnings/errors. The earlier attempt exited 198 before compilation; opening existing Hub restored licensing.
+- Final PlayMode regression: **4 total, 4 passed, 0 failed**, duration 11.3238567 seconds; runner exit 0 in `Logs/m1b-verified.log`, detailed results `Logs/m1b-verified.xml`, compact receipt `Docs/Verification/m1b-editor.json`.
+- Coverage: actual scene loading/repeated persistent root; injected mouse drag/release; CharacterController wall/corner movement and escape; camera screen-relative direction/fixed zoom/rotation and 0.45-aspect footprint framing; UI raycasts win; focus loss pauses/cancels; real Resume button and fresh press; Escape pause/resume; second touch cannot steal ownership or become an old held gesture.
+- Earlier failures retained: `m1b-playmode.xml` (1/4), input diagnostic (queued events filtered by unfocused Editor), `m1b-playmode-focused.xml` (3/4; focus test needed Resume), `m1b-portrait.xml` (3/4; actual camera clipping). Test fixture temporarily routes synthetic input to the Game view and restores settings. Production focus cancellation remains enabled.
+- Optional screenshot helper failed compilation because ScreenCapture is not an enabled module (`Logs/m1b-final.log`). Removed that helper; no new package installed. Final suite compiles/passes. No screenshot/manual visual QA or device result is claimed.
+
+No Android build was produced for M1b. The artifact below remains the verified M1a snapshot. M1a/M1b physical acceptance and later gameplay gates remain open; inventory, collection, objectives and saves are not implemented.
+
+## 3 November — M1a build snapshot
+
 3 November 2026. Root project, bootstrap test and Android development APK verified. **M1a remains blocked at the physical-phone cold-start gate.** Gameplay implementation has not started.
 
 Resume verification, 4 November 2026: existing APK hash/size still match the receipt; no implementation change or rebuild. Bundled ADB lists no devices. Emulator binary absent in both checked SDK locations. Prior Editor/build results remain valid within their stated scope; device acceptance remains pending.

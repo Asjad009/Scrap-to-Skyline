@@ -13,7 +13,13 @@ namespace Games.ScrapToSkyline.Composition
         [SerializeField] private GameObject _pausePanel;
         [SerializeField] private RectTransform _safeArea;
         private Rect _lastSafeArea;
+        private bool _upgradePanelOpen;
         public bool IsPaused { get; private set; }
+        public void SetUpgradePanelOpen(bool open)
+        {
+            _upgradePanelOpen = open;
+            _input.Suspended = IsPaused || open;
+        }
         public void Configure(PointerInputAdapter input, Button pause, Button resume, GameObject panel, RectTransform safeArea)
         { _input = input; _pauseButton = pause; _resumeButton = resume; _pausePanel = panel; _safeArea = safeArea; }
         private void Start()
@@ -32,7 +38,7 @@ namespace Games.ScrapToSkyline.Composition
         public void SetPaused(bool paused)
         {
             IsPaused = paused;
-            _input.Suspended = paused;
+            _input.Suspended = paused || _upgradePanelOpen;
             _pausePanel.SetActive(paused);
             _pauseButton.gameObject.SetActive(!paused);
             Time.timeScale = paused ? 0f : 1f;

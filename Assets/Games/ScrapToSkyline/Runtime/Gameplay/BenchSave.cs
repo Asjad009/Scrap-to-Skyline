@@ -35,6 +35,11 @@ namespace Games.ScrapToSkyline.Gameplay
         public string unlockedAccents = "Default";
         public string selectedAccent = "Default";
         public bool completionPhase;
+        // Additive fields: legacy schema-1 saves deserialize these as zero.
+        public int coins;
+        public int capacityLevel;
+        public int moveSpeedLevel;
+        public int collectSpeedLevel;
 
         public bool IsBenchComplete => delivered >= BenchSave.BenchWoodGoal;
         public bool IsAwningComplete => awningWood >= BenchSave.AwningWoodGoal && awningMetal >= BenchSave.AwningMetalGoal;
@@ -139,7 +144,11 @@ namespace Games.ScrapToSkyline.Gameplay
                 firstClear = current != null && current.firstClear,
                 unlockedAccents = current != null && !string.IsNullOrEmpty(current.unlockedAccents) ? current.unlockedAccents : "Default",
                 selectedAccent = current != null && !string.IsNullOrEmpty(current.selectedAccent) ? current.selectedAccent : "Default",
-                completionPhase = false
+                completionPhase = false,
+                coins = current?.coins ?? 0,
+                capacityLevel = current?.capacityLevel ?? 0,
+                moveSpeedLevel = current?.moveSpeedLevel ?? 0,
+                collectSpeedLevel = current?.collectSpeedLevel ?? 0
             };
         }
 
@@ -239,6 +248,9 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private static bool IsValid(BenchSnapshot snapshot, int capacity) =>
         !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
+        snapshot.coins < 0 || snapshot.capacityLevel < 0 || snapshot.capacityLevel > CartUpgradeBalance.MaxLevel ||
+        snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > CartUpgradeBalance.MaxLevel ||
+        snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > CartUpgradeBalance.MaxLevel ||
         snapshot.delivered < 0 || snapshot.delivered > BenchWoodGoal ||
         snapshot.wood < 0 || snapshot.metal < 0 || (long)snapshot.wood + snapshot.metal > capacity ||
         (snapshot.continued && snapshot.delivered != BenchWoodGoal) ||

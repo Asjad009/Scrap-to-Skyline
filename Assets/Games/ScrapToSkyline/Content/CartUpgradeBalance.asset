@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50dc7e92d7cf3ab44951af722d384b22, type: 3}
+  m_Name: CartUpgradeBalance
+  m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.CartUpgradeBalance
+  _capacity:
+    costs: 140000002300000037000000500000006e000000i
+    values:
+    - 12
+    - 15
+    - 18
+    - 20
+    - 22
+    - 24
+  _moveSpeed:
+    costs: 140000002300000037000000500000006e000000i
+    values:
+    - 4
+    - 4.3
+    - 4.6
+    - 4.9
+    - 5.2
+    - 5.5
+  _collectSpeed:
+    costs: 140000002300000037000000500000006e000000i
+    values:
+    - 0.12
+    - 0.1
+    - 0.085
+    - 0.07
+    - 0.055
+    - 0.04
+  _restorationCoins: 3c00000064000000a0000000i
+  _padRadius: 1.5
+  _standStillSeconds: 0.35

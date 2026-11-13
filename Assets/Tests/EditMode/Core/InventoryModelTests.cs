@@ -7,6 +7,19 @@ namespace Studio.Core.Tests
     public sealed class InventoryModelTests
     {
         [Test]
+        public void CapacityUpgradePreservesCargoAndRejectsDestructiveShrink()
+        {
+            var inventory = new InventoryModel();
+            inventory.TryAdd(MaterialType.Wood, 12);
+            inventory.SetCapacity(15);
+            Assert.That(inventory.Wood, Is.EqualTo(12));
+            Assert.That(inventory.TryAdd(MaterialType.Metal, 3).Accepted, Is.True);
+            Assert.Throws<ArgumentOutOfRangeException>(() => inventory.SetCapacity(12));
+            Assert.That(inventory.Capacity, Is.EqualTo(15));
+            Assert.That(inventory.Total, Is.EqualTo(15));
+        }
+
+        [Test]
         public void AddsWoodAndMetalWithoutExceedingCapacity()
         {
             var inventory = new InventoryModel();

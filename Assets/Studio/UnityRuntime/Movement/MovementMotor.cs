@@ -23,6 +23,9 @@ namespace Studio.Runtime.Movement
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int MotionSpeedHash = Animator.StringToHash("MotionSpeed");
 
+        public float MoveSpeed => _speed;
+        public void SetMoveSpeed(float speed) { _speed = Mathf.Max(.1f, speed); }
+
         public void Configure(PointerInputAdapter input, UnityEngine.Camera camera, Animator animator = null)
         {
             _input = input;

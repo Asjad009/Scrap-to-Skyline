@@ -18,6 +18,13 @@ namespace Studio.Runtime.Collection
         public int Capacity => _capacity;
         public PickupFeedback PickupFeedback => _pickupFeedback;
 
+        public void SetCapacity(int capacity)
+        {
+            EnsureInventory();
+            _inventory.SetCapacity(capacity);
+            _capacity = capacity;
+        }
+
         public void Configure(FullCartFeedback feedback)
         {
             _feedback = feedback;

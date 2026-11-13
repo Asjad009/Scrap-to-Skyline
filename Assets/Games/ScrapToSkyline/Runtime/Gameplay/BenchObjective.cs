@@ -8,6 +8,7 @@ using Studio.Core.Ads;
 using Studio.Core.Inventory;
 using Studio.Runtime.Collection;
 using Studio.Runtime.Input;
+using Studio.Runtime.Movement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,50 @@ namespace Games.ScrapToSkyline.Gameplay
         [SerializeField] private CollectService _collector;
         [SerializeField] private Transform _player;
         [SerializeField] private RectTransform _safeArea;
+
+        [SerializeField] private CartUpgradeBalance _upgradeBalance;
+        public CartUpgradeBalance UpgradeBalance => _upgradeBalance;
+        public int Coins => _state?.coins ?? 0;
+        public bool CanUseUpgrades => _state != null && _upgradeBalance != null && !IsCompletionPhaseActive && !IsReplayDialogOpen && !IsResetDialogOpen;
+        public string UpgradeError { get; private set; }
+        private int SaveCapacity => _upgradeBalance != null ? _upgradeBalance.Capacity(CartUpgradeBalance.MaxLevel) : _collector.Inventory.Capacity;
+        private MovementMotor _upgradeMotor;
+        private PickupScanner _upgradeScanner;
+        private InventoryStackPresenter _upgradeCargo;
+        private CartUpgradePad _upgradePad;
+
+        public int UpgradeLevel(CartUpgrade kind) => _state == null ? 0 : kind switch
+        {
+            CartUpgrade.Capacity => _state.capacityLevel,
+            CartUpgrade.MoveSpeed => _state.moveSpeedLevel,
+            CartUpgrade.CollectSpeed => _state.collectSpeedLevel,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+
+        public bool TryPurchaseUpgrade(CartUpgrade kind)
+        {
+            if (!CanUseUpgrades || IsSaving || Time.timeScale == 0f || _upgradePad == null || !_upgradePad.IsOpen) return false;
+            int level = UpgradeLevel(kind);
+            if (level >= CartUpgradeBalance.MaxLevel || Coins < _upgradeBalance.Cost(kind, level)) return false;
+            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
+            candidate.revision++;
+            candidate.coins -= _upgradeBalance.Cost(kind, level);
+            switch (kind)
+            {
+                case CartUpgrade.Capacity: candidate.capacityLevel++; break;
+                case CartUpgrade.MoveSpeed: candidate.moveSpeedLevel++; break;
+                case CartUpgrade.CollectSpeed: candidate.collectSpeedLevel++; break;
+            }
+            candidate.wood = _collector.Inventory.Wood;
+            candidate.metal = _collector.Inventory.Metal;
+            _checkpoint = false;
+            _isReplayCommitPending = _isResetCommitPending = false;
+            _candidate = candidate;
+            UpgradeError = null;
+            BeginWrite(candidate);
+            Refresh();
+            return true;
+        }
 
         private YardHud _hud;
         internal YardHud Hud => _hud;
@@ -182,12 +227,17 @@ namespace Games.ScrapToSkyline.Gameplay
             }
 
             var inventory = _collector.Inventory;
+            if (_upgradeBalance != null && !_upgradeBalance.IsValid()) throw new InvalidOperationException("Invalid cart upgrade balance.");
+            _upgradeMotor = _player.GetComponent<MovementMotor>();
+            _upgradeScanner = _player.GetComponent<PickupScanner>();
+            _upgradeCargo = _player.GetComponent<InventoryStackPresenter>();
             CreatePresentation();
+            if (_upgradeBalance != null) _upgradePad = CartUpgradePad.Create(this, _player);
             YardEnvironment.Install();
 
             try
             {
-                _state = _save.Load(inventory.Capacity);
+                _state = _save.Load(SaveCapacity);
                 _activeRunId = _state.runId;
                 RestoreCargo(_state);
                 ApplyAccent(_state.selectedAccent);
@@ -282,6 +332,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (_write.IsFaulted)
                 {
                     Debug.LogWarning(_write.Exception.GetBaseException().Message, this);
+                    if (_state != null && _candidate != null && (_candidate.capacityLevel != _state.capacityLevel || _candidate.moveSpeedLevel != _state.moveSpeedLevel || _candidate.collectSpeedLevel != _state.collectSpeedLevel))
+                        UpgradeError = "Save failed. Coins were not spent. Try again.";
                     _activeRunId = _state?.runId ?? _activeRunId;
                     _eventWriter?.TryWrite(
                         "save_failed",
@@ -543,7 +595,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             var pointer = FindAnyObjectByType<PointerInputAdapter>();
             if (pointer != null)
-                pointer.Suspended = show;
+                pointer.Suspended = show || (_upgradePad != null && _upgradePad.IsOpen);
 
             UpdateAccentButtons();
         }
@@ -696,7 +748,7 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 try
                 {
-                    _state = _save.Load(_collector.Inventory.Capacity);
+                    _state = _save.Load(SaveCapacity);
                     _activeRunId = _state.runId;
                     RestoreCargo(_state);
                     ApplyAccent(_state.selectedAccent);
@@ -730,7 +782,7 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_write != null) return;
             try
             {
-                int capacity = _collector.Inventory.Capacity;
+                int capacity = SaveCapacity;
                 _save.Load(capacity);
                 var backup = _save.LoadBackup(capacity);
                 if (backup == null) { _error = "No valid backup slot found."; Refresh(); return; }
@@ -868,8 +920,18 @@ namespace Games.ScrapToSkyline.Gameplay
                 firstClear = fc,
                 unlockedAccents = unlocked,
                 selectedAccent = accent,
-                completionPhase = completionPhase
+                completionPhase = completionPhase,
+                coins = _state?.coins ?? 0,
+                capacityLevel = _state?.capacityLevel ?? 0,
+                moveSpeedLevel = _state?.moveSpeedLevel ?? 0,
+                collectSpeedLevel = _state?.collectSpeedLevel ?? 0
             };
+            if (_upgradeBalance != null && _state != null)
+            {
+                if (!_state.IsBenchComplete && candidate.IsBenchComplete) candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + _upgradeBalance.RestorationCoins(0));
+                if (!_state.IsAwningComplete && candidate.IsAwningComplete) candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + _upgradeBalance.RestorationCoins(1));
+                if (!_state.IsPavilionComplete && candidate.IsPavilionComplete) candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + _upgradeBalance.RestorationCoins(2));
+            }
             _isReplayCommitPending = false;
             _isResetCommitPending = false;
             _checkpoint = checkpoint;
@@ -886,7 +948,7 @@ namespace Games.ScrapToSkyline.Gameplay
             _collector.CargoLocked = true;
             try
             {
-                var prepared = _save.Prepare(candidate, _collector.Inventory.Capacity);
+                var prepared = _save.Prepare(candidate, SaveCapacity);
                 _write = Task.Run(() => _save.Write(prepared));
             }
             catch (Exception ex) when (IsSaveError(ex)) { _write = Task.FromException(ex); }
@@ -895,7 +957,16 @@ namespace Games.ScrapToSkyline.Gameplay
         private void RestoreCargo(BenchSnapshot snapshot)
         {
             var inventory = _collector.Inventory;
+            int capacity = _upgradeBalance != null ? _upgradeBalance.Capacity(snapshot.capacityLevel) : inventory.Capacity;
+            if ((long)snapshot.wood + snapshot.metal > capacity) throw new InvalidDataException("Saved cargo exceeds its purchased cart capacity.");
             inventory.ReturnAll();
+            _collector.SetCapacity(capacity);
+            if (_upgradeBalance != null)
+            {
+                _upgradeMotor?.SetMoveSpeed(_upgradeBalance.Value(CartUpgrade.MoveSpeed, snapshot.moveSpeedLevel));
+                _upgradeScanner?.SetCollectionInterval(_upgradeBalance.Value(CartUpgrade.CollectSpeed, snapshot.collectSpeedLevel));
+                _upgradeCargo?.SetVisibleCapacity(capacity);
+            }
             if (snapshot.wood > 0)
                 inventory.TryAdd(MaterialType.Wood, snapshot.wood);
             if (snapshot.metal > 0)
@@ -904,6 +975,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void OnDestroy()
         {
+            if (_upgradePad != null) Destroy(_upgradePad.gameObject);
             if (_hud != null) Destroy(_hud.gameObject);
             if (_ownsAudioCoordinator && _audioCoordinator != null)
             {
@@ -976,6 +1048,7 @@ namespace Games.ScrapToSkyline.Gameplay
             bool continued = _state != null && (job == 0 ? _state.continued : job == 1 ? _state.awningContinued : _state.pavilionContinued);
             _hud.Render(job, wood, goalWood, metal, goalMetal, inventory.Wood, inventory.Metal, inventory.Capacity,
                 IsSaving, _error != null, _state == null, complete, continued);
+            _hud.SetCoins(Coins);
         }
 
         private void CreatePresentation()

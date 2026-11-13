@@ -1192,6 +1192,7 @@ MonoBehaviour:
   _collector: {fileID: 979043528}
   _player: {fileID: 1535164294}
   _safeArea: {fileID: 406887442}
+  _upgradeBalance: {fileID: 11400000, guid: 413e139eb9a6f1243a110821623ed3db, type: 2}
 --- !u!1 &406887441
 GameObject:
   m_ObjectHideFlags: 0

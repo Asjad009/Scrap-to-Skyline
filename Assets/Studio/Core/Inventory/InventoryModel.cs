@@ -15,7 +15,13 @@ namespace Studio.Core.Inventory
             Capacity = capacity;
         }
 
-        public int Capacity { get; }
+        public int Capacity { get; private set; }
+
+        public void SetCapacity(int capacity)
+        {
+            if (capacity <= 0 || capacity < Total) throw new ArgumentOutOfRangeException(nameof(capacity));
+            Capacity = capacity;
+        }
         public int Total => _counts[0] + _counts[1] + _counts[2];
         public int Wood => Count(MaterialType.Wood);
         public int Metal => Count(MaterialType.Metal);

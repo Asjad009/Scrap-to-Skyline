@@ -10,6 +10,14 @@ namespace Studio.Runtime.Collection
         [SerializeField] private LayerMask _pickupMask;
         private readonly Collider[] _hits = new Collider[32];
         private float _nextScan;
+        private bool _paced;
+        public float CollectionInterval => _scanInterval;
+        public void SetCollectionInterval(float seconds)
+        {
+            _scanInterval = Mathf.Max(.01f, seconds);
+            _paced = true;
+            _nextScan = Time.time;
+        }
 
         public void Configure(CollectService collector)
         {
@@ -39,8 +47,8 @@ namespace Studio.Runtime.Collection
             for (int i = 0; i < hitCount; i++)
             {
                 MaterialPickup pickup = _hits[i].GetComponentInParent<MaterialPickup>();
-                if (pickup != null)
-                    _collector.TryCollect(pickup);
+                if (pickup != null && _collector.TryCollect(pickup).Accepted && _paced)
+                    break; // One accepted item per interval makes collection speed an actual upgrade.
             }
         }
     }

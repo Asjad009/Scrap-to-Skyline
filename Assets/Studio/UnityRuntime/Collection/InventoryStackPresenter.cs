@@ -26,6 +26,7 @@ namespace Studio.Runtime.Collection
         private MaterialType _cueMaterial;
 
         public bool ReducedEffects { get; set; }
+        public void SetVisibleCapacity(int capacity) { _maxVisible = capacity; _wood = -1; }
 
         public void Configure(CollectService collector, Transform stackRoot)
         {

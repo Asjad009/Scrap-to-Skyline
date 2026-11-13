@@ -12,6 +12,9 @@ namespace Games.ScrapToSkyline.Gameplay
         private readonly Color _metalColor = new Color(.12f, .64f, .98f);
         private Canvas _canvas;
         private RectTransform _safe, _header;
+        private Text _coins;
+        public string CoinSummary => _coins.text;
+        public void SetCoins(int coins) { _coins.text = "COINS  " + coins; }
         private Text _step, _title, _hint, _wood, _metal, _cargo, _cargoItems;
         private RectTransform _woodFill, _metalFill, _cargoFill;
         private GameObject _woodRow, _metalRow;
@@ -64,6 +67,8 @@ namespace Games.ScrapToSkyline.Gameplay
             cart.anchorMin = Vector2.zero; cart.anchorMax = Vector2.right; cart.pivot = new Vector2(.5f, 0);
             cart.offsetMin = new Vector2(16, 16); cart.offsetMax = new Vector2(-16, 110);
             Label("Cart label", cart, 14, new Color(.08f, .48f, .57f), 14, 10, -14, 20).text = "YOUR CART";
+            _coins = Label("Coins", cart, 18, new Color(.62f, .35f, .03f), 130, 8, -14, 24);
+            _coins.alignment = TextAnchor.MiddleRight;
             _cargo = Label("Cart count", cart, 25, _ink, 14, 29, -14, 32);
             _cargoItems = Label("Cart materials", cart, 17, _ink, 150, 34, -14, 26);
             _cargoItems.alignment = TextAnchor.MiddleRight;

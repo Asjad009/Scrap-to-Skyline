@@ -5,11 +5,12 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 
 ## What works now
 - One-finger movement, cart collision, follow camera, pause and input cancellation.
-- Wood/Metal supplies, collection, replenishment, 12-item cargo and pickup pulse.
+- Wood/Metal supplies, collection, replenishment, 12-24 item upgradable cargo and pickup pulse.
 - Bench, awning and pavilion restoration, shortcut, completion, replay and accents.
 - Local saves/recovery, HUD, settings, music and audio/haptics feedback.
+- Gold upgrade pad: five capacity/move/collect levels, saved coins from restorations, one CartUpgradeBalance asset.
 - Rigged worker, hand IK, walk/jog blending, rolling cart wheels and integrated art kits.
-- Last root checks: 126 EditMode, 67 PlayMode and 4 Python tests passed; one manual capture skipped.
+- Upgrade checks: 49 affected EditMode and 35 affected PlayMode tests passed; rendered pad/panel inspected.
 
 ## What is next
 - Polish the existing collection/delivery/restoration loop for the two-week prototype.

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Studio.Core.Inventory;
 using Studio.Runtime.Collection;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Games.ScrapToSkyline.Tests
@@ -141,6 +142,74 @@ namespace Games.ScrapToSkyline.Tests
         }
 
         [UnityTest]
+        public IEnumerator AcceptedPickupFeedbackDistinguishesMaterialsAndIgnoresFullCartRejection()
+        {
+            var feedbackObject = new GameObject("PickupFeedback");
+            _created.Add(feedbackObject);
+            PickupFeedback pickupFeedback = feedbackObject.AddComponent<PickupFeedback>();
+            var stackObject = new GameObject("HeldMaterialStack");
+            _created.Add(stackObject);
+            InventoryStackPresenter presenter = _root.AddComponent<InventoryStackPresenter>();
+            presenter.Configure(_collector, stackObject.transform);
+            pickupFeedback.Configure(presenter);
+            _collector.Configure(_root.GetComponent<FullCartFeedback>(), pickupFeedback);
+
+            MaterialPickup wood = CreatePickupObject().AddComponent<MaterialPickup>();
+            wood.Configure(MaterialType.Wood, null);
+            Assert.That(_collector.TryCollect(wood).Accepted, Is.True);
+            Assert.That(pickupFeedback.AcceptedCueCount, Is.EqualTo(1));
+            Assert.That(pickupFeedback.LastAcceptedMaterial, Is.EqualTo(MaterialType.Wood));
+            Assert.That(presenter.PickupCueMaterial, Is.EqualTo(MaterialType.Wood));
+            Assert.That(presenter.IsPickupCueActive, Is.True);
+
+            yield return null;
+
+            MaterialPickup metal = CreatePickupObject().AddComponent<MaterialPickup>();
+            metal.Configure(MaterialType.Metal, null);
+            Assert.That(_collector.TryCollect(metal).Accepted, Is.True);
+            Assert.That(pickupFeedback.AcceptedCueCount, Is.EqualTo(2));
+            Assert.That(pickupFeedback.LastAcceptedMaterial, Is.EqualTo(MaterialType.Metal));
+            Assert.That(presenter.PickupCueMaterial, Is.EqualTo(MaterialType.Metal));
+
+            _collector.Inventory.TryAdd(MaterialType.Wood, 10);
+            MaterialPickup rejected = CreatePickupObject().AddComponent<MaterialPickup>();
+            rejected.Configure(MaterialType.Wood, null);
+            Assert.That(_collector.TryCollect(rejected).Accepted, Is.False);
+            Assert.That(pickupFeedback.AcceptedCueCount, Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator Yard001PickupFeedbackDemoShowsWoodMetalAndFullCartRejection()
+        {
+            yield return SceneManager.LoadSceneAsync("Yard_001", LoadSceneMode.Single);
+            yield return null;
+
+            CollectService collector = Object.FindFirstObjectByType<CollectService>();
+            PickupFeedback pickupFeedback = Object.FindFirstObjectByType<PickupFeedback>();
+            FullCartFeedback fullCartFeedback = Object.FindFirstObjectByType<FullCartFeedback>();
+            SupplyZone woodSupply = FindSupply(MaterialType.Wood);
+            SupplyZone metalSupply = FindSupply(MaterialType.Metal);
+            Assert.That(collector, Is.Not.Null);
+            Assert.That(pickupFeedback, Is.Not.Null);
+            Assert.That(woodSupply, Is.Not.Null);
+            Assert.That(metalSupply, Is.Not.Null);
+
+            collector.Inventory.ReturnAll();
+            MaterialPickup wood = woodSupply.GetComponentInChildren<MaterialPickup>();
+            MaterialPickup metal = metalSupply.GetComponentInChildren<MaterialPickup>();
+            Assert.That(collector.TryCollect(wood).Accepted, Is.True);
+            Assert.That(pickupFeedback.LastAcceptedMaterial, Is.EqualTo(MaterialType.Wood));
+            Assert.That(collector.TryCollect(metal).Accepted, Is.True);
+            Assert.That(pickupFeedback.LastAcceptedMaterial, Is.EqualTo(MaterialType.Metal));
+
+            collector.Inventory.TryAdd(MaterialType.Wood, 10);
+            MaterialPickup rejected = metalSupply.GetComponentInChildren<MaterialPickup>();
+            Assert.That(collector.TryCollect(rejected).Accepted, Is.False);
+            Assert.That(pickupFeedback.AcceptedCueCount, Is.EqualTo(2));
+            Assert.That(fullCartFeedback.ReportCount, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator StackShrinksAfterInventoryReturn()
         {
             GameObject stackObject = new GameObject("HeldMaterialStack");
@@ -206,6 +275,14 @@ namespace Games.ScrapToSkyline.Tests
             value.transform.SetParent(_root.transform, false);
             _created.Add(value);
             return value;
+        }
+
+        private static SupplyZone FindSupply(MaterialType material)
+        {
+            foreach (SupplyZone supply in Object.FindObjectsByType<SupplyZone>(FindObjectsSortMode.None))
+                if (supply.Material == material)
+                    return supply;
+            return null;
         }
     }
 }

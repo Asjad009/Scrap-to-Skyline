@@ -35,3 +35,54 @@ Thumbs.db
 desktop.ini
 *.blend1
 *.blend2
+
+# Local MCP installation and npm cache
+/.tools/
+
+# Local evidence and delivery intermediates
+/Docs/Patches/
+/Docs/Verification/
+/Docs/Handoffs/
+/Docs/handoffs/
+/Docs/*HANDOFF*.md
+/Docs/*handoff*.md
+/Docs/*NEXT*.md
+/Docs/*next*.md
+*.patch
+*.diff
+**/*receipt*.json
+**/*Receipt*.json
+/Docs/Recordings/
+/Docs/Screenshots/*
+!/Docs/Screenshots/cart-kit/
+!/Docs/Screenshots/restoration-kit/
+!/Docs/Screenshots/resource-kit/
+!/Docs/Screenshots/yard-kit-preview.png
+
+# Build caches and signing files at any depth
+[Bb]uilds/
+[Bb]uild/
+[Ll]ibrary/
+[Ll]ogs/
+[Tt]emp/
+[Oo]bj/
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Machine-local tools and unrelated downloaded images
+/.codex/
+*.lnk
+/Needle-Felted Niqab Doll on a Swing.png
+/Niqab Portrait Beneath Night Lights.png
+/Playful Felt Doll in Cozy Light.png
+/Playful Swing Ride at Night.png
+/Vintage Niqab Photobooth Collage.png
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/

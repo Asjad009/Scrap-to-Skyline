@@ -52,6 +52,7 @@ namespace Games.ScrapToSkyline.Tests
             Vector3 start = _motor.transform.position;
             var camera = UnityEngine.Camera.main;
             camera.aspect = 0.45f; // Tall portrait coverage, independent of the batch Game view size.
+            yield return null; // Allow the portrait presentation to settle after an aspect change.
             float initialScreenY = camera.WorldToViewportPoint(start).y;
             Quaternion rotation = camera.transform.rotation;
             float zoom = camera.orthographicSize;
@@ -86,7 +87,7 @@ namespace Games.ScrapToSkyline.Tests
         public IEnumerator UIWinsAndFocusLossRequiresNewPress()
         {
             var blocker = new GameObject("TestUIBlocker", typeof(RectTransform), typeof(Image));
-            blocker.transform.SetParent(Object.FindAnyObjectByType<Canvas>().transform, false);
+            blocker.transform.SetParent(GameObject.Find("MovementUI").transform, false);
             var rect = blocker.GetComponent<RectTransform>(); rect.sizeDelta = new Vector2(120f,120f); rect.position = Origin;
             Canvas.ForceUpdateCanvases();
             yield return MouseAt(Origin, true);

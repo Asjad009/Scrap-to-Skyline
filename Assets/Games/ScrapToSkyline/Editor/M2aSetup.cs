@@ -30,8 +30,12 @@ namespace Games.ScrapToSkyline.Editor
 
             CollectService collector = GetOrAdd<CollectService>(root);
             FullCartFeedback feedback = GetOrAdd<FullCartFeedback>(root);
-            collector.Configure(feedback);
+            PickupFeedback pickupFeedback = GetOrAdd<PickupFeedback>(root);
+            InventoryStackPresenter presenter = GetOrAdd<InventoryStackPresenter>(player);
+            collector.Configure(feedback, pickupFeedback);
+            pickupFeedback.Configure(presenter);
             SetReference(collector, "_feedback", feedback);
+            SetReference(collector, "_pickupFeedback", pickupFeedback);
             GameObject movementUI = GameObject.Find("MovementUI");
             Transform safeArea = movementUI != null ? movementUI.transform.Find("SafeArea") : null;
             if (safeArea == null)
@@ -50,7 +54,6 @@ namespace Games.ScrapToSkyline.Editor
 
             GameObject stack = FindOrCreateChild(player.transform, "HeldMaterialStack");
             stack.transform.localPosition = new Vector3(0f, 2.2f, 0f);
-            InventoryStackPresenter presenter = GetOrAdd<InventoryStackPresenter>(player);
             presenter.Configure(collector, stack.transform);
             SetReference(presenter, "_collector", collector);
             SetReference(presenter, "_stackRoot", stack.transform);

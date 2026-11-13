@@ -1,0 +1,319 @@
+{
+  "repository": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+  "revision": "19d93f97c9c1ea0f8b306e77aa81e0d3e352d3e9",
+  "installed_on": "2026-11-04",
+  "skills": [
+    {
+      "source": "router",
+      "installed": ".agents/skills/router"
+    },
+    {
+      "source": "skills/disciplines/ai-behavior-trees-utility-ai",
+      "installed": ".agents/skills/ai-behavior-trees-utility-ai"
+    },
+    {
+      "source": "skills/disciplines/audio-design",
+      "installed": ".agents/skills/audio-design"
+    },
+    {
+      "source": "skills/disciplines/camera-systems",
+      "installed": ".agents/skills/camera-systems"
+    },
+    {
+      "source": "skills/disciplines/create-game-assets",
+      "installed": ".agents/skills/create-game-assets"
+    },
+    {
+      "source": "skills/disciplines/dialogue-systems",
+      "installed": ".agents/skills/dialogue-systems"
+    },
+    {
+      "source": "skills/disciplines/game-ai",
+      "installed": ".agents/skills/game-ai"
+    },
+    {
+      "source": "skills/disciplines/game-feel",
+      "installed": ".agents/skills/game-feel"
+    },
+    {
+      "source": "skills/disciplines/game-ui-ux",
+      "installed": ".agents/skills/game-ui-ux"
+    },
+    {
+      "source": "skills/disciplines/input-systems",
+      "installed": ".agents/skills/input-systems"
+    },
+    {
+      "source": "skills/disciplines/level-design",
+      "installed": ".agents/skills/level-design"
+    },
+    {
+      "source": "skills/disciplines/performance-optimization",
+      "installed": ".agents/skills/performance-optimization"
+    },
+    {
+      "source": "skills/disciplines/physics-tuning",
+      "installed": ".agents/skills/physics-tuning"
+    },
+    {
+      "source": "skills/disciplines/procedural-gen",
+      "installed": ".agents/skills/procedural-gen"
+    },
+    {
+      "source": "skills/disciplines/save-systems",
+      "installed": ".agents/skills/save-systems"
+    },
+    {
+      "source": "skills/disciplines/shader-programming",
+      "installed": ".agents/skills/shader-programming"
+    },
+    {
+      "source": "skills/ebitengine/ebitengine-game",
+      "installed": ".agents/skills/ebitengine-game"
+    },
+    {
+      "source": "skills/genres/card-game",
+      "installed": ".agents/skills/card-game"
+    },
+    {
+      "source": "skills/genres/fps-shooter",
+      "installed": ".agents/skills/fps-shooter"
+    },
+    {
+      "source": "skills/genres/platformer",
+      "installed": ".agents/skills/platformer"
+    },
+    {
+      "source": "skills/genres/puzzle",
+      "installed": ".agents/skills/puzzle"
+    },
+    {
+      "source": "skills/genres/roguelike",
+      "installed": ".agents/skills/roguelike"
+    },
+    {
+      "source": "skills/genres/rpg",
+      "installed": ".agents/skills/rpg"
+    },
+    {
+      "source": "skills/genres/survival-crafting",
+      "installed": ".agents/skills/survival-crafting"
+    },
+    {
+      "source": "skills/genres/tower-defense",
+      "installed": ".agents/skills/tower-defense"
+    },
+    {
+      "source": "skills/genres/visual-novel",
+      "installed": ".agents/skills/visual-novel"
+    },
+    {
+      "source": "skills/godot/godot-2d-movement",
+      "installed": ".agents/skills/godot-2d-movement"
+    },
+    {
+      "source": "skills/godot/godot-3d-essentials",
+      "installed": ".agents/skills/godot-3d-essentials"
+    },
+    {
+      "source": "skills/godot/godot-animation",
+      "installed": ".agents/skills/godot-animation"
+    },
+    {
+      "source": "skills/godot/godot-audio",
+      "installed": ".agents/skills/godot-audio"
+    },
+    {
+      "source": "skills/godot/godot-csharp",
+      "installed": ".agents/skills/godot-csharp"
+    },
+    {
+      "source": "skills/godot/godot-export",
+      "installed": ".agents/skills/godot-export"
+    },
+    {
+      "source": "skills/godot/godot-gdscript-headless-testing",
+      "installed": ".agents/skills/godot-gdscript-headless-testing"
+    },
+    {
+      "source": "skills/godot/godot-gdscript",
+      "installed": ".agents/skills/godot-gdscript"
+    },
+    {
+      "source": "skills/godot/godot-multiplayer",
+      "installed": ".agents/skills/godot-multiplayer"
+    },
+    {
+      "source": "skills/godot/godot-nodes-scenes",
+      "installed": ".agents/skills/godot-nodes-scenes"
+    },
+    {
+      "source": "skills/godot/godot-physics",
+      "installed": ".agents/skills/godot-physics"
+    },
+    {
+      "source": "skills/godot/godot-resources",
+      "installed": ".agents/skills/godot-resources"
+    },
+    {
+      "source": "skills/godot/godot-shaders",
+      "installed": ".agents/skills/godot-shaders"
+    },
+    {
+      "source": "skills/godot/godot-signals-groups",
+      "installed": ".agents/skills/godot-signals-groups"
+    },
+    {
+      "source": "skills/godot/godot-tilemap",
+      "installed": ".agents/skills/godot-tilemap"
+    },
+    {
+      "source": "skills/godot/godot-ui-control",
+      "installed": ".agents/skills/godot-ui-control"
+    },
+    {
+      "source": "skills/other-engines/bevy-ecs",
+      "installed": ".agents/skills/bevy-ecs"
+    },
+    {
+      "source": "skills/other-engines/defold-core",
+      "installed": ".agents/skills/defold-core"
+    },
+    {
+      "source": "skills/other-engines/love2d-core",
+      "installed": ".agents/skills/love2d-core"
+    },
+    {
+      "source": "skills/other-engines/pygame-core",
+      "installed": ".agents/skills/pygame-core"
+    },
+    {
+      "source": "skills/other-engines/roblox-characters",
+      "installed": ".agents/skills/roblox-characters"
+    },
+    {
+      "source": "skills/other-engines/roblox-datastores",
+      "installed": ".agents/skills/roblox-datastores"
+    },
+    {
+      "source": "skills/other-engines/roblox-luau",
+      "installed": ".agents/skills/roblox-luau"
+    },
+    {
+      "source": "skills/other-engines/roblox-networking",
+      "installed": ".agents/skills/roblox-networking"
+    },
+    {
+      "source": "skills/other-engines/roblox-physics",
+      "installed": ".agents/skills/roblox-physics"
+    },
+    {
+      "source": "skills/other-engines/roblox-simulator-economy",
+      "installed": ".agents/skills/roblox-simulator-economy"
+    },
+    {
+      "source": "skills/other-engines/roblox-studio-workflow",
+      "installed": ".agents/skills/roblox-studio-workflow"
+    },
+    {
+      "source": "skills/other-engines/roblox-ui",
+      "installed": ".agents/skills/roblox-ui"
+    },
+    {
+      "source": "skills/unity/unity-animation",
+      "installed": ".agents/skills/unity-animation"
+    },
+    {
+      "source": "skills/unity/unity-build-pipeline",
+      "installed": ".agents/skills/unity-build-pipeline"
+    },
+    {
+      "source": "skills/unity/unity-csharp-scripting",
+      "installed": ".agents/skills/unity-csharp-scripting"
+    },
+    {
+      "source": "skills/unity/unity-input-system",
+      "installed": ".agents/skills/unity-input-system"
+    },
+    {
+      "source": "skills/unity/unity-navmesh",
+      "installed": ".agents/skills/unity-navmesh"
+    },
+    {
+      "source": "skills/unity/unity-physics",
+      "installed": ".agents/skills/unity-physics"
+    },
+    {
+      "source": "skills/unity/unity-scriptableobjects",
+      "installed": ".agents/skills/unity-scriptableobjects"
+    },
+    {
+      "source": "skills/unity/unity-tilemap-2d",
+      "installed": ".agents/skills/unity-tilemap-2d"
+    },
+    {
+      "source": "skills/unreal/unreal-behavior-trees",
+      "installed": ".agents/skills/unreal-behavior-trees"
+    },
+    {
+      "source": "skills/unreal/unreal-blueprints",
+      "installed": ".agents/skills/unreal-blueprints"
+    },
+    {
+      "source": "skills/unreal/unreal-cpp-gameplay",
+      "installed": ".agents/skills/unreal-cpp-gameplay"
+    },
+    {
+      "source": "skills/unreal/unreal-enhanced-input",
+      "installed": ".agents/skills/unreal-enhanced-input"
+    },
+    {
+      "source": "skills/unreal/unreal-niagara",
+      "installed": ".agents/skills/unreal-niagara"
+    },
+    {
+      "source": "skills/unreal/unreal-packaging",
+      "installed": ".agents/skills/unreal-packaging"
+    },
+    {
+      "source": "skills/web-engines/phaser-arcade-physics",
+      "installed": ".agents/skills/phaser-arcade-physics"
+    },
+    {
+      "source": "skills/web-engines/phaser-core",
+      "installed": ".agents/skills/phaser-core"
+    },
+    {
+      "source": "skills/web-engines/pixijs-rendering",
+      "installed": ".agents/skills/pixijs-rendering"
+    },
+    {
+      "source": "skills/web-engines/threejs-gltf-loading",
+      "installed": ".agents/skills/threejs-gltf-loading"
+    },
+    {
+      "source": "skills/web-engines/threejs-materials-lighting",
+      "installed": ".agents/skills/threejs-materials-lighting"
+    },
+    {
+      "source": "skills/web-engines/threejs-scene-setup",
+      "installed": ".agents/skills/threejs-scene-setup"
+    },
+    {
+      "source": "skills/workflows/game-jam",
+      "installed": ".agents/skills/game-jam"
+    },
+    {
+      "source": "skills/workflows/itch-publish",
+      "installed": ".agents/skills/itch-publish"
+    },
+    {
+      "source": "skills/workflows/prototype-fast",
+      "installed": ".agents/skills/prototype-fast"
+    },
+    {
+      "source": "skills/workflows/steam-publish",
+      "installed": ".agents/skills/steam-publish"
+    }
+  ]
+}

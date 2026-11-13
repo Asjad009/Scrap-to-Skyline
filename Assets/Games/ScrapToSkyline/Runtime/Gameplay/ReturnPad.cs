@@ -18,7 +18,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public bool TryReturn()
         {
-            if (_collector == null || _collector.Inventory.Total == 0)
+            if (_collector == null || _collector.CargoLocked || _collector.Inventory.Total == 0)
                 return false;
             _collector.Inventory.ReturnAll();
             return true;
@@ -29,9 +29,10 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_collector == null || _player == null)
                 return;
             bool inside = Vector3.Distance(_player.position, transform.position) <= _radius;
-            if (inside && !_inside)
+            if (inside && _collector.CargoLocked)
+                return;
+            if (inside && !_inside && TryReturn())
             {
-                TryReturn();
                 Debug.Log("STS_RETURN_COMPLETE: held material returned without charge.", this);
             }
             _inside = inside;

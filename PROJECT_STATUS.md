@@ -1,3 +1,116 @@
+## Main project consolidated - 13 November 2026
+
+The Unity project at this repository root is the primary playable source, promoted from the resource-integrated isolated copy. Worker, cart, resources, yard, restoration, HUD, saves and audio are included. Unity 6000.6.7f1 and existing packages are preserved. Fresh root-project checks: 126 EditMode and 67 PlayMode passed, with one explicit manual capture skip; four Python tool tests passed. Build outputs, local verification artifacts, handoff files and signing credentials stay outside version control. Earlier entries below are historical.
+
+## Worker model and animation polish delivered — 12 November 2026
+
+
+
+Latest source `.utmp/m4b1-isolated` now has clean teal workwear, fuller jacket/boots, balanced idle, elbow guidance and actual-travel walk/jog blending. Editable rigged Blender source and compatible FBX are delivered. Worker remains 3,797 triangles, one skinned renderer/material, at most two normalized influences and approximately 1.4 m tall.
+
+
+
+Fresh sequential suites: **115 EditMode pass; 66 PlayMode pass, zero failed; one explicit capture fixture skipped in the complete suite and passed separately**. Matched 14-second in-engine before/after and gameplay/close-up recordings are included. New verified APK: `Builds/Worker_Polish_20261112/ScrapToSkyline.apk` (26,588,734 bytes). [Report](Docs/WORKER_POLISH_2026-11-12.md), [source/patch receipt](Docs/Verification/worker-polish-20261112.json), [build receipt](Docs/Verification/worker-polish-build-20261112.json), [visual comparison](Docs/Screenshots/worker-polish/worker-before-after.png).
+
+
+
+All 440 tested/package source hashes verified; binary patch actually applied and hash-checked. 412/419 earlier source files remain identical, including original FBXs, saved yard, packages/settings and gameplay systems. ResourceKit implementation remained separate; no kit edits or completion wait. Earlier APKs/history/captures preserved. Continuous desktop playback opening hit an automatic-review usage limit; temporal rendered sequences were reviewed. Phone acceptance/performance remain unmeasured. No push, merge, publication, download or Unity/package upgrade.
+
+
+
+## CartKit integrated into playable yard — 12 November 2026
+
+Latest source `.utmp/m4b1-isolated` now includes Antigravity's frozen CartKit in the live yard, full twelve-piece cargo in its bed, worker handle IK and actual-travel wheel motion. Pause-frame wheel movement is fixed. Final sequential suites: **112/112 EditMode, 65/65 PlayMode**, zero failed/skipped. Fresh verified APK: `Builds/Cart_Playable_20261112/ScrapToSkyline.apk` (26,548,214 bytes).
+
+[Integration report](Docs/CART_PLAYABLE_INTEGRATION_2026-11-12.md), [source/tests/patch/captures](Docs/Verification/cart-integration-20261112.json), [build receipt](Docs/Verification/cart-build-20261112.json), [gameplay contact sheet](Docs/Screenshots/cart-integration/cart-gameplay-contact-sheet.png). Both cart review patches are apply-proven and include required preview evidence. All 419 final source hashes verified after packaging; 385/390 prior files unchanged, with original art, worker, HUD/save/audio, movement, packages and settings preserved. Root history recovered from the isolated current copy after the art task reverted the root status to M2a.
+
+Antigravity's next separate assignment is [the two-resource wood/metal visual kit](Docs/GEMINI_RESOURCE_KIT_NEXT.md), also in the canonical next-prompt file. Prepared for manual dispatch; no running claim. No phone connected: new physical install/lifecycle/serialization/audio-vibration/performance remain unmeasured. Earlier owner manual acceptance/continuation persists. No push, merge, publication or upgrade. Historical entries below describe earlier snapshots.
+
+## RestorationKit integrated into playable yard — 11 November 2026
+
+Latest source `.utmp/m4b1-isolated` now includes all six Gemini damaged/restored assets through durable completion, reload and replay. Pavilion accents, existing feedback/Reduced Effects and the prior YardKit/HUD/save/audio remain intact. Final sequential suites **102/102 EditMode, 63/63 PlayMode**; affected Editor **18/18**, graphics gameplay **18/18**. Fresh APK: `Builds/Restoration_Playable_20261111/ScrapToSkyline.apk`.
+
+[Report](Docs/RESTORATION_PLAYABLE_INTEGRATION_2026-11-11.md), [source/tests/patch/captures](Docs/Verification/restoration-integration-20261111.json), [build evidence](Docs/Verification/restoration-build-20261111.json). Apply-proven combined and integration-only patches under Docs/Patches/restoration-*.patch. All 390 final source hashes verified; authored scenes/settings/packages, HUD/save/audio and original Gemini/sibling sources preserved. Prior Docs archived; regenerated legacy captures restored from that archive.
+
+RestorationKit hookup is complete. Physical phone lifecycle/serialization/performance/audio-vibration evidence remains open; no whole-release completion claim. Owner manual acceptance/continuation remains approved. No push, merge, publication or package upgrade.
+
+## Bright playable yard completed - 11 November 2026
+
+Latest source remains `.utmp/m4b1-isolated`, now with Gemini YardKit integrated into actual gameplay, brighter ground/path/lighting, corrected portrait framing and nonblocking perimeter/supply dressing. Final sequential suites: **93/93 EditMode, 62/62 PlayMode**; affected assets **9/9**, graphics movement/routes/progression **4/4**. All three jobs, supply routes, shortcut and completed save reload are proven. Latest HUD/save/audio preserved; authored scenes/settings/packages and original checkouts unchanged.
+
+Fresh APK: `Builds/Bright_Playable_Yard_20261111/ScrapToSkyline.apk`. [Report](Docs/PLAYABLE_YARD_2026-11-11.md), [source/tests/patch/captures](Docs/Verification/playable-yard-20261111.json), [build evidence](Docs/Verification/playable-yard-build-20261111.json). Combined and integration-only patches are under Docs/Patches/playable-yard-*.patch, each apply-proven. Actual portrait gameplay screenshots and scripted walkthrough are under Docs/Screenshots/playable-yard.
+
+Separate Gemini RestorationKit delivery/hookup remains pending; independent YardKit work is complete. Physical phone performance/lifecycle/serialization/audio-vibration remain unmeasured. Owner manual acceptance/continuation approval preserved. No push, merge, publication or package upgrade.
+
+## Current: bright mobile HUD delivered - 11 November 2026
+
+Owner-confirmed direction: **Bridge Race-like bright, toy-like 3D**. The latest isolated source `.utmp/m4b1-isolated` now has rounded job/material/cargo cards, clear progress and contextual hints with safe-area/touch-control preservation. World-art presentation is still awaiting the separately assigned Antigravity YardKit; this is a HUD slice, not completed reference-level art.
+
+Current complete sequential suites: **84/84 EditMode, 61/61 PlayMode**. Final graphics-enabled proof: **3/3**. Current source-bound Android candidate: `Builds/Bright_HUD_Prototype_20261111/ScrapToSkyline.apk`. [Report](C:/Users/adf11/Downloads/game/Docs/BRIGHT_MOBILE_HUD_2026-11-11.md), [test/source/patch evidence](C:/Users/adf11/Downloads/game/Docs/Verification/mobile-hud-clarity-20261111.json), [build evidence](C:/Users/adf11/Downloads/game/Docs/Verification/bright-mobile-hud-build-20261111.json). Incremental four-file patch: `Docs/Patches/bright-mobile-hud.patch` on the previous visible-feedback source.
+
+Owner reports Antigravity's next art task has been given; earlier failed app dispatch is historical. Preserve its asset ownership. Original checkouts, authored scenes/settings/packages, save flows and imported audio files remain preserved. Unity/packages unchanged. Owner manual acceptance and continuation remain approved. New phone performance remains unmeasured; no push/merge/publication. Historical entries below describe earlier artifacts and do not supersede this current pointer.
+
+---
+
+# Scrap to Skyline — Current development status
+
+## Visible prototype iteration delivered — 11 November 2026
+
+The playable game now has delivery-pad dwell rings, confirmed +WOOD/+METAL captions and decorative construction reveals, with Reduced Effects and durable-save boundaries preserved. Focused 4/4 and real graphics-enabled proof 1/1 pass; complete sequential **84/84 EditMode and 59/59 PlayMode** pass. Updated release-like APK: `Builds/Visible_Prototype_20261111/ScrapToSkyline.apk`.
+
+[Visible update](Docs/VISIBLE_PROTOTYPE_UPDATE_2026-11-11.md), [combined rough progress/work split](Docs/WORK_SPLIT_AND_PROGRESS_2026-11-11.md), [Gemini yard-kit assignment](Docs/GEMINI_YARD_ART_NEXT.md). Estimate: playable prototype ~90%, full planned release ~30-35%; effort-based approximation, not an exact counter. Gemini's existing audio work is already integrated and counted once. Its new yard-kit brief is prepared but direct app dispatch timed out; not claimed sent/running.
+
+Original projects, scenes/settings/packages and audio components remain preserved. Phone metrics are still unmeasured; owner manual approval remains accepted. No push/merge/publication/dependency changes.
+
+
+## M4 save + music/haptics integration completed — 11 November 2026
+
+Gemini's passing components were imported unchanged, and owned gameplay/settings/pause/durable-feedback hookups are completed in `.utmp/m4b1-isolated`. Complete sequential suites pass **84/84 EditMode and 56/56 PlayMode**, zero failed/skipped. Both integrated Development and release-like APKs are rebuilt and verified under `Builds/M4_Integrated_Development_20261111/` and `Builds/M4_Integrated_ReleaseLike_20261111/`.
+
+[Integration/build report](Docs/M4_SAVE_AUDIO_INTEGRATION_2026-11-11.md), [tests/source/patch receipt](Docs/Verification/m4-audio-integration-20261111.json), [closeout index](Docs/M4_CLOSEOUT_INDEX.md). Exact Gemini component/test/meta bytes, all M3/M4 flows, reviewed BenchSave, original checkouts, authored scenes/settings/packages/existing meta and earlier artifacts are preserved. Combined and incremental review patches pass application checks.
+
+Audio hookup is no longer pending. Actual phone audio/vibration, runtime lifecycle/serialization and performance remain unmeasured; no connected phone was available. Owner prototype manual acceptance and continuation remain approved. Code integration/package work is complete; separate device/profile evidence remains open. No new dependency, push, merge, publication or M5 recruitment.
+
+
+## M4b.2 release-like packaging verified — 11 November 2026
+
+Release-like pre-audio APK: `Builds/M4b2_ReleaseLike_PreAudio_20261111/ScrapToSkyline.apk`, **26,328,218 bytes**, SHA-256 `77956735cc622c17a3695310e941858d131f167a70d081fa038bc283e74cd778`. Build exit 0; signature/ZIP/ARM64 and packaged native/metadata inputs pass. Development/profiler/debugging are disabled; all 16 M4 save field names remain in metadata. This is static stripping/build evidence; phone serialization and performance remain unmeasured. All 235 authored files match the previously tested source (62/62 EditMode, 48/48 PlayMode).
+
+Gemini now has component code in progress, with handoff/dedicated tests incomplete at inspection. It was left untouched; final audio hookup remains pending. Owner manual approval persists. No connected phone or new physical/profile result. [Release-like report](Docs/M4B2_RELEASE_LIKE_2026-11-11.md), [receipt](Docs/Verification/m4b2-release-like-20261111.json), [closeout index](Docs/M4_CLOSEOUT_INDEX.md). Original sources, prior APKs/evidence, Unity/packages remain preserved; no push/merge/publication.
+
+
+## M4b.2 Android candidate packaged — 11 November 2026
+
+Save-integrated M4 Development APK is ready at `Builds/M4b2_SaveIntegrated_PreAudio_20261111/ScrapToSkyline.apk`, **35,442,056 bytes**, SHA-256 `d0019ff3dcd9fa5c3744435be3d4e5ddb4d010bcd5db68b29f713e31e0646b4a`. Build exit 0; APK signature/ZIP/ARM64 and packaged native/metadata inputs verified. All authored source/assets/settings/packages match the tested source after preservation. Existing sequential suites remain 62/62 EditMode and 48/48 PlayMode; no gameplay revision or new full-suite run was needed for packaging.
+
+This is a **pre-audio candidate**. Gemini's dedicated worktree was located but had no implementation patch at inspection. Final audio/haptics hookup remains pending. No phone is connected; candidate launch, FPS/frame-time, PSS, thermals, startup/save latency and physical lifecycle/process-kill results are unmeasured. Owner reconfirmed prototype manual tests passed and fully approved continuation; do not request that approval again.
+
+[Build report](Docs/M4B2_CANDIDATE_BUILD_2026-11-11.md), [source/APK receipt](Docs/Verification/m4b2-candidate-build-20261111.json), [device record sheet](Docs/M4B2_DEVICE_ACCEPTANCE.md). Final M4b.3/audio/release-like/device evidence remain open. Originals, engine/packages and prior evidence are preserved; no push, merge or publication.
+
+
+## M4b.1 save integration completed in isolated QA — 11 November 2026
+
+The M4 gameplay and newer save/recovery safeguards are integrated in `.utmp/m4b1-isolated`. Originals remain preserved. Final sequential suites: **EditMode 62/62; PlayMode 48/48; zero failed/skipped; exit 0**. Focused save 31/31 and gameplay 29/29 pass. Main-thread save preparation, serialized byte writer, revision/external-slot protection, publish-failure retry and preserving recovery/reset/cargo handling are integrated while retaining the M3/M4 schema and closeout flows.
+
+Review/export: [integration report](Docs/M4B1_SAVE_INTEGRATION_2026-11-11.md), [source-bound receipt](Docs/Verification/m4b1-save-integration-20261111.json), [eight-file patch](Docs/Patches/m4b1-save-safeguards-integration.patch). The patch targets current `game-m3b` plus local closeout changes and includes the earlier five-file QA patch. Authored scenes/settings/packages/meta are byte-identical to the M4 source. The earlier reconciliation evidence is retained unchanged as baseline.
+
+**Still pending:** Gemini music/haptics patch and final audio hookup; final integrated M4 APK/source binding; separately recorded phone profiling/lifecycle evidence. No audio/haptics files were edited. Owner manual-test acceptance and continuation approval remain recorded; phone performance/save latency are **NOT MEASURED** here. No new APK, dependency change, push, merge or publication.
+
+
+## Current M4 position — 11 November 2026
+
+**Resume at M4 closeout / M4b.1.** The owner reports manual testing passed, approves it and authorizes continuation. This checkout is `candidate/m3b-m4a` at `9ceca2e` plus local NoAds/interrupted-build closeout files. M3a, M3b and substantial M4a implementation are present. The old M2a-only status below is historical.
+
+The original `C:/Users/adf11/Downloads/game` checkout remains a separate M2b review branch with later save safeguards that still need reconciliation into this M4 source. Do not discard either checkout or restart completed milestones.
+
+Active QA copy: `C:/Users/adf11/Downloads/game/.utmp/m4b1-isolated`. Current evidence: `C:/Users/adf11/Downloads/game/Logs/m4-reconciliation-20261111`. The original M4 gameplay files remain untouched by the resumed test work; the review patch is stored under the root project's Docs/Patches.
+
+Read [the current reconciliation](/C:/Users/adf11/Downloads/game/Docs/MILESTONE_RECONCILIATION_2026-11-11.md), [Codex continuation](/C:/Users/adf11/Downloads/game/Docs/CODEX_NEXT_CHAT_PROMPT.md) and [Antigravity assignment](/C:/Users/adf11/Downloads/game/Docs/GEMINI_ANTIGRAVITY_NEXT_PROMPT.md). Music/haptics completion was not found in the inspected candidate. GitHub main remains at `e197796`; the local M4 work has not been merged or pushed there.
+
+Owner manual-test approval is accepted. Unprovided device identities, APK binding and performance measurements remain unknown. Keep Unity 6000.6.7f1 and package choices unchanged.
+
+## Historical candidate status
+
 # Scrap to Skyline — Current development status
 
 Updated: 4 November 2026. Continue in `C:\Users\adf11\Downloads\game`; this is the existing repository and Unity project root.

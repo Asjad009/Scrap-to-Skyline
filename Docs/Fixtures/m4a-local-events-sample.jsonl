@@ -1,0 +1,6 @@
+{"schemaVersion":1,"eventId":"fixture-event-001","eventType":"session_start","timestampUtc":"2026-11-09T12:00:01Z","properties":{"buildType":"fixture","configVersion":"m4a-fixture"}}
+{"schemaVersion":1,"eventId":"fixture-event-002","eventType":"material_collected","timestampUtc":"2026-11-09T12:00:02Z","runId":"fixture-run-001","jobId":"job_awning","properties":{"materialId":"wood","acceptedQuantity":4}}
+{"schemaVersion":1,"eventId":"fixture-event-003","eventType":"deposit_committed","timestampUtc":"2026-11-09T12:00:03Z","runId":"fixture-run-001","jobId":"job_awning","properties":{"materialId":"wood","acceptedQuantity":4}}
+{"schemaVersion":1,"eventId":"fixture-event-004","eventType":"job_complete","timestampUtc":"2026-11-09T12:00:04Z","runId":"fixture-run-001","jobId":"job_awning","properties":{"firstClear":true}}
+{"schemaVersion":1,"eventId":"fixture-event-005","eventType":"save_failed","timestampUtc":"2026-11-09T12:00:05Z","runId":"fixture-run-001","jobId":"job_awning","properties":{"failureCategory":"fixture-write-failure"}}
+{"schemaVersion":1,"eventId":"fixture-event-006","eventType":"replay_started","timestampUtc":"2026-11-09T12:00:06Z","runId":"fixture-run-002","jobId":"fixture-yard","properties":{"source":"fixture"}}

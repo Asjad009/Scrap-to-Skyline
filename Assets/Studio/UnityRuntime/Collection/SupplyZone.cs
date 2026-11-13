@@ -25,6 +25,8 @@ namespace Studio.Runtime.Collection
             EnsureParent();
             for (int i = 0; i < _startingCount; i++)
                 SpawnPickup(i);
+            // The first scan may run before physics sees the spawned colliders move into their slots.
+            Physics.SyncTransforms();
         }
 
         public void Configure(MaterialType material, int startingCount, float respawnSeconds, MaterialPickup prefab = null)

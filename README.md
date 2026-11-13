@@ -8,11 +8,11 @@ Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for current authority, progres
 
 ## Open and verify
 
-Open **this directory** in the pinned Editor, or add it to Unity Hub using Add project from disk. Open `Assets/Games/ScrapToSkyline/Content/Scenes/Bootstrap.unity` and press Play. The current Editor slice has a primitive worker/cart, boundary collision and a fixed-angle follow camera. Press and drag in the lower 65% of the Game view to move; release to stop. Escape/Back or Pause opens the prototype overlay; Resume requires a new gameplay press. Focus loss cancels movement and opens Pause. Inventory, collection, jobs and saves are not implemented yet.
+Open **this directory** in the pinned Editor, or add it to Unity Hub using Add project from disk. Open `Assets/Games/ScrapToSkyline/Content/Scenes/Bootstrap.unity` and press Play. The playable yard includes the rigged worker, CartKit cart, Wood/Metal resources, authored yard and restoration visuals, boundary collision and the fixed-angle follow camera. Press and drag in the lower 65% of the Game view to move; release to stop. Escape/Back or Pause opens the prototype overlay; Resume requires a new gameplay press. Focus loss cancels movement and opens Pause. Collect up to 12 resources, deliver the three restoration recipes, and continue or replay with local saves, HUD, music and pickup feedback.
 
-The owner approved Editor-only M1b work before physical M1a acceptance. All phone gates remain pending. The saved `Builds/Android_Development/ScrapToSkyline.apk` is the earlier **M1a smoke build**; it does not contain these new Editor movement changes. Keep Unity Hub's existing licensed session available: the first 4 November batch run failed licensing, and opening Hub restored it without a new installation.
+Builds remain local under ignored `Builds/`. Earlier APKs are historical candidates and may predate the latest source changes. Physical-device lifecycle and performance acceptance remain pending. Keep Unity Hub's existing licensed session available for Editor and command-line runs.
 
-The original documents/archive are preserved in baseline commit `fe3e967`. Local commits use the explicit automation author Codex; the user's global Git identity was not changed. No Git remote or publication is configured.
+The original documents/archive are preserved in baseline commit `fe3e967`. The user's Git identity settings are preserved. The GitHub origin is https://github.com/Asjad009/Scrap-to-Skyline. The Unity project lives directly at this repository root.
 
 ## Reproduce setup and checks
 

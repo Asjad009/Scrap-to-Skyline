@@ -12,10 +12,26 @@ namespace Games.ScrapToSkyline.Tests
 {
     public sealed class M2aYardTests
     {
+        private static void DisableBenchObjective(Scene scene, LoadSceneMode mode)
+        {
+            var objective = Object.FindAnyObjectByType<BenchObjective>();
+            if (objective != null)
+                objective.enabled = false;
+        }
+
         [UnityTest]
         public IEnumerator SavedYardCollectsBothMaterialsReusesSuppliesAndReturnsCargo()
         {
-            yield return SceneManager.LoadSceneAsync("Yard_001");
+            // Isolate the M2a inventory scenario from the player's persistent bench save.
+            SceneManager.sceneLoaded += DisableBenchObjective;
+            try
+            {
+                yield return SceneManager.LoadSceneAsync("Yard_001");
+            }
+            finally
+            {
+                SceneManager.sceneLoaded -= DisableBenchObjective;
+            }
             yield return null;
             Object.FindAnyObjectByType<YardControls>().SetPaused(false);
 
@@ -102,8 +118,8 @@ namespace Games.ScrapToSkyline.Tests
                 Collider collider = pickup.GetComponent<Collider>();
                 Assert.That(collider.enabled, Is.True);
                 Assert.That(collider.bounds.min.y, Is.GreaterThan(baseBounds.max.y + 0.04f));
-                Assert.That(pickup.GetComponent<Renderer>().bounds.min.y, Is.GreaterThan(baseBounds.max.y + 0.04f));
-                Assert.That(Vector3.Distance(pickup.transform.lossyScale, new Vector3(0.45f, 0.25f, 0.7f)),
+                Assert.That(pickup.GetComponentInChildren<Renderer>().bounds.min.y, Is.GreaterThan(baseBounds.max.y + 0.04f));
+                Assert.That(Vector3.Distance(collider.bounds.size, new Vector3(0.45f, 0.25f, 0.7f)),
                     Is.LessThan(0.00001f));
             }
         }

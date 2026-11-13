@@ -1,4 +1,5 @@
 using Studio.Core.Inventory;
+using Studio.Runtime.Movement;
 using UnityEngine;
 
 namespace Studio.Runtime.Collection
@@ -8,7 +9,23 @@ namespace Studio.Runtime.Collection
         [SerializeField] private CollectService _collector;
         [SerializeField] private Transform _stackRoot;
         [SerializeField] private int _maxVisible = InventoryModel.DefaultCapacity;
-        private int _lastTotal = -1;
+        [SerializeField] private GameObject _cartVisualPrefab;
+        [SerializeField] private GameObject _woodCargoPrefab;
+        [SerializeField] private GameObject _metalCargoPrefab;
+
+        private Mesh _mesh;
+        private Material _material;
+        private bool _initialized;
+        private int _visible;
+        private int _settleStart;
+        private MaterialPropertyBlock _tint;
+        private int _wood = -1;
+        private int _metal = -1;
+        private float _settle;
+        private float _cue;
+        private MaterialType _cueMaterial;
+
+        public bool ReducedEffects { get; set; }
 
         public void Configure(CollectService collector, Transform stackRoot)
         {
@@ -18,32 +35,203 @@ namespace Studio.Runtime.Collection
 
         private void Update()
         {
-            if (_collector == null || _collector.Inventory == null)
+            var inventory = _collector != null ? _collector.Inventory : null;
+            if (inventory == null || _stackRoot == null)
                 return;
-            int total = _collector.Inventory.Total;
-            if (total == _lastTotal)
+
+            if (!_initialized)
+                BuildVisuals();
+
+            if (_wood != inventory.Wood || _metal != inventory.Metal)
+            {
+                _wood = inventory.Wood;
+                _metal = inventory.Metal;
+                int visible = Mathf.Min(inventory.Total, Mathf.Max(0, _maxVisible));
+                if (visible > _visible)
+                {
+                    _settleStart = _settle > 0f ? Mathf.Min(_settleStart, _visible) : _visible;
+                    _settle = 1f;
+                }
+                _visible = visible;
+
+                while (_stackRoot.childCount < _visible)
+                {
+                    int i = _stackRoot.childCount;
+                    var resource = CargoPrefab(i);
+                    if (resource != null)
+                    {
+                        var visual = Instantiate(resource, _stackRoot, false);
+                        visual.transform.localPosition = CargoPosition(i);
+                        visual.transform.localScale = new Vector3(0.50f, 0.50f, 0.45f);
+                    }
+                    else if (_mesh == null)
+                    {
+                        var visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        visual.transform.SetParent(_stackRoot, false);
+                        visual.transform.localPosition = Vector3.up * (i * 0.14f);
+                        visual.transform.localScale = new Vector3(0.18f, 0.12f, 0.28f);
+                        visual.GetComponent<Collider>().enabled = false;
+                    }
+                    else
+                    {
+                        var position = CargoPosition(i);
+                        Box("Held scrap", _stackRoot, _mesh, _material, position, new Vector3(0.24f, 0.12f, 0.29f));
+                    }
+                }
+                for (int i = _stackRoot.childCount - 1; i >= _visible; i--)
+                    Destroy(_stackRoot.GetChild(i).gameObject);
+
+                if (_mesh != null)
+                {
+                    for (int i = 0; i < _visible; i++)
+                    {
+                        var item = _stackRoot.GetChild(i);
+                        var resource = CargoPrefab(i);
+                        if (resource != null)
+                        {
+                            // Deposits can change a slot's material without changing total count.
+                            item.GetComponent<MeshFilter>().sharedMesh = resource.GetComponent<MeshFilter>().sharedMesh;
+                            item.GetComponent<MeshRenderer>().sharedMaterial = resource.GetComponent<MeshRenderer>().sharedMaterial;
+                            item.name = resource.name;
+                            item.localScale = new Vector3(0.50f, 0.50f, 0.45f);
+                        }
+                        _tint.SetColor("_BaseColor", CargoBaseColor(i));
+                        item.GetComponent<MeshRenderer>().SetPropertyBlock(_tint);
+                    }
+                }
+            }
+
+            if (_mesh == null || _settle <= 0f)
+            {
+                UpdatePickupCue();
                 return;
-            _lastTotal = total;
-            Refresh(total);
+            }
+            _settle = Mathf.MoveTowards(_settle, 0f, Time.deltaTime / 0.22f);
+            for (int i = _settleStart; i < _visible; i++)
+                _stackRoot.GetChild(i).localPosition = CargoPosition(i) + Vector3.up * (0.19f * _settle * _settle);
+            UpdatePickupCue();
         }
 
-        private void Refresh(int total)
+        public void TriggerPickupCue(MaterialType material, float duration)
+        {
+            _cueMaterial = material;
+            _cue = Mathf.Max(_cue, duration);
+        }
+
+        public bool IsPickupCueActive => _cue > 0f;
+        public MaterialType PickupCueMaterial => _cueMaterial;
+
+        private void UpdatePickupCue()
         {
             if (_stackRoot == null)
                 return;
-            while (_stackRoot.childCount < total && _stackRoot.childCount < _maxVisible)
+            _cue = Mathf.MoveTowards(_cue, 0f, Time.unscaledDeltaTime);
+            float pulse = (_cue > 0f && !ReducedEffects) ? 1f + Mathf.Sin((_cue / 0.16f) * Mathf.PI) * 0.06f : 1f;
+            _stackRoot.localScale = (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Wood)
+                ? new Vector3(pulse, 1f, 1f)
+                : (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Metal)
+                    ? new Vector3(1f, pulse, 1f)
+                    : Vector3.one;
+            if (_mesh == null || _visible == 0)
+                return;
+            Color cueColor = _cueMaterial == MaterialType.Wood
+                ? new Color(1f, 0.55f, 0.16f)
+                : new Color(0.25f, 0.85f, 1f);
+            for (int i = 0; i < _visible; i++)
             {
-                GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                visual.name = "HeldMaterialVisual";
-                visual.transform.SetParent(_stackRoot, false);
-                visual.transform.localScale = new Vector3(0.18f, 0.12f, 0.28f);
-                Destroy(visual.GetComponent<Collider>());
+                MeshRenderer renderer = _stackRoot.GetChild(i).GetComponent<MeshRenderer>();
+                if (renderer == null)
+                    continue;
+                _tint.SetColor("_BaseColor", _cue > 0f
+                    ? Color.Lerp(CargoBaseColor(i), cueColor, ReducedEffects ? 0.2f : 0.35f)
+                    : CargoBaseColor(i));
+                renderer.SetPropertyBlock(_tint);
             }
-            int excess = _stackRoot.childCount - total;
-            for (int i = 0; i < excess; i++)
-                Destroy(_stackRoot.GetChild(_stackRoot.childCount - 1 - i).gameObject);
-            for (int i = 0; i < _stackRoot.childCount; i++)
-                _stackRoot.GetChild(i).localPosition = new Vector3(0f, i * 0.14f, 0f);
+        }
+
+        private GameObject CargoPrefab(int slot) => slot < _wood ? _woodCargoPrefab : _metalCargoPrefab;
+
+        private Color CargoBaseColor(int slot) => CargoPrefab(slot) != null ? Color.white
+            : slot < _wood ? new Color(0.75f, 0.39f, 0.14f) : new Color(0.56f, 0.75f, 0.86f);
+
+        private Vector3 CargoPosition(int slot) => _woodCargoPrefab != null && _metalCargoPrefab != null
+            ? new Vector3((slot % 3 - 1) * 0.27f, 0.06f + slot / 6 * 0.12f, (slot / 3 % 2 - 0.5f) * 0.33f)
+            : new Vector3((slot % 3 - 1) * 0.27f, 0.06f + slot / 9 * 0.12f, (slot / 3 % 3 - 1) * 0.33f);
+
+        private void BuildVisuals()
+        {
+            _initialized = true;
+            var cart = _stackRoot.parent != null ? _stackRoot.parent.Find("CartProxy") : null;
+            if (cart == null || !cart.TryGetComponent(out MeshFilter filter) ||
+                !cart.TryGetComponent(out MeshRenderer renderer) || filter.sharedMesh == null)
+                return;
+
+            _tint = new MaterialPropertyBlock();
+            _mesh = filter.sharedMesh;
+            _material = renderer.sharedMaterial;
+            var parent = cart.parent;
+            if (_cartVisualPrefab != null)
+            {
+                var visual = Instantiate(_cartVisualPrefab, parent, false);
+                visual.name = "CartVisual";
+                cart.gameObject.SetActive(false);
+                foreach (Transform child in parent)
+                    if (child.name.StartsWith("WheelProxy", System.StringComparison.Ordinal))
+                        child.gameObject.SetActive(false);
+
+                var bed = visual.transform.Find("CargoBedAnchor");
+                _stackRoot.localPosition = parent.InverseTransformPoint(bed.position);
+                var grip = parent.GetComponentInChildren<WorkerGripIK>();
+                if (grip != null)
+                {
+                    grip.LeftSocket = visual.transform.Find("HandleGripLeft");
+                    grip.RightSocket = visual.transform.Find("HandleGripRight");
+                }
+                visual.AddComponent<CartWheelVisual>().Configure(parent, new[]
+                {
+                    visual.transform.Find("Wheel_FL"), visual.transform.Find("Wheel_FR"),
+                    visual.transform.Find("Wheel_RL"), visual.transform.Find("Wheel_RR")
+                }, 0.18f);
+                return;
+            }
+            cart.localPosition = new Vector3(0f, 0.29f, 0.25f);
+            cart.localScale = new Vector3(1.1f, 0.13f, 1.3f);
+            foreach (float x in new[] { -0.5f, 0.5f })
+                Box("Cart side", parent, _mesh, _material, new Vector3(x, 0.48f, 0.25f), new Vector3(0.1f, 0.28f, 1.3f));
+            foreach (float z in new[] { -0.35f, 0.85f })
+                Box("Cart end", parent, _mesh, _material, new Vector3(0f, 0.48f, z), new Vector3(0.9f, 0.28f, 0.1f));
+
+            foreach (float x in new[] { -0.34f, 0.34f })
+                Box("Handle riser", parent, _mesh, _material, new Vector3(x, 0.68f, -0.4f), new Vector3(0.06f, 0.40f, 0.06f));
+            Box("Push handle", parent, _mesh, _material, new Vector3(0f, 0.88f, -0.4f), new Vector3(0.72f, 0.08f, 0.1f));
+
+            var leftSocket = parent.Find("LeftHandSocket");
+            if (leftSocket == null)
+            {
+                var go = new GameObject("LeftHandSocket");
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = new Vector3(0.17f, 0.88f, -0.40f);
+            }
+            var rightSocket = parent.Find("RightHandSocket");
+            if (rightSocket == null)
+            {
+                var go = new GameObject("RightHandSocket");
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = new Vector3(-0.17f, 0.88f, -0.40f);
+            }
+
+            _stackRoot.localPosition = new Vector3(0f, 0.37f, 0.25f);
+        }
+
+        private static Transform Box(string name, Transform parent, Mesh mesh, Material material, Vector3 position, Vector3 scale)
+        {
+            var box = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            box.GetComponent<MeshFilter>().sharedMesh = mesh;
+            box.GetComponent<MeshRenderer>().sharedMaterial = material;
+            box.transform.SetParent(parent, false);
+            box.transform.localPosition = position;
+            box.transform.localScale = scale;
+            return box.transform;
         }
     }
 }

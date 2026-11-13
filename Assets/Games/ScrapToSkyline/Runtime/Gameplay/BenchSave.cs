@@ -41,6 +41,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public int moveSpeedLevel;
         public int collectSpeedLevel;
         public ZoneProgress zones;
+        public int[] helperHires = new int[2];
 
         public bool IsBenchComplete => delivered >= BenchSave.BenchWoodGoal;
         public bool IsAwningComplete => awningWood >= BenchSave.AwningWoodGoal && awningMetal >= BenchSave.AwningMetalGoal;
@@ -102,7 +103,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         throw new InvalidDataException("Neither bench save slot is readable.");
                     _revision = 0;
                     _loaded = true;
-                    return new BenchSnapshot();
+                    return new BenchSnapshot { helperHires = new int[2] };
                 }
 
                 var result = second == null || (first != null && first.revision > second.revision) ? first : second;
@@ -150,7 +151,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 capacityLevel = current?.capacityLevel ?? 0,
                 moveSpeedLevel = current?.moveSpeedLevel ?? 0,
                 collectSpeedLevel = current?.collectSpeedLevel ?? 0,
-                zones = current?.zones?.Copy()
+                zones = current?.zones?.Copy(),
+                helperHires = current?.helperHires == null ? null : (int[])current.helperHires.Clone()
             };
         }
 
@@ -166,6 +168,8 @@ namespace Games.ScrapToSkyline.Gameplay
             lock (_gate)
             {
                 if (!_loaded) Load(capacity);
+                // JsonUtility writes null arrays as []; publish an explicit zero-hire array.
+                if (snapshot != null) snapshot.helperHires ??= new int[2];
                 if (!IsValid(snapshot, capacity) || snapshot.revision != _revision + 1)
                     throw new IOException("Invalid or stale bench save candidate.");
                 if (string.IsNullOrEmpty(snapshot.runId))
@@ -251,6 +255,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private static bool IsValid(BenchSnapshot snapshot, int capacity) =>
         !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
         (snapshot.zones != null && !snapshot.zones.IsValid()) ||
+        (snapshot.helperHires != null && (snapshot.helperHires.Length != 2 || Array.Exists(snapshot.helperHires, n => n < 0 || n > HelperBalance.MaxPerZone))) ||
         snapshot.coins < 0 || snapshot.capacityLevel < 0 || snapshot.capacityLevel > CartUpgradeBalance.MaxLevel ||
         snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > CartUpgradeBalance.MaxLevel ||
         snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > CartUpgradeBalance.MaxLevel ||
@@ -350,6 +355,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 var snapshot = JsonUtility.FromJson<BenchSnapshot>(envelope.payload);
                 if (!IsValid(snapshot, capacity) || snapshot.revision % 2 != slot)
                     return null;
+                snapshot.helperHires ??= new int[2];
                 if (string.IsNullOrEmpty(snapshot.runId))
                     snapshot.runId = "run-001";
                 if (string.IsNullOrEmpty(snapshot.unlockedAccents))

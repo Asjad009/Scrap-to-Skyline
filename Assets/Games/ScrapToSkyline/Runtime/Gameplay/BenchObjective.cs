@@ -238,6 +238,11 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 if (!_zoneBalance.IsValid()) throw new InvalidOperationException("Invalid zone expansion balance.");
                 _zones = ZoneExpansion.Create(this, _player, _collector, _zoneBalance);
+                if (_zoneBalance.helpers != null)
+                {
+                    if (!_zoneBalance.helpers.IsValid()) throw new InvalidOperationException("Invalid helper balance.");
+                    _helpers = HelperWorkforce.Create(this, _player, _zoneBalance);
+                }
             }
 
             try
@@ -471,6 +476,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         Debug.LogWarning($"Rejected stale write result from run '{_candidate?.runId}' (active run is '{_activeRunId}').");
                     }
                 }
+                ResolveHelperWrite(!_write.IsFaulted && !_write.IsCanceled && _state == _candidate);
                 _write = null;
                 _nextWrite = Time.time + 0.12f;
                 _nextCheckpoint = Time.unscaledTime + 2f;
@@ -751,6 +757,17 @@ namespace Games.ScrapToSkyline.Gameplay
         public void RetrySave()
         {
             if (_write != null) return;
+            if (_failedHelperWrite)
+            {
+                // Retry from the retained helper load; never debit the player's cargo.
+                _failedHelperWrite = false;
+                _candidate = null;
+                _error = null;
+                _hasDepositError = false;
+                _helpers?.ResumeAfterFailure();
+                Refresh();
+                return;
+            }
             if (_state == null)
             {
                 try
@@ -932,7 +949,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 capacityLevel = _state?.capacityLevel ?? 0,
                 moveSpeedLevel = _state?.moveSpeedLevel ?? 0,
                 collectSpeedLevel = _state?.collectSpeedLevel ?? 0,
-                zones = _state?.zones?.Copy()
+                zones = _state?.zones?.Copy(),
+                helperHires = _state?.helperHires == null ? null : (int[])_state.helperHires.Clone()
             };
             if (_upgradeBalance != null && _state != null)
             {
@@ -952,6 +970,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void BeginWrite(BenchSnapshot candidate)
         {
+            _failedHelperWrite = false;
             _actionInProgress = true;
             _collector.CargoLocked = true;
             try
@@ -984,6 +1003,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void OnDestroy()
         {
+            if (_helpers != null) Destroy(_helpers.gameObject);
             if (_zones != null) Destroy(_zones.gameObject);
             if (_upgradePad != null) Destroy(_upgradePad.gameObject);
             if (_hud != null) Destroy(_hud.gameObject);
@@ -1040,6 +1060,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 _shortcutBarrier.SetActive(!awningDone);
 
             _zones?.Refresh();
+            _helpers?.Refresh();
             _restorationArt?.SetPublishedState(benchDone, awningDone, pavilionDone);
             RefreshHud(benchDone, awningDone, pavilionDone);
             UpdateAccentButtons();

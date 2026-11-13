@@ -23,6 +23,7 @@ namespace Games.ScrapToSkyline.Gameplay
     {
         public ZoneDefinition[] zones;
         public GameObject fence;
+        public HelperBalance helpers;
         [Min(1)] public int coinsPerTick = 5;
         [Min(.01f)] public float transactionInterval = .12f;
         [Min(0)] public float standStillSeconds = .3f;
@@ -55,7 +56,8 @@ namespace Games.ScrapToSkyline.Gameplay
                     int index = z * 5 + i; var s = zones[z].sites[i];
                     if (progress.wood[index] > s.wood || progress.metal[index] > s.metal) return false;
                     if (progress.wood[index] + progress.metal[index] == 0) continue;
-                    if (progress.paid[z] < zones[z].unlockCost || (i > 0 && !ZoneEconomy.Complete(progress, this, index - 1))) return false;
+                    // Helpers can restore the nearest unfinished site independently of the marked player route.
+                    if (progress.paid[z] < zones[z].unlockCost) return false;
                 }
             }
             return true;

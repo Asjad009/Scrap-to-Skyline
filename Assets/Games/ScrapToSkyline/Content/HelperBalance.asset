@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3e613950afc4c16ae4899b5d4142de1, type: 3}
+  m_Name: HelperBalance
+  m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.HelperBalance
+  hireCosts: 2800000050000000
+  loadCapacity: 3
+  walkSpeed: 2.4
+  decisionInterval: 0.25
+  arrivalDistance: 0.08
+  supplyCount: 6
+  supplyRespawnSeconds: 2
+  hireOffset: {x: 0, y: 0, z: -2.6}
+  woodOffset: {x: -6, y: 0, z: 0}
+  metalOffset: {x: 6, y: 0, z: 0}
+  workerPrefab: {fileID: 5528265074819404203, guid: 550994165f6f32c4e9cd283c1e863eae, type: 3}
+  woodPrefab: {fileID: 4953335260518564369, guid: c94613a2c08261249bca274093fdeb5a, type: 3}
+  metalPrefab: {fileID: 4298790598887247235, guid: 722bcb77e8f14ec49bd7b216d6af7c48, type: 3}

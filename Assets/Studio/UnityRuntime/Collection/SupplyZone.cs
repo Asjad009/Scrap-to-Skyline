@@ -37,6 +37,18 @@ namespace Studio.Runtime.Collection
             _pickupPrefab = prefab;
         }
 
+        public int TakeLoad(int capacity)
+        {
+            int taken = 0;
+            for (int i = 0; i < _pickups.Count && taken < capacity; i++)
+            {
+                if (!_pickups[i].TryReserve()) continue;
+                _pickups[i].Consume();
+                taken++;
+            }
+            return taken;
+        }
+
         public void NotifyCollected(MaterialPickup pickup)
         {
             ActiveCount = Mathf.Max(0, ActiveCount - 1);

@@ -23,3 +23,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Legacy DefaultVolumeProfile has four missing-script references in the static checker.
 - Minor worker foot sliding remains; hand contact can have a small solver offset.
 - Physical-device lifecycle and performance are unmeasured, not gameplay blockers.
+
+## Helper workers (2026-11-13)
+- Workshop Street/Riverside Park each have a hire pad: 40/80 coins, at most two saved helpers; hires survive checkpoints and replay.
+- Reused worker/resource art, pooled supplies and durable coin saves; four prewarmed helpers carry up to three items along cached waypoints to the nearest unfinished site in their zone.
+- HelperBalance owns costs, capacity, speed and timing; pause, overlapping deliveries and failed-save retries preserve player cargo and prevent duplicate rewards.
+- Affected checks passed: 52 EditMode and 27 PlayMode tests; existing four DefaultVolumeProfile static-check issues remain.

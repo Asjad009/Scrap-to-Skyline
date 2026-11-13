@@ -32,3 +32,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Reused worker/resource art, pooled supplies and durable coin saves; four prewarmed helpers carry up to three items along cached waypoints to the nearest unfinished site in their zone.
 - HelperBalance owns costs, capacity, speed and timing; pause, overlapping deliveries and failed-save retries preserve player cargo and prevent duplicate rewards.
 - Affected checks passed: 52 EditMode and 27 PlayMode tests; existing four DefaultVolumeProfile static-check issues remain.
+
+## Mobile UI Kit integration (2026-11-14)
+- Merged gemini/ui-kit and integrated HUD, UpgradePanel, Settings, MainMenu, and Popups via UIManager.
+- Wired every button and toggle to coins, upgrades, pause, zone unlock, helper workforce, and durable SettingsSave.
+- Upgrades show level dots/costs, settings toggle music/SFX/haptics with persistence, and zone unlock displays district preview.
+- Preserved existing YardHud and CartUpgradePad APIs and test hooks across all affected suites.
+- 163 EditMode and 47 affected PlayMode tests passed; no files touched under Runtime/Idle.

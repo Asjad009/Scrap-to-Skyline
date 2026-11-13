@@ -106,6 +106,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (_still >= _objective.UpgradeBalance.StandStillSeconds)
                 {
                     _overlay.SetActive(true);
+                    _objective?.UI?.ShowUpgradePanel(true);
                     _controls?.SetUpgradePanelOpen(true);
                 }
             }
@@ -117,11 +118,13 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (!IsOpen) return;
             _overlay.SetActive(false); _dismissed = true; _still = 0;
+            _objective?.UI?.ShowUpgradePanel(false);
             _controls?.SetUpgradePanelOpen(false);
         }
 
         private void RefreshPanel()
         {
+            _objective?.UI?.RefreshUpgradePanel();
             _safe.anchorMin = Screen.safeArea.min / new Vector2(Screen.width, Screen.height);
             _safe.anchorMax = Screen.safeArea.max / new Vector2(Screen.width, Screen.height);
             _card.localScale = Vector3.one * Mathf.Min(1f, _safe.rect.width / 510f, _safe.rect.height / 600f);

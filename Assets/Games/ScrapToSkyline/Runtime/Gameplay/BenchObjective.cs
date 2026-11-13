@@ -70,6 +70,8 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private YardHud _hud;
         internal YardHud Hud => _hud;
+        private UIManager _uiManager;
+        internal UIManager UI => _uiManager;
         private DeliveryBuildFeedback _buildFeedback;
         private RestorationPresentation _restorationArt;
         private AudioHapticsCoordinator _audioCoordinator;
@@ -1069,17 +1071,51 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void RefreshHud(bool benchDone, bool awningDone, bool pavilionDone)
         {
+            // Drive new UI Kit HUD
+            if (_uiManager != null)
+            {
+                _uiManager.SetCoins(Coins);
+                if (_zones != null && _zones.RenderHud())
+                {
+                    // Zone HUD was rendered — also render to UIManager via zone-aware path
+                    // (already handled in ZoneExpansion.RenderHud via Hud.RenderZone)
+                }
+                else
+                {
+                    int job = !benchDone || !_state.continued ? 0 : !awningDone || !_state.awningContinued ? 1 : 2;
+                    var inventory = _collector.Inventory;
+                    int wood = job == 0 ? (_state?.delivered ?? 0) : job == 1 ? _state.awningWood : _state.pavilionWood;
+                    int metal = job == 0 ? 0 : job == 1 ? _state.awningMetal : _state.pavilionMetal;
+                    int goalWood = job == 0 ? BenchSave.BenchWoodGoal : job == 1 ? BenchSave.AwningWoodGoal : BenchSave.PavilionWoodGoal;
+                    int goalMetal = job == 0 ? 0 : job == 1 ? BenchSave.AwningMetalGoal : BenchSave.PavilionMetalGoal;
+                    int totalGoal = goalWood + goalMetal;
+                    int totalDone = wood + metal;
+                    float fraction = totalGoal > 0 ? (float)totalDone / totalGoal : 0f;
+                    string title = _state == null ? "Save recovery"
+                        : job == 0 ? (_state.delivered >= BenchSave.BenchWoodGoal && _state.continued ? "Bench built!" : "Build a bench")
+                        : job == 1 ? "Restore the awning"
+                        : (_state.IsPavilionComplete ? "Yard restored!" : "Finish the pavilion");
+                    string progress = goalMetal > 0
+                        ? "Wood " + wood + "/" + goalWood + "  Metal " + metal + "/" + goalMetal
+                        : "Delivered " + wood + " / " + goalWood + " Wood";
+                    _uiManager.RenderHud(job, 3, title, progress, fraction,
+                        inventory.Wood + inventory.Metal, inventory.Capacity,
+                        inventory.Wood, inventory.Metal);
+                }
+            }
+
+            // Legacy HUD fallback
             if (_hud == null) return;
             if (_zones != null && _zones.RenderHud()) return;
-            int job = !benchDone || !_state.continued ? 0 : !awningDone || !_state.awningContinued ? 1 : 2;
-            var inventory = _collector.Inventory;
-            int wood = job == 0 ? (_state?.delivered ?? 0) : job == 1 ? _state.awningWood : _state.pavilionWood;
-            int metal = job == 0 ? 0 : job == 1 ? _state.awningMetal : _state.pavilionMetal;
-            int goalWood = job == 0 ? BenchSave.BenchWoodGoal : job == 1 ? BenchSave.AwningWoodGoal : BenchSave.PavilionWoodGoal;
-            int goalMetal = job == 0 ? 0 : job == 1 ? BenchSave.AwningMetalGoal : BenchSave.PavilionMetalGoal;
-            bool complete = job == 0 ? benchDone : job == 1 ? awningDone : pavilionDone;
-            bool continued = _state != null && (job == 0 ? _state.continued : job == 1 ? _state.awningContinued : _state.pavilionContinued);
-            _hud.Render(job, wood, goalWood, metal, goalMetal, inventory.Wood, inventory.Metal, inventory.Capacity,
+            int legacyJob = !benchDone || !_state.continued ? 0 : !awningDone || !_state.awningContinued ? 1 : 2;
+            var legacyInv = _collector.Inventory;
+            int lw = legacyJob == 0 ? (_state?.delivered ?? 0) : legacyJob == 1 ? _state.awningWood : _state.pavilionWood;
+            int lm = legacyJob == 0 ? 0 : legacyJob == 1 ? _state.awningMetal : _state.pavilionMetal;
+            int lgw = legacyJob == 0 ? BenchSave.BenchWoodGoal : legacyJob == 1 ? BenchSave.AwningWoodGoal : BenchSave.PavilionWoodGoal;
+            int lgm = legacyJob == 0 ? 0 : legacyJob == 1 ? BenchSave.AwningMetalGoal : BenchSave.PavilionMetalGoal;
+            bool complete = legacyJob == 0 ? benchDone : legacyJob == 1 ? awningDone : pavilionDone;
+            bool continued = _state != null && (legacyJob == 0 ? _state.continued : legacyJob == 1 ? _state.awningContinued : _state.pavilionContinued);
+            _hud.Render(legacyJob, lw, lgw, lm, lgm, legacyInv.Wood, legacyInv.Metal, legacyInv.Capacity,
                 IsSaving, _error != null, _state == null, complete, continued);
             _hud.SetCoins(Coins);
         }
@@ -1199,6 +1235,10 @@ namespace Games.ScrapToSkyline.Gameplay
             _buildFeedback = gameObject.AddComponent<DeliveryBuildFeedback>();
             _buildFeedback.Configure(new[] { pad.transform, awningPad.transform, pavilionPad.transform },
                 new[] { _bench.transform, _awning.transform, _pavilion.transform }, material);
+
+            // 10. New UI Kit manager
+            var yardControls = FindFirstObjectByType<YardControls>();
+            _uiManager = UIManager.Create(this, yardControls, _settings, _settingsSave);
         }
 
         private void WirePauseAndSettings()

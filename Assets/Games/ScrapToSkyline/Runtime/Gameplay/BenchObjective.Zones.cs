@@ -29,6 +29,15 @@ namespace Games.ScrapToSkyline.Gameplay
         private void PublishZoneFeedback(BenchSnapshot previous, BenchSnapshot next)
         {
             if (_zoneBalance == null) return;
+            for (int z = 0; z < 2; z++)
+            {
+                bool wasUnlocked = previous?.zones != null && previous.zones.paid[z] >= _zoneBalance.zones[z].unlockCost;
+                bool nowUnlocked = next.zones != null && next.zones.paid[z] >= _zoneBalance.zones[z].unlockCost;
+                if (!wasUnlocked && nowUnlocked)
+                {
+                    _uiManager?.ShowZoneUnlock(z, _zoneBalance.zones[z].name, "New craftsman kiosks, repair benches, and tool sheds await your restoration!");
+                }
+            }
             for (int i = 0; i < 10; i++)
             {
                 int before = (previous?.zones?.wood[i] ?? 0) + (previous?.zones?.metal[i] ?? 0);

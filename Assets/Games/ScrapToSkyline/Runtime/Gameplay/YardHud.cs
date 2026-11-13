@@ -14,7 +14,12 @@ namespace Games.ScrapToSkyline.Gameplay
         private RectTransform _safe, _header;
         private Text _coins;
         public string CoinSummary => _coins.text;
-        public void SetCoins(int coins) { _coins.text = "COINS  " + coins; }
+        public void SetCoins(int coins)
+        {
+            _coins.text = "COINS  " + coins;
+            var ui = GetComponentInParent<BenchObjective>()?.UI ?? FindFirstObjectByType<UIManager>();
+            ui?.SetCoins(coins);
+        }
         private Text _step, _title, _hint, _wood, _metal, _cargo, _cargoItems;
         private RectTransform _woodFill, _metalFill, _cargoFill;
         private GameObject _woodRow, _metalRow;
@@ -103,6 +108,15 @@ namespace Games.ScrapToSkyline.Gameplay
             float height = unavailable ? 114f : metalGoal > 0 ? 218f : 172f;
             _header.offsetMin = new Vector2(16f, -height);
             _hint.rectTransform.anchoredPosition = new Vector2(14f, -(height - 44f));
+
+            var ui = GetComponentInParent<BenchObjective>()?.UI ?? FindFirstObjectByType<UIManager>();
+            int goalTotal = woodGoal + metalGoal;
+            int currentTotal = wood + metal;
+            float fraction = goalTotal > 0 ? (float)currentTotal / goalTotal : 0f;
+            string progressText = metalGoal > 0
+                ? "Wood " + wood + "/" + woodGoal + "  Metal " + metal + "/" + metalGoal
+                : "Delivered " + wood + " / " + woodGoal + " Wood";
+            ui?.RenderHud(job, 3, _title.text, progressText, fraction, total, capacity, cartWood, cartMetal);
         }
 
         public void RenderZone(string zone, string title, string hint, int wood, int woodGoal, int metal, int metalGoal,
@@ -113,6 +127,9 @@ namespace Games.ScrapToSkyline.Gameplay
             _hint.text = saving ? "Saving progress..." : hint;
             if (gate) { _woodRow.SetActive(false); _metalRow.SetActive(false); _header.offsetMin = new Vector2(16, -132); _hint.rectTransform.anchoredPosition = new Vector2(14, -82); }
             SetCoins(coins);
+
+            var ui = GetComponentInParent<BenchObjective>()?.UI ?? FindFirstObjectByType<UIManager>();
+            ui?.RenderZoneHud(zone, title, hint, wood, woodGoal, metal, metalGoal, cartWood, cartMetal, capacity, coins, gate);
         }
 
         private void Update()

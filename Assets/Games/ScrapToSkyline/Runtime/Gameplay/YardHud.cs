@@ -105,6 +105,16 @@ namespace Games.ScrapToSkyline.Gameplay
             _hint.rectTransform.anchoredPosition = new Vector2(14f, -(height - 44f));
         }
 
+        public void RenderZone(string zone, string title, string hint, int wood, int woodGoal, int metal, int metalGoal,
+            int cartWood, int cartMetal, int capacity, int coins, bool saving, bool gate)
+        {
+            Render(0, wood, woodGoal, metal, metalGoal, cartWood, cartMetal, capacity, saving, false, false, false, false);
+            _step.text = zone.ToUpperInvariant(); _title.text = title;
+            _hint.text = saving ? "Saving progress..." : hint;
+            if (gate) { _woodRow.SetActive(false); _metalRow.SetActive(false); _header.offsetMin = new Vector2(16, -132); _hint.rectTransform.anchoredPosition = new Vector2(14, -82); }
+            SetCoins(coins);
+        }
+
         private void Update()
         {
             var size = new Vector2Int(Screen.width, Screen.height);

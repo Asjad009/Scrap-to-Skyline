@@ -40,6 +40,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public int capacityLevel;
         public int moveSpeedLevel;
         public int collectSpeedLevel;
+        public ZoneProgress zones;
 
         public bool IsBenchComplete => delivered >= BenchSave.BenchWoodGoal;
         public bool IsAwningComplete => awningWood >= BenchSave.AwningWoodGoal && awningMetal >= BenchSave.AwningMetalGoal;
@@ -148,7 +149,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 coins = current?.coins ?? 0,
                 capacityLevel = current?.capacityLevel ?? 0,
                 moveSpeedLevel = current?.moveSpeedLevel ?? 0,
-                collectSpeedLevel = current?.collectSpeedLevel ?? 0
+                collectSpeedLevel = current?.collectSpeedLevel ?? 0,
+                zones = current?.zones?.Copy()
             };
         }
 
@@ -248,6 +250,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private static bool IsValid(BenchSnapshot snapshot, int capacity) =>
         !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
+        (snapshot.zones != null && !snapshot.zones.IsValid()) ||
         snapshot.coins < 0 || snapshot.capacityLevel < 0 || snapshot.capacityLevel > CartUpgradeBalance.MaxLevel ||
         snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > CartUpgradeBalance.MaxLevel ||
         snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > CartUpgradeBalance.MaxLevel ||

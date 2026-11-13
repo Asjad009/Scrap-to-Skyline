@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace Games.ScrapToSkyline.Gameplay
 {
-    public sealed class BenchObjective : MonoBehaviour
+    public sealed partial class BenchObjective : MonoBehaviour
     {
         private static readonly Vector3 PadOffset = new Vector3(4f, 0f, 0f);
         private static readonly Vector3 AwningPadOffset = new Vector3(-4f, 0f, 0f);
@@ -234,6 +234,11 @@ namespace Games.ScrapToSkyline.Gameplay
             CreatePresentation();
             if (_upgradeBalance != null) _upgradePad = CartUpgradePad.Create(this, _player);
             YardEnvironment.Install();
+            if (_zoneBalance != null)
+            {
+                if (!_zoneBalance.IsValid()) throw new InvalidOperationException("Invalid zone expansion balance.");
+                _zones = ZoneExpansion.Create(this, _player, _collector, _zoneBalance);
+            }
 
             try
             {
@@ -332,6 +337,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (_write.IsFaulted)
                 {
                     Debug.LogWarning(_write.Exception.GetBaseException().Message, this);
+                    _zones?.ReportSaveFailure();
                     if (_state != null && _candidate != null && (_candidate.capacityLevel != _state.capacityLevel || _candidate.moveSpeedLevel != _state.moveSpeedLevel || _candidate.collectSpeedLevel != _state.collectSpeedLevel))
                         UpgradeError = "Save failed. Coins were not spent. Try again.";
                     _activeRunId = _state?.runId ?? _activeRunId;
@@ -445,6 +451,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         }
 
                         _isResetCommitPending = false;
+                        PublishZoneFeedback(_state, _candidate);
                         _state = _candidate;
                         _collector.CargoLocked = false;
                         RestoreCargo(_state);
@@ -763,8 +770,8 @@ namespace Games.ScrapToSkyline.Gameplay
             // Rebase a failed delivery on current cargo, never replay its old inventory snapshot.
             if (_candidate.runId == _state.runId)
             {
-                int woodDebit = _candidate.delivered - _state.delivered + _candidate.awningWood - _state.awningWood + _candidate.pavilionWood - _state.pavilionWood;
-                int metalDebit = _candidate.awningMetal - _state.awningMetal + _candidate.pavilionMetal - _state.pavilionMetal;
+                int woodDebit = (_candidate.zones?.TotalWood ?? 0) - (_state.zones?.TotalWood ?? 0) + _candidate.delivered - _state.delivered + _candidate.awningWood - _state.awningWood + _candidate.pavilionWood - _state.pavilionWood;
+                int metalDebit = (_candidate.zones?.TotalMetal ?? 0) - (_state.zones?.TotalMetal ?? 0) + _candidate.awningMetal - _state.awningMetal + _candidate.pavilionMetal - _state.pavilionMetal;
                 var inventory = _collector.Inventory;
                 if (inventory.Wood < woodDebit || inventory.Metal < metalDebit) return;
                 bool returnsCargo = _candidate.continued && !_state.continued;
@@ -924,7 +931,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 coins = _state?.coins ?? 0,
                 capacityLevel = _state?.capacityLevel ?? 0,
                 moveSpeedLevel = _state?.moveSpeedLevel ?? 0,
-                collectSpeedLevel = _state?.collectSpeedLevel ?? 0
+                collectSpeedLevel = _state?.collectSpeedLevel ?? 0,
+                zones = _state?.zones?.Copy()
             };
             if (_upgradeBalance != null && _state != null)
             {
@@ -956,6 +964,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void RestoreCargo(BenchSnapshot snapshot)
         {
+            if (_zoneBalance != null && !_zoneBalance.IsProgressValid(snapshot.zones)) throw new System.IO.InvalidDataException("Saved zone progress is invalid.");
             var inventory = _collector.Inventory;
             int capacity = _upgradeBalance != null ? _upgradeBalance.Capacity(snapshot.capacityLevel) : inventory.Capacity;
             if ((long)snapshot.wood + snapshot.metal > capacity) throw new InvalidDataException("Saved cargo exceeds its purchased cart capacity.");
@@ -975,6 +984,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void OnDestroy()
         {
+            if (_zones != null) Destroy(_zones.gameObject);
             if (_upgradePad != null) Destroy(_upgradePad.gameObject);
             if (_hud != null) Destroy(_hud.gameObject);
             if (_ownsAudioCoordinator && _audioCoordinator != null)
@@ -1029,6 +1039,7 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_shortcutBarrier != null)
                 _shortcutBarrier.SetActive(!awningDone);
 
+            _zones?.Refresh();
             _restorationArt?.SetPublishedState(benchDone, awningDone, pavilionDone);
             RefreshHud(benchDone, awningDone, pavilionDone);
             UpdateAccentButtons();
@@ -1038,6 +1049,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void RefreshHud(bool benchDone, bool awningDone, bool pavilionDone)
         {
             if (_hud == null) return;
+            if (_zones != null && _zones.RenderHud()) return;
             int job = !benchDone || !_state.continued ? 0 : !awningDone || !_state.awningContinued ? 1 : 2;
             var inventory = _collector.Inventory;
             int wood = job == 0 ? (_state?.delivered ?? 0) : job == 1 ? _state.awningWood : _state.pavilionWood;

@@ -7,10 +7,12 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - One-finger movement, cart collision, follow camera, pause and input cancellation.
 - Wood/Metal supplies, collection, replenishment, 12-24 item upgradable cargo and pickup pulse.
 - Bench, awning and pavilion restoration, shortcut, completion, replay and accents.
+- Workshop Street/Riverside Park: five ZoneKit restorations each, staged builds and coin-funded gates.
+- ZoneExpansionBalance owns unlock costs, rising wood/metal recipes/rewards; partial payments and sites persist.
 - Local saves/recovery, HUD, settings, music and audio/haptics feedback.
 - Gold upgrade pad: five capacity/move/collect levels, saved coins from restorations, one CartUpgradeBalance asset.
 - Rigged worker, hand IK, walk/jog blending, rolling cart wheels and integrated art kits.
-- Upgrade checks: 49 affected EditMode and 35 affected PlayMode tests passed; rendered pad/panel inspected.
+- Expansion checks: 52 affected EditMode and 29 affected PlayMode tests passed; grounded movement and zone renders checked.
 
 ## What is next
 - Polish the existing collection/delivery/restoration loop for the two-week prototype.

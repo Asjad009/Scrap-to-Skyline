@@ -1189,6 +1189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea8381451b8c430f85c0f943503829d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.BenchObjective
+  _zoneBalance: {fileID: 11400000, guid: 4f997cce9f1cf2a40946840ec9b71821, type: 2}
   _collector: {fileID: 979043528}
   _player: {fileID: 1535164294}
   _safeArea: {fileID: 406887442}

@@ -4,7 +4,7 @@ Android-first, portrait, offline restoration game. This existing folder is the r
 
 Use **Unity 6000.6.7f1 (b22767f04f04)**. The current implementation brief explicitly selects Unity 6.6 over the planning documents' older 6.3 LTS baseline. Required packages are pinned in `Packages/manifest.json` and resolved in `Packages/packages-lock.json`.
 
-Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for current authority, progress, blockers and the source-of-truth map. [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md) is the unchanged historical planning audit. The approved GDD remains inside `Scrap_to_Skyline_Design_v1.zip`; the root v0.2 architecture supersedes the archive's persistence specification.
+Start with [PROJECT_STATUS.md](PROJECT_STATUS.md) for current progress, next work and known bugs. [FINAL_AUDIT_REPORT.md](Docs/Archive/FINAL_AUDIT_REPORT.md) is the unchanged historical planning audit. The approved GDD remains inside `Scrap_to_Skyline_Design_v1.zip`; the v0.2 architecture in `Docs/Archive/` supersedes the original design archive's persistence specification.
 
 ## Open and verify
 
@@ -39,4 +39,4 @@ For local APK builds, start with `-batchmode -quit -buildTarget Android -project
 
 Outputs stay in ignored `Builds/Android_Development/` or `Builds/Android_ReleaseLike/`. These are reproducible build configurations in one project. Never pass test-assembly build flags to ordinary APK builds. The development-only app ID is `com.asjad.scraptoskyline.dev`; production identity/signing/Play configuration remain undecided.
 
-See [BUILD_REPORT.md](BUILD_REPORT.md), [AUTOMATION_REPORT.md](AUTOMATION_REPORT.md) and [Android testing plan](Docs/ANDROID_TEST_PLAN.md) for actual results and coverage limits. Scene geometry uses Unity primitives and a project-authored greybox material. [Asset register](Docs/ASSET_REGISTER.md) records their prototype status and source.
+See the archived [BUILD_REPORT.md](Docs/Archive/BUILD_REPORT.md), [AUTOMATION_REPORT.md](Docs/Archive/AUTOMATION_REPORT.md) and [Android testing plan](Docs/ANDROID_TEST_PLAN.md) for historical results and coverage limits. [Asset register](Docs/ASSET_REGISTER.md) records asset provenance.

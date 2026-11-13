@@ -11,6 +11,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Gold upgrade pad: five capacity/move/collect levels, saved coins from restorations, one CartUpgradeBalance asset.
 - Rigged worker, hand IK, walk/jog blending, rolling cart wheels and integrated art kits.
 - Upgrade checks: 49 affected EditMode and 35 affected PlayMode tests passed; rendered pad/panel inspected.
+- Mobile UI Kit: HUD, UpgradePanel, ZoneUnlockPopup, OfflineEarningsPopup, DailyGiftPopup, MainMenu, Settings.
+- Portrait uGUI + TextMeshPro prefabs with safe-area anchoring, touch-target sizing and placeholder hooks.
+- 8 EditMode tests verify hierarchy, components, scalers and button hooks.
 
 ## What is next
 - Polish the existing collection/delivery/restoration loop for the two-week prototype.

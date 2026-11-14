@@ -53,3 +53,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Light haptics on pickup and medium on site completion, strictly gated by the saved haptics setting.
 - Pooled item arcs, delivery parts, completion bursts, and UI coin sprites for zero GC allocations during gameplay.
 - Tunable numbers authored in GameFeelSettings ScriptableObject; verified 0 compile warnings and clean test build.
+
+## First-time tutorial (2026-11-14)
+- Animated finger icon with "DRAG TO MOVE" prompts player movement without blocking text walls.
+- Bouncing 3D arrow guides sequential flow: Wood supply zone, Bench restoration site, then Cart Upgrade Pad.
+- First site calibrated to 6 wood (~20 seconds completion) with instant starting supply replenishment.
+- Tutorial completion persisted to BenchSnapshot and PlayerPrefs so it never displays on subsequent runs.
+- 5 unit tests in TutorialTests verify initial prompt, sequential step transitions, persistence, and suppression.

@@ -42,6 +42,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public int collectSpeedLevel;
         public ZoneProgress zones;
         public int[] helperHires = new int[2];
+        public bool tutorialCompleted;
 
         public bool IsBenchComplete => delivered >= BenchSave.BenchWoodGoal;
         public bool IsAwningComplete => awningWood >= BenchSave.AwningWoodGoal && awningMetal >= BenchSave.AwningMetalGoal;

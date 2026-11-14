@@ -35,6 +35,34 @@ namespace Games.ScrapToSkyline.Gameplay
         private PickupScanner _upgradeScanner;
         private InventoryStackPresenter _upgradeCargo;
         private CartUpgradePad _upgradePad;
+        public CartUpgradePad UpgradePad => _upgradePad;
+
+        public bool TutorialCompleted
+        {
+            get => (_state != null && _state.tutorialCompleted) || PlayerPrefs.GetInt("STS_TutorialCompleted", 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt("STS_TutorialCompleted", value ? 1 : 0);
+                PlayerPrefs.Save();
+                if (_state != null)
+                {
+                    _state.tutorialCompleted = value;
+                }
+            }
+        }
+
+        public void CompleteTutorial()
+        {
+            TutorialCompleted = true;
+            if (_state != null)
+            {
+                var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
+                candidate.tutorialCompleted = true;
+                candidate.revision++;
+                _candidate = candidate;
+                BeginWrite(candidate);
+            }
+        }
 
         [SerializeField] private IdleIncomeSettings _idleSettings;
         private IdleIncomeService _idleService;
@@ -324,6 +352,10 @@ namespace Games.ScrapToSkyline.Gameplay
             Refresh();
             InitIdleSystem();
             BuildYardCoinPiles();
+            if (!TutorialCompleted)
+            {
+                TutorialController.Install(this, _player, _collector);
+            }
         }
 
         private void HandleMaterialCollected(MaterialType material)

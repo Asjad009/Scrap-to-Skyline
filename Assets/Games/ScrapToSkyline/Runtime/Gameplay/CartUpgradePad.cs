@@ -15,7 +15,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private YardControls _controls;
         private GameObject _canvas, _overlay;
         private RectTransform _safe, _card;
-        private Text _wallet, _message;
+        private Text _wallet, _message, _freeUpgradeLabel;
+        private Button _freeUpgradeButton;
         private readonly Button[] _buttons = new Button[3];
         private readonly Text[] _labels = new Text[3];
         private readonly string[] _names = { "CART CAPACITY", "MOVE SPEED", "COLLECT SPEED" };
@@ -67,7 +68,7 @@ namespace Games.ScrapToSkyline.Gameplay
             overlay.gameObject.AddComponent<Image>().color = new Color(.03f, .10f, .13f, .65f);
             _overlay = overlay.gameObject;
             _safe = Rect("Upgrade safe area", overlay); Stretch(_safe);
-            _card = Rect("Upgrade card", _safe); _card.sizeDelta = new Vector2(480, 570);
+            _card = Rect("Upgrade card", _safe); _card.sizeDelta = new Vector2(480, 625);
             _card.gameObject.AddComponent<Image>().color = new Color(.96f, .98f, .97f);
             Label("Title", _card, 0, 20, 480, 42, 30, new Color(.08f, .24f, .27f)).text = "CART UPGRADES";
             _wallet = Label("Coin balance", _card, 0, 67, 480, 30, 23, new Color(.63f, .37f, .03f));
@@ -83,8 +84,16 @@ namespace Games.ScrapToSkyline.Gameplay
                 _buttons[i] = button;
                 button.onClick.AddListener(() => _objective.TryPurchaseUpgrade((CartUpgrade)index));
             }
-            _message = Label("Purchase status", _card, 15, 458, 450, 44, 17, new Color(.27f, .34f, .35f));
-            var close = Rect("Close upgrades", _card); Top(close, 140, 510, 200, 46);
+            _message = Label("Purchase status", _card, 15, 458, 450, 36, 17, new Color(.27f, .34f, .35f));
+
+            var freeRow = Rect("Free upgrade row", _card); Top(freeRow, 40, 502, 400, 48);
+            var freeImg = freeRow.gameObject.AddComponent<Image>(); freeImg.color = new Color(.11f, .48f, .31f);
+            _freeUpgradeButton = freeRow.gameObject.AddComponent<Button>(); _freeUpgradeButton.targetGraphic = freeImg;
+            _freeUpgradeButton.onClick.AddListener(OnFreeUpgradeOfferClicked);
+            _freeUpgradeLabel = Label("Free upgrade text", freeRow, 0, 0, 400, 48, 17, Color.white);
+            _freeUpgradeLabel.text = "FREE UPGRADE: WATCH AD (+1 LEVEL)";
+
+            var close = Rect("Close upgrades", _card); Top(close, 140, 562, 200, 46);
             var closeImage = close.gameObject.AddComponent<Image>(); closeImage.color = new Color(.12f, .23f, .28f);
             var closeButton = close.gameObject.AddComponent<Button>(); closeButton.targetGraphic = closeImage; closeButton.onClick.AddListener(Close);
             Label("Close label", close, 0, 0, 200, 46, 22, Color.white).text = "BACK TO YARD";
@@ -140,6 +149,48 @@ namespace Games.ScrapToSkyline.Gameplay
                 _labels[i].text = _names[i] + "    " + level + "/5\n" + (max ? now + "    |    " + next : next);
             }
             _message.text = _objective.IsSaving ? "Saving purchase..." : _objective.UpgradeError ?? "Close to leave. Re-enter the gold pad to shop again.";
+
+            if (_freeUpgradeButton != null)
+            {
+                bool anyUnmaxed = _objective != null && (_objective.UpgradeLevel(CartUpgrade.Capacity) < CartUpgradeBalance.MaxLevel ||
+                                                         _objective.UpgradeLevel(CartUpgrade.MoveSpeed) < CartUpgradeBalance.MaxLevel ||
+                                                         _objective.UpgradeLevel(CartUpgrade.CollectSpeed) < CartUpgradeBalance.MaxLevel);
+                bool canClaim = _objective != null && _objective.CanClaimFreeUpgrade;
+                float cooldownLeft = _objective != null ? _objective.FreeUpgradeCooldownRemaining : 0f;
+
+                if (!anyUnmaxed)
+                {
+                    _freeUpgradeButton.gameObject.SetActive(false);
+                }
+                else if (canClaim)
+                {
+                    _freeUpgradeButton.gameObject.SetActive(true);
+                    _freeUpgradeButton.interactable = !_objective.IsSaving;
+                    _freeUpgradeLabel.text = "FREE UPGRADE: WATCH AD (+1 LEVEL)";
+                }
+                else
+                {
+                    _freeUpgradeButton.gameObject.SetActive(true);
+                    _freeUpgradeButton.interactable = false;
+                    int mins = Mathf.FloorToInt(cooldownLeft / 60f);
+                    int secs = Mathf.FloorToInt(cooldownLeft % 60f);
+                    _freeUpgradeLabel.text = $"FREE UPGRADE IN {mins:00}:{secs:00}";
+                }
+            }
+        }
+
+        private void OnFreeUpgradeOfferClicked()
+        {
+            if (_objective == null || !_objective.CanClaimFreeUpgrade) return;
+            for (int i = 0; i < 3; i++)
+            {
+                var kind = (CartUpgrade)i;
+                if (_objective.UpgradeLevel(kind) < CartUpgradeBalance.MaxLevel)
+                {
+                    _objective.RequestFreeUpgradeAd(kind, success => RefreshPanel());
+                    break;
+                }
+            }
         }
         private string DisplayValue(CartUpgrade kind, int level)
         {

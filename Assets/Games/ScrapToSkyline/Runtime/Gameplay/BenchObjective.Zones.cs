@@ -37,6 +37,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (!wasUnlocked && nowUnlocked)
                 {
                     _uiManager?.ShowZoneUnlock(z, _zoneBalance.zones[z].name, "New craftsman kiosks, repair benches, and tool sheds await your restoration!");
+                    NotifyZoneUnlocked();
                 }
             }
             for (int i = 0; i < 10; i++)
@@ -58,6 +59,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     _buildFeedback?.PlaySiteCompleteFeedback(sitePos, _zones?.GetRestoredSite(i));
                     _uiManager?.PlayCoinsFlyToHud(sitePos, 6);
                     _idleService?.SetRestoredSiteCount(GetRestoredSiteCount());
+                    NotifySiteCompleted();
                 }
                 else _audioCoordinator?.OnDepositCommitted();
             }

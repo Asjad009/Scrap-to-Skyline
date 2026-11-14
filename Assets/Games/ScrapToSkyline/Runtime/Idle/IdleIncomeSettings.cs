@@ -12,7 +12,7 @@ namespace Games.ScrapToSkyline.Idle
         [Min(0)] public int offlineCapMinutes = 120;
 
         [Header("Feature Flags")]
-        public bool show2xAdButton = false;
+        public bool show2xAdButton = true;
 
         public const int OfflineCapMinutes = 120;
 

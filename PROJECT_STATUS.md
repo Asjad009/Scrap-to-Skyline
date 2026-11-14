@@ -67,3 +67,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Authored 76-char short description and accurate full description with no superlatives or fake claims.
 - Authored privacy policy covering AdMob, Firebase Analytics, and In-App Purchases for webclientkit.com.
 - All assets isolated in StoreAssets/ at repository root without touching gameplay or Assets/ folder.
+
+## AdMob integration (2026-11-14)
+- Integrated Google Mobile Ads v11.7.0 and UMP consent at startup using official Google test App and ad unit IDs.
+- AdMobSettings ScriptableObject centralizes test unit IDs, 3m session quiet, 2m interstitial cooldown, and boost timers.
+- Rewarded ads wire optional 2x offline earnings, free pad upgrades every few minutes, and 60s speed boost with HUD countdown.
+- Interstitials trigger on zone unlock or every 3rd site; failures and early closures gracefully resume with no gameplay lock.
+- 10 unit tests in AdMobTests verify UMP initialization, timing guards, milestone triggers, and exact-once reward callbacks.

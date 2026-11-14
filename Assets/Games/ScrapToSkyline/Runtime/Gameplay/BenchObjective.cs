@@ -163,7 +163,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private bool _isResetCommitPending;
 
         public LocalEventWriter EventWriter { get => _eventWriter; set => _eventWriter = value; }
-        public IAdsService AdsService { get => _adsService ??= new NoAdsAdapter(); set => _adsService = value; }
+        public IAdsService AdsService { get { if (_adsService == null) InitAds(); return _adsService; } set => _adsService = value; }
 
         public string ActiveJobId
         {
@@ -291,7 +291,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             string eventDir = Path.Combine(dir, "events");
             _eventWriter ??= new LocalEventWriter(eventDir);
-            _adsService ??= new NoAdsAdapter();
+            InitAds();
             if (_collector != null)
             {
                 _collector.OnMaterialCollected -= HandleMaterialCollected;
@@ -401,6 +401,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void Update()
         {
+            UpdateSpeedBoost(Time.deltaTime);
             UpdateAudioPause();
             UpdateDeliveryFeedback();
             UpdateYardCoinPiles();
@@ -528,16 +529,19 @@ namespace Games.ScrapToSkyline.Gameplay
                         {
                             _buildFeedback?.Complete(0);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + PadOffset, 6);
+                            NotifySiteCompleted();
                         }
                         if (!wasAwningComplete && _candidate.IsAwningComplete)
                         {
                             _buildFeedback?.Complete(1);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + AwningPadOffset, 6);
+                            NotifySiteCompleted();
                         }
                         if (!wasPavilionComplete && _candidate.IsPavilionComplete)
                         {
                             _buildFeedback?.Complete(2);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + PavilionPadOffset, 6);
+                            NotifySiteCompleted();
                         }
 
                         // Emit job_complete events (only when transitioning from not complete to complete)
@@ -1101,7 +1105,9 @@ namespace Games.ScrapToSkyline.Gameplay
             _collector.SetCapacity(capacity);
             if (_upgradeBalance != null)
             {
-                _upgradeMotor?.SetMoveSpeed(_upgradeBalance.Value(CartUpgrade.MoveSpeed, snapshot.moveSpeedLevel));
+                float baseSpeed = _upgradeBalance.Value(CartUpgrade.MoveSpeed, snapshot.moveSpeedLevel);
+                if (_isSpeedBoostActive) baseSpeed *= (AdSettings?.speedBoostMultiplier ?? 1.5f);
+                _upgradeMotor?.SetMoveSpeed(baseSpeed);
                 _upgradeScanner?.SetCollectionInterval(_upgradeBalance.Value(CartUpgrade.CollectSpeed, snapshot.collectSpeedLevel));
                 _upgradeCargo?.SetVisibleCapacity(capacity);
             }

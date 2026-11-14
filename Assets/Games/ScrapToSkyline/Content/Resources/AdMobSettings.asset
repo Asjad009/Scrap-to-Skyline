@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 419442a0d96d42a4a7dfaa8133c5a81e, type: 3}
+  m_Name: AdMobSettings
+  m_EditorClassIdentifier: 
+  _androidAppId: ca-app-pub-3940256099942544~3347511713
+  _iosAppId: ca-app-pub-3940256099942544~1458002511
+  _androidRewardedAdUnitId: ca-app-pub-3940256099942544/5224354917
+  _androidInterstitialAdUnitId: ca-app-pub-3940256099942544/1033173712
+  _iosRewardedAdUnitId: ca-app-pub-3940256099942544/1712485313
+  _iosInterstitialAdUnitId: ca-app-pub-3940256099942544/4411468910
+  initialSessionQuietPeriodSeconds: 180
+  interstitialCooldownSeconds: 120
+  completedSitesPerInterstitial: 3
+  showInterstitialOnZoneUnlock: 1
+  freeUpgradeCooldownSeconds: 180
+  speedBoostDurationSeconds: 60
+  speedBoostMultiplier: 1.5
+  offlineEarningsMultiplier: 2
+  requestUmpConsentOnStartup: 1
+  testDeviceMode: 1

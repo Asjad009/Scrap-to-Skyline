@@ -16,4 +16,4 @@ MonoBehaviour:
   capPerSite: 60
   dailyGiftAmount: 50
   offlineCapMinutes: 120
-  show2xAdButton: 0
+  show2xAdButton: 1

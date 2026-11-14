@@ -37,6 +37,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private TextMeshProUGUI _cartSplit;
         private RectTransform _cartFill;
         private Button _pauseBtn;
+        private Button _speedBoostBtn;
+        private TextMeshProUGUI _speedBoostText;
 
         // --- Upgrade Panel cache ---
         private TextMeshProUGUI _upgradeCoins;
@@ -197,6 +199,37 @@ namespace Games.ScrapToSkyline.Gameplay
                 _cartSplit = cartCard.Find("MaterialSplit")?.GetComponent<TextMeshProUGUI>();
                 _cartFill = cartCard.Find("CartBarTrack/CartBarFill") as RectTransform;
             }
+
+            // Speed Boost HUD Button (Rewarded ad: 60s speed boost)
+            var boostObj = new GameObject("SpeedBoostButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            boostObj.transform.SetParent(safe, false);
+            var boostRect = boostObj.GetComponent<RectTransform>();
+            boostRect.anchorMin = new Vector2(1f, 0.5f);
+            boostRect.anchorMax = new Vector2(1f, 0.5f);
+            boostRect.pivot = new Vector2(1f, 0.5f);
+            boostRect.anchoredPosition = new Vector2(-16f, -30f);
+            boostRect.sizeDelta = new Vector2(120f, 54f);
+
+            var boostImg = boostObj.GetComponent<Image>();
+            boostImg.color = new Color(0.96f, 0.65f, 0.12f, 0.95f);
+
+            _speedBoostBtn = boostObj.GetComponent<Button>();
+            _speedBoostBtn.onClick.AddListener(OnSpeedBoostClicked);
+
+            var boostTextGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+            boostTextGo.transform.SetParent(boostObj.transform, false);
+            var boostTextRect = boostTextGo.GetComponent<RectTransform>();
+            boostTextRect.anchorMin = Vector2.zero;
+            boostTextRect.anchorMax = Vector2.one;
+            boostTextRect.offsetMin = Vector2.zero;
+            boostTextRect.offsetMax = Vector2.zero;
+
+            _speedBoostText = boostTextGo.GetComponent<TextMeshProUGUI>();
+            _speedBoostText.text = "2x SPEED\nWATCH AD";
+            _speedBoostText.alignment = TextAlignmentOptions.Center;
+            _speedBoostText.fontSize = 14;
+            _speedBoostText.color = Color.white;
+            _speedBoostText.fontStyle = FontStyles.Bold;
         }
 
         // =====================================================================
@@ -756,6 +789,14 @@ namespace Games.ScrapToSkyline.Gameplay
                         : _pendingOfflineCoins * 2;
                     AwardCoins(bonus);
                 }
+                else
+                {
+                    // If ad closed early or failed, player still receives base offline earnings without bonus
+                    int standard = _objective?.IdleService != null
+                        ? _objective.IdleService.ClaimOffline(1f)
+                        : _pendingOfflineCoins;
+                    AwardCoins(standard);
+                }
                 ShowOfflineEarnings(false);
                 if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
                 {
@@ -763,6 +804,29 @@ namespace Games.ScrapToSkyline.Gameplay
                     ShowDailyGift(true, gift);
                 }
             });
+        }
+
+        private void OnSpeedBoostClicked()
+        {
+            if (_objective == null) return;
+            if (_objective.IsSpeedBoostActive) return;
+            _objective.RequestSpeedBoostAd(success =>
+            {
+                // BenchObjective activates boost and updates display
+            });
+        }
+
+        public void UpdateSpeedBoostDisplay(bool active, float remainingSeconds)
+        {
+            if (_speedBoostText == null) return;
+            if (active && remainingSeconds > 0f)
+            {
+                _speedBoostText.text = $"BOOST 2x\n{Mathf.CeilToInt(remainingSeconds)}s";
+            }
+            else
+            {
+                _speedBoostText.text = "2x SPEED\nWATCH AD";
+            }
         }
 
         private void OnOfflineCollectClicked()

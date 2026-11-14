@@ -74,3 +74,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Rewarded ads wire optional 2x offline earnings, free pad upgrades every few minutes, and 60s speed boost with HUD countdown.
 - Interstitials trigger on zone unlock or every 3rd site; failures and early closures gracefully resume with no gameplay lock.
 - 10 unit tests in AdMobTests verify UMP initialization, timing guards, milestone triggers, and exact-once reward callbacks.
+
+## In-App Purchases (2026-11-14)
+- Integrated Unity IAP package with vendor-independent IIapService and IapSettings ScriptableObject.
+- "Remove Ads" (non-consumable) permanently disables interstitials while keeping rewarded ads optional.
+- "Starter Pack" (non-consumable) awards +500 coins and grants +1 extra helper worker to the active workforce.
+- Wired Settings "Restore Purchases" button and localized real store prices with no fake discounts or countdowns.
+- 8 EditMode tests in IapTests verify product IDs, entitlements, non-consumable duplicate guards, and receipt persistence.

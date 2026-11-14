@@ -42,6 +42,11 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             _sessionStartTime = Time.unscaledTime;
             _adsService ??= new AdMobService(AdSettings);
+            InitIap();
+            if (IsRemoveAdsPurchased && _adsService is AdMobService admob)
+            {
+                admob.IsRemoveAdsActive = true;
+            }
         }
 
         #region Interstitial Rules
@@ -51,9 +56,12 @@ namespace Games.ScrapToSkyline.Gameplay
         /// 1. Triggered only after a zone unlock or every 3rd completed site.
         /// 2. Never in the first 3 minutes of a session.
         /// 3. At least 2 minutes apart.
+        /// 4. Disables completely if Remove Ads has been purchased.
         /// </summary>
         public bool TryShowInterstitial(string placementId)
         {
+            if (IsRemoveAdsPurchased) return false;
+
             var settings = AdSettings;
             if (settings == null) return false;
 
@@ -80,6 +88,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public void NotifySiteCompleted()
         {
+            if (IsRemoveAdsPurchased) return;
             _completedSitesSinceLaunch++;
             int interval = AdSettings?.completedSitesPerInterstitial ?? 3;
             if (_completedSitesSinceLaunch % interval == 0)
@@ -90,6 +99,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public void NotifyZoneUnlocked()
         {
+            if (IsRemoveAdsPurchased) return;
             if (AdSettings != null && AdSettings.showInterstitialOnZoneUnlock)
             {
                 TryShowInterstitial("interstitial_zone_unlock");

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d1d44e57ac272d91d4e0c45b6789013, type: 3}
+  m_Name: IapSettings
+  m_EditorClassIdentifier: 
+  _removeAdsProductId: remove_ads
+  _starterPackProductId: starter_pack
+  starterPackCoins: 500
+  starterPackExtraHelpers: 1
+  _removeAdsTitle: Remove Ads
+  _removeAdsDescription: Disables all interstitial ads permanently. Rewarded ads remain optional.
+  _removeAdsDefaultPrice: $1.99
+  _starterPackTitle: Starter Pack
+  _starterPackDescription: Get +500 Coins and +1 extra helper worker permanently!
+  _starterPackDefaultPrice: $2.99

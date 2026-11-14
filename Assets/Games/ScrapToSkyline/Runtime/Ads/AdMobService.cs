@@ -25,6 +25,7 @@ namespace Games.ScrapToSkyline.Ads
         private float _sessionStartTime;
         private float _lastInterstitialTime = -9999f;
         private int _completedSitesCount;
+        private bool _isRemoveAdsActive;
 
         // Test/simulation controls for deterministic test coverage
         private bool _simulatedMode;
@@ -53,9 +54,16 @@ namespace Games.ScrapToSkyline.Ads
         {
             get
             {
+                if (_isRemoveAdsActive) return false;
                 if (_simulatedMode) return _simulatedInterstitialReady;
                 return _interstitialAd != null && _interstitialAd.CanShowAd();
             }
+        }
+
+        public bool IsRemoveAdsActive
+        {
+            get => _isRemoveAdsActive;
+            set => _isRemoveAdsActive = value;
         }
 
         public float CurrentTime => _timeProvider != null ? _timeProvider() : Time.unscaledTime;
@@ -338,6 +346,11 @@ namespace Games.ScrapToSkyline.Ads
         /// </summary>
         public bool CanShowInterstitial()
         {
+            if (_isRemoveAdsActive)
+            {
+                return false;
+            }
+
             if (SessionDuration < _settings.initialSessionQuietPeriodSeconds)
             {
                 return false;

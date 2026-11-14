@@ -58,6 +58,10 @@ namespace Games.ScrapToSkyline.Gameplay
         private Image _hapticsTrack;
         private RectTransform _hapticsKnob;
         private Button _restorePurchasesBtn;
+        private Button _removeAdsBtn;
+        private TextMeshProUGUI _removeAdsPriceText;
+        private Button _starterPackBtn;
+        private TextMeshProUGUI _starterPackPriceText;
 
         // --- Zone Unlock cache ---
         private TextMeshProUGUI _zoneUnlockTitle;
@@ -313,10 +317,113 @@ namespace Games.ScrapToSkyline.Gameplay
             WireToggle(card, "Toggle_Haptics", ref _hapticsTrack, ref _hapticsKnob, OnToggleHapticsClicked);
 
             _restorePurchasesBtn = card.Find("RestorePurchasesButton")?.GetComponent<Button>();
-            _restorePurchasesBtn?.onClick.AddListener(() => Debug.Log("[UIManager] Restore purchases: prototype active."));
+            _restorePurchasesBtn?.onClick.AddListener(OnRestorePurchasesClicked);
 
+            InitSettingsStore(card);
             RefreshSettingsToggles();
+            RefreshSettingsStore();
             _settingsGo.SetActive(false);
+        }
+
+        private void InitSettingsStore(Transform card)
+        {
+            var cardRect = card as RectTransform;
+            if (cardRect != null)
+            {
+                cardRect.sizeDelta = new Vector2(460f, 680f);
+            }
+
+            var refBtn = _restorePurchasesBtn != null ? _restorePurchasesBtn.GetComponent<Image>() : null;
+            var refSprite = refBtn != null ? refBtn.sprite : null;
+            var refTmp = _restorePurchasesBtn != null ? _restorePurchasesBtn.GetComponentInChildren<TextMeshProUGUI>() : null;
+            var font = refTmp != null ? refTmp.font : null;
+
+            BuildIapRow(card, "Row_RemoveAds", "Remove Ads", "No interstitial ads", -350f,
+                ref _removeAdsBtn, ref _removeAdsPriceText, OnRemoveAdsClicked, refSprite, font);
+
+            BuildIapRow(card, "Row_StarterPack", "Starter Pack", "+500 Coins · +1 Helper", -420f,
+                ref _starterPackBtn, ref _starterPackPriceText, OnStarterPackClicked, refSprite, font);
+        }
+
+        private static void BuildIapRow(Transform parent, string name, string titleText, string descText,
+            float posY, ref Button outBtn, ref TextMeshProUGUI outPriceText, UnityEngine.Events.UnityAction onClick,
+            Sprite btnSprite, TMP_FontAsset font)
+        {
+            var rowGo = new GameObject(name, typeof(RectTransform));
+            rowGo.transform.SetParent(parent, false);
+            var rowRect = (RectTransform)rowGo.transform;
+            rowRect.anchorMin = new Vector2(0f, 1f);
+            rowRect.anchorMax = new Vector2(1f, 1f);
+            rowRect.pivot = new Vector2(0.5f, 1f);
+            rowRect.anchoredPosition = new Vector2(0f, posY);
+            rowRect.sizeDelta = new Vector2(-48f, 56f);
+
+            // Title
+            var titleGo = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
+            titleGo.transform.SetParent(rowGo.transform, false);
+            var titleRect = (RectTransform)titleGo.transform;
+            titleRect.anchorMin = new Vector2(0f, 0.45f);
+            titleRect.anchorMax = new Vector2(0.68f, 1f);
+            titleRect.offsetMin = titleRect.offsetMax = Vector2.zero;
+
+            var titleTmp = titleGo.GetComponent<TextMeshProUGUI>();
+            if (font != null) titleTmp.font = font;
+            titleTmp.text = titleText;
+            titleTmp.fontSize = 18;
+            titleTmp.fontStyle = FontStyles.Bold;
+            titleTmp.color = new Color(0.06f, 0.09f, 0.16f);
+            titleTmp.alignment = TextAlignmentOptions.MidlineLeft;
+
+            // Desc
+            var descGo = new GameObject("Desc", typeof(RectTransform), typeof(TextMeshProUGUI));
+            descGo.transform.SetParent(rowGo.transform, false);
+            var descRect = (RectTransform)descGo.transform;
+            descRect.anchorMin = new Vector2(0f, 0f);
+            descRect.anchorMax = new Vector2(0.68f, 0.45f);
+            descRect.offsetMin = descRect.offsetMax = Vector2.zero;
+
+            var descTmp = descGo.GetComponent<TextMeshProUGUI>();
+            if (font != null) descTmp.font = font;
+            descTmp.text = descText;
+            descTmp.fontSize = 13;
+            descTmp.color = new Color(0.39f, 0.45f, 0.55f);
+            descTmp.alignment = TextAlignmentOptions.MidlineLeft;
+
+            // Price Button (Right side, honest store price)
+            var btnGo = new GameObject("BuyButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            btnGo.transform.SetParent(rowGo.transform, false);
+            var btnRect = (RectTransform)btnGo.transform;
+            btnRect.anchorMin = new Vector2(1f, 0.5f);
+            btnRect.anchorMax = new Vector2(1f, 0.5f);
+            btnRect.pivot = new Vector2(1f, 0.5f);
+            btnRect.sizeDelta = new Vector2(110f, 44f);
+            btnRect.anchoredPosition = Vector2.zero;
+
+            var btnImg = btnGo.GetComponent<Image>();
+            if (btnSprite != null) btnImg.sprite = btnSprite;
+            btnImg.type = Image.Type.Sliced;
+            btnImg.color = TealColor;
+
+            var btn = btnGo.GetComponent<Button>();
+            btn.targetGraphic = btnImg;
+            btn.onClick.AddListener(onClick);
+            outBtn = btn;
+
+            // Price Text inside Button
+            var priceGo = new GameObject("PriceText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            priceGo.transform.SetParent(btnGo.transform, false);
+            var priceRect = (RectTransform)priceGo.transform;
+            priceRect.anchorMin = Vector2.zero;
+            priceRect.anchorMax = Vector2.one;
+            priceRect.offsetMin = priceRect.offsetMax = Vector2.zero;
+
+            var priceTmp = priceGo.GetComponent<TextMeshProUGUI>();
+            if (font != null) priceTmp.font = font;
+            priceTmp.fontSize = 17;
+            priceTmp.fontStyle = FontStyles.Bold;
+            priceTmp.color = Color.white;
+            priceTmp.alignment = TextAlignmentOptions.Center;
+            outPriceText = priceTmp;
         }
 
         private static void WireToggle(Transform card, string name, ref Image track, ref RectTransform knob,
@@ -624,7 +731,54 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_settingsGo != null)
             {
                 _settingsGo.SetActive(show);
-                if (show) RefreshSettingsToggles();
+                if (show)
+                {
+                    RefreshSettingsToggles();
+                    RefreshSettingsStore();
+                }
+            }
+        }
+
+        public void RefreshSettingsStore()
+        {
+            if (_objective == null) return;
+
+            string removeAdsId = _objective.IapSettings?.RemoveAdsProductId ?? "remove_ads";
+            string starterPackId = _objective.IapSettings?.StarterPackProductId ?? "starter_pack";
+
+            bool hasRemoveAds = _objective.IsRemoveAdsPurchased;
+            bool hasStarterPack = _objective.IsStarterPackPurchased;
+
+            string removeAdsPrice = _objective.IapService != null
+                ? _objective.IapService.GetProductPriceString(removeAdsId, _objective.IapSettings?.RemoveAdsDefaultPrice ?? "$1.99")
+                : "$1.99";
+
+            string starterPackPrice = _objective.IapService != null
+                ? _objective.IapService.GetProductPriceString(starterPackId, _objective.IapSettings?.StarterPackDefaultPrice ?? "$2.99")
+                : "$2.99";
+
+            if (_removeAdsBtn != null)
+            {
+                _removeAdsBtn.interactable = !hasRemoveAds;
+                var img = _removeAdsBtn.GetComponent<Image>();
+                if (img != null) img.color = hasRemoveAds ? DisabledColor : TealColor;
+                if (_removeAdsPriceText != null)
+                {
+                    _removeAdsPriceText.text = hasRemoveAds ? "OWNED" : removeAdsPrice;
+                    _removeAdsPriceText.color = hasRemoveAds ? new Color(0.39f, 0.45f, 0.55f) : Color.white;
+                }
+            }
+
+            if (_starterPackBtn != null)
+            {
+                _starterPackBtn.interactable = !hasStarterPack;
+                var img = _starterPackBtn.GetComponent<Image>();
+                if (img != null) img.color = hasStarterPack ? DisabledColor : TealColor;
+                if (_starterPackPriceText != null)
+                {
+                    _starterPackPriceText.text = hasStarterPack ? "OWNED" : starterPackPrice;
+                    _starterPackPriceText.color = hasStarterPack ? new Color(0.39f, 0.45f, 0.55f) : Color.white;
+                }
             }
         }
 
@@ -748,6 +902,52 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_settings == null) return;
             _objective?.ToggleHaptics();
             RefreshSettingsToggles();
+        }
+
+        private void OnRemoveAdsClicked()
+        {
+            if (_objective == null) return;
+            string prodId = _objective.IapSettings?.RemoveAdsProductId ?? "remove_ads";
+            _objective.PurchaseProduct(prodId, (success, id) =>
+            {
+                RefreshSettingsStore();
+            });
+        }
+
+        private void OnStarterPackClicked()
+        {
+            if (_objective == null) return;
+            string prodId = _objective.IapSettings?.StarterPackProductId ?? "starter_pack";
+            _objective.PurchaseProduct(prodId, (success, id) =>
+            {
+                RefreshSettingsStore();
+            });
+        }
+
+        private void OnRestorePurchasesClicked()
+        {
+            if (_objective == null) return;
+            if (_restorePurchasesBtn != null) _restorePurchasesBtn.interactable = false;
+            var btnText = _restorePurchasesBtn != null ? _restorePurchasesBtn.GetComponentInChildren<TextMeshProUGUI>() : null;
+            string originalText = btnText != null ? btnText.text : "Restore Purchases";
+            if (btnText != null) btnText.text = "Restoring...";
+
+            _objective.RestorePurchases((success, message) =>
+            {
+                if (btnText != null) btnText.text = success ? "Purchases Restored" : "Restore Completed";
+                if (_restorePurchasesBtn != null) _restorePurchasesBtn.interactable = true;
+                RefreshSettingsStore();
+                if (btnText != null && gameObject.activeInHierarchy)
+                {
+                    StartCoroutine(ResetRestoreTextDelayed(btnText, originalText));
+                }
+            });
+        }
+
+        private System.Collections.IEnumerator ResetRestoreTextDelayed(TextMeshProUGUI text, string original)
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            if (text != null) text.text = original;
         }
 
         private void OnMenuPlayClicked()

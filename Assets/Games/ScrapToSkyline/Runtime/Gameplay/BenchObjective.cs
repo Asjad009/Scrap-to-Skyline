@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Games.ScrapToSkyline.Composition;
 using Games.ScrapToSkyline.Diagnostics;
+using Games.ScrapToSkyline.Idle;
 using Studio.Core.Ads;
 using Studio.Core.Inventory;
 using Studio.Runtime.Collection;
@@ -34,6 +35,45 @@ namespace Games.ScrapToSkyline.Gameplay
         private PickupScanner _upgradeScanner;
         private InventoryStackPresenter _upgradeCargo;
         private CartUpgradePad _upgradePad;
+
+        [SerializeField] private IdleIncomeSettings _idleSettings;
+        private IdleIncomeService _idleService;
+        public IdleIncomeSettings IdleSettings => _idleSettings;
+        public IdleIncomeService IdleService => _idleService;
+        public AudioHapticsCoordinator AudioCoordinator => _audioCoordinator;
+
+        private readonly GameObject[] _yardCoinPiles = new GameObject[3];
+        private readonly Transform[] _yardCoinVisuals = new Transform[3];
+        private readonly TextMesh[] _yardCoinLabels = new TextMesh[3];
+
+        public bool AwardCoins(int amount)
+        {
+            if (amount <= 0 || _state == null) return false;
+            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
+            candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + amount);
+            candidate.revision++;
+            _candidate = candidate;
+            BeginWrite(candidate);
+            Refresh();
+            _uiManager?.SetCoins(Coins);
+            return true;
+        }
+
+        public int GetRestoredSiteCount()
+        {
+            int count = 0;
+            if (IsBenchComplete) count++;
+            if (IsAwningComplete) count++;
+            if (IsPavilionComplete) count++;
+            if (_zoneBalance != null && _state?.zones != null)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    if (ZoneSiteComplete(i)) count++;
+                }
+            }
+            return count;
+        }
 
         public int UpgradeLevel(CartUpgrade kind) => _state == null ? 0 : kind switch
         {
@@ -274,6 +314,8 @@ namespace Games.ScrapToSkyline.Gameplay
             _audioCoordinator = AudioHapticsCoordinator.EnsureInstance();
             ApplySettingsToFeedback();
             Refresh();
+            InitIdleSystem();
+            BuildYardCoinPiles();
         }
 
         private void HandleMaterialCollected(MaterialType material)
@@ -312,6 +354,7 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             UpdateAudioPause();
             UpdateDeliveryFeedback();
+            UpdateYardCoinPiles();
             if (_fullCartFeedback != null && _fullCartFeedback.ReportCount != _lastFullReport)
             {
                 _lastFullReport = _fullCartFeedback.ReportCount;
@@ -419,7 +462,11 @@ namespace Games.ScrapToSkyline.Gameplay
                         bool milestoneCompleted = (!wasBenchComplete && _candidate.IsBenchComplete) ||
                                                   (!wasAwningComplete && _candidate.IsAwningComplete) ||
                                                   (!wasPavilionComplete && _candidate.IsPavilionComplete);
-                        if (milestoneCompleted) _audioCoordinator?.OnMilestoneCompleted();
+                        if (milestoneCompleted)
+                        {
+                            _audioCoordinator?.OnMilestoneCompleted();
+                            _idleService?.SetRestoredSiteCount(GetRestoredSiteCount());
+                        }
                         else if (benchWoodDiff + awningWoodDiff + awningMetalDiff + pavilionWoodDiff + pavilionMetalDiff > 0)
                             _audioCoordinator?.OnDepositCommitted();
 
@@ -1479,5 +1526,143 @@ namespace Games.ScrapToSkyline.Gameplay
             label.AddComponent<Outline>().effectColor = Color.black;
             return text;
         }
+
+        private void InitIdleSystem()
+        {
+            if (_idleSettings == null)
+            {
+                _idleSettings = Resources.Load<IdleIncomeSettings>("IdleIncomeSettings")
+                    ?? Resources.Load<IdleIncomeSettings>("UI/IdleIncomeSettings");
+                if (_idleSettings == null)
+                {
+                    _idleSettings = ScriptableObject.CreateInstance<IdleIncomeSettings>();
+                }
+            }
+
+            string saveDir = !string.IsNullOrEmpty(SaveDirectory) ? SaveDirectory : Application.persistentDataPath;
+            string idlePath = Path.Combine(saveDir, "idle-income.json");
+            _idleService = new IdleIncomeService(_idleSettings, GetRestoredSiteCount(), idlePath);
+            CheckIdlePopups();
+        }
+
+        public void CheckIdlePopups()
+        {
+            if (_idleService == null || _uiManager == null) return;
+            int offlineCoins = _idleService.GetOfflineEarnings();
+            if (offlineCoins > 0)
+            {
+                TimeSpan elapsed = _idleService.GetElapsedOfflineTime();
+                string durationStr = elapsed.TotalHours >= 1
+                    ? $"{(int)elapsed.TotalHours}h {elapsed.Minutes}m"
+                    : $"{Mathf.Max(1, (int)elapsed.TotalMinutes)}m";
+                _uiManager.ShowOfflineEarnings(true, offlineCoins, durationStr);
+            }
+            else if (_idleService.CanClaimDailyGift())
+            {
+                _uiManager.ShowDailyGift(true, _idleSettings != null ? _idleSettings.dailyGiftAmount : 50);
+            }
+        }
+
+        private void BuildYardCoinPiles()
+        {
+            Vector3[] padPositions = new[]
+            {
+                transform.position + PadOffset,
+                transform.position + AwningPadOffset,
+                transform.position + PavilionPadOffset
+            };
+            string[] names = new[] { "Bench", "Awning", "Pavilion" };
+
+            var goldShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var goldMaterial = goldShader != null ? new Material(goldShader) { color = new Color(1f, .68f, .12f) } : null;
+
+            for (int i = 0; i < 3; i++)
+            {
+                var pile = new GameObject(names[i] + " coin pile");
+                pile.transform.SetParent(transform, false);
+                pile.transform.position = padPositions[i];
+
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(pile.transform, false);
+                visual.transform.localPosition = Vector3.zero;
+
+                var cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                cylinder.name = "CoinMesh";
+                cylinder.transform.SetParent(visual.transform, false);
+                cylinder.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+                cylinder.transform.localScale = new Vector3(0.8f, 0.08f, 0.8f);
+                if (goldMaterial != null) cylinder.GetComponent<Renderer>().sharedMaterial = goldMaterial;
+                var col = cylinder.GetComponent<Collider>();
+                if (col != null) DestroyImmediate(col);
+
+                var labelGo = new GameObject("Label");
+                labelGo.transform.SetParent(pile.transform, false);
+                labelGo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+                labelGo.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
+                var tm = labelGo.AddComponent<TextMesh>();
+                tm.fontSize = 54;
+                tm.characterSize = 0.045f;
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = new Color(1f, 0.88f, 0.15f);
+
+                _yardCoinPiles[i] = pile;
+                _yardCoinVisuals[i] = visual.transform;
+                _yardCoinLabels[i] = tm;
+                pile.SetActive(false);
+            }
+        }
+
+        private void UpdateYardCoinPiles()
+        {
+            if (_idleService == null || _player == null) return;
+            bool[] completed = new[] { IsBenchComplete, IsAwningComplete, IsPavilionComplete };
+            Vector3[] padPositions = new[]
+            {
+                transform.position + PadOffset,
+                transform.position + AwningPadOffset,
+                transform.position + PavilionPadOffset
+            };
+
+            for (int i = 0; i < 3; i++)
+            {
+                if (_yardCoinPiles[i] == null) continue;
+                if (!completed[i])
+                {
+                    if (_yardCoinPiles[i].activeSelf) _yardCoinPiles[i].SetActive(false);
+                    continue;
+                }
+
+                int coins = _idleService.GetSiteCoins(i);
+                if (coins > 0)
+                {
+                    if (!_yardCoinPiles[i].activeSelf) _yardCoinPiles[i].SetActive(true);
+                    float progress = _idleService.GetSiteProgress(i);
+                    float s = Mathf.Lerp(0.5f, 1.3f, progress);
+                    _yardCoinVisuals[i].localScale = new Vector3(s, s, s);
+                    _yardCoinLabels[i].text = "+" + coins;
+
+                    var delta = _player.position - padPositions[i];
+                    delta.y = 0;
+                    if (delta.sqrMagnitude <= 1.4f * 1.4f)
+                    {
+                        int claimed = _idleService.ClaimSiteCoins(i);
+                        if (claimed > 0)
+                        {
+                            AwardCoins(claimed);
+                            _audioCoordinator?.OnDepositCommitted();
+                            _audioCoordinator?.Haptics?.TriggerPickup(MaterialType.Wood);
+                            _yardCoinPiles[i].SetActive(false);
+                        }
+                    }
+                }
+                else
+                {
+                    if (_yardCoinPiles[i].activeSelf) _yardCoinPiles[i].SetActive(false);
+                }
+            }
+        }
+
+        public GameObject GetYardCoinPile(int jobIndex) => (jobIndex >= 0 && jobIndex < 3) ? _yardCoinPiles[jobIndex] : null;
     }
 }

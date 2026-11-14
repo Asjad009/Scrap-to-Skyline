@@ -397,7 +397,15 @@ namespace Games.ScrapToSkyline.Gameplay
                 _offlineCollectBtn?.onClick.AddListener(OnOfflineCollectClicked);
 
                 _offlineCloseBtn = card.Find("CloseButton")?.GetComponent<Button>();
-                _offlineCloseBtn?.onClick.AddListener(() => ShowOfflineEarnings(false));
+                _offlineCloseBtn?.onClick.AddListener(() =>
+                {
+                    ShowOfflineEarnings(false);
+                    if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
+                    {
+                        int gift = _objective.IdleSettings != null ? _objective.IdleSettings.dailyGiftAmount : 50;
+                        ShowDailyGift(true, gift);
+                    }
+                });
             }
 
             _offlineEarningsGo.SetActive(false);
@@ -628,6 +636,11 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 if (_offlineTimeText != null) _offlineTimeText.text = "Away: " + duration;
                 if (_offlineCoinAmount != null) _offlineCoinAmount.text = "+" + coins;
+                if (_offlineWatchAdBtn != null)
+                {
+                    bool show2x = _objective?.IdleSettings != null ? _objective.IdleSettings.show2xAdButton : false;
+                    _offlineWatchAdBtn.gameObject.SetActive(show2x);
+                }
                 _offlineEarningsGo.SetActive(show);
             }
         }
@@ -738,31 +751,49 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 if (success)
                 {
-                    int bonus = _pendingOfflineCoins * 2;
-                    // Double earnings
+                    int bonus = _objective?.IdleService != null
+                        ? _objective.IdleService.ClaimOffline(2f)
+                        : _pendingOfflineCoins * 2;
                     AwardCoins(bonus);
                 }
                 ShowOfflineEarnings(false);
+                if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
+                {
+                    int gift = _objective.IdleSettings != null ? _objective.IdleSettings.dailyGiftAmount : 50;
+                    ShowDailyGift(true, gift);
+                }
             });
         }
 
         private void OnOfflineCollectClicked()
         {
-            AwardCoins(_pendingOfflineCoins);
+            int claimed = _objective?.IdleService != null
+                ? _objective.IdleService.ClaimOffline(1f)
+                : _pendingOfflineCoins;
+            AwardCoins(claimed);
             ShowOfflineEarnings(false);
+
+            if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
+            {
+                int gift = _objective.IdleSettings != null ? _objective.IdleSettings.dailyGiftAmount : 50;
+                ShowDailyGift(true, gift);
+            }
         }
 
         private void OnDailyClaimClicked()
         {
-            AwardCoins(_pendingDailyGift);
+            int claimed = _objective?.IdleService != null
+                ? _objective.IdleService.ClaimDailyGift()
+                : _pendingDailyGift;
+            AwardCoins(claimed);
             ShowDailyGift(false);
         }
 
         private void AwardCoins(int amount)
         {
             if (_objective == null || amount <= 0) return;
-            // Uses objective's coin transaction
-            SetCoins(_objective.Coins + amount);
+            _objective.AwardCoins(amount);
+            SetCoins(_objective.Coins);
         }
 
         // =====================================================================

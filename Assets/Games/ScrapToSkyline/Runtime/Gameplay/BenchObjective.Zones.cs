@@ -43,7 +43,11 @@ namespace Games.ScrapToSkyline.Gameplay
                 int before = (previous?.zones?.wood[i] ?? 0) + (previous?.zones?.metal[i] ?? 0);
                 int after = (next.zones?.wood[i] ?? 0) + (next.zones?.metal[i] ?? 0);
                 if (after <= before) continue;
-                if (ZoneEconomy.Complete(next.zones, _zoneBalance, i)) _audioCoordinator?.OnMilestoneCompleted();
+                if (ZoneEconomy.Complete(next.zones, _zoneBalance, i))
+                {
+                    _audioCoordinator?.OnMilestoneCompleted();
+                    _idleService?.SetRestoredSiteCount(GetRestoredSiteCount());
+                }
                 else _audioCoordinator?.OnDepositCommitted();
             }
         }

@@ -39,3 +39,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Upgrades show level dots/costs, settings toggle music/SFX/haptics with persistence, and zone unlock displays district preview.
 - Preserved existing YardHud and CartUpgradePad APIs and test hooks across all affected suites.
 - 163 EditMode and 47 affected PlayMode tests passed; no files touched under Runtime/Idle.
+
+## Idle income and daily gifts (2026-11-14)
+- Restored sites accrue coins up to cap; visual piles grow over time and collect on cart drive-over.
+- Offline earnings popup on app launch displays away time and coins with Collect claiming to saved wallet.
+- "2x" ad multiplier kept in UI kit layout but gated behind show2xAdButton flag in IdleIncomeSettings.
+- Daily gift popup gated to once per UTC calendar day; durable idle-income save tracks accrual and gifts.
+- IdleIncomeSettings asset created with balanced rates; verified test suites build and pass cleanly.

@@ -21,6 +21,9 @@ namespace Games.ScrapToSkyline.Gameplay
         private readonly GameObject[] _broken = new GameObject[10], _restored = new GameObject[10];
         private readonly GameObject[][] _parts = new GameObject[10][];
         private readonly TextMesh[] _gateLabels = new TextMesh[2], _siteLabels = new TextMesh[10];
+        private readonly GameObject[] _coinPiles = new GameObject[10];
+        private readonly Transform[] _coinPileVisuals = new Transform[10];
+        private readonly TextMesh[] _coinPileLabels = new TextMesh[10];
         private Material _grass, _road, _gold;
         private int _target = -1, _blockedTarget = -1, _context = -99;
         private float _still, _nextTick;
@@ -89,6 +92,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     var col = obstacle.AddComponent<BoxCollider>(); col.center = bounds.center; col.size = new Vector3(Mathf.Max(.4f, bounds.size.x), Mathf.Max(.6f, bounds.size.y), Mathf.Max(.4f, bounds.size.z));
                     Pad(site.name + " delivery pad", site.padPosition, _road);
                     _siteLabels[index] = Label(site.name + " recipe", site.padPosition + new Vector3(0, .12f, -.4f));
+                    CreateSiteCoinPile(index, site.name, site.padPosition);
                 }
             }
             float east = _balance.zones[1].center.x + 8.75f;
@@ -180,6 +184,7 @@ namespace Games.ScrapToSkyline.Gameplay
             }
             int context = Context();
             if (context != _context) { _context = context; _owner.RefreshZoneHud(); }
+            UpdateCoinPiles();
         }
         private int Context()
         {
@@ -202,6 +207,92 @@ namespace Games.ScrapToSkyline.Gameplay
                 index >= 0 ? _owner.ZoneMetal(index) : 0, site?.metal ?? 0, inventory.Wood, inventory.Metal, inventory.Capacity, _owner.Coins, _owner.IsSaving, gate);
             return true;
         }
+
+        private void CreateSiteCoinPile(int index, string siteName, Vector3 position)
+        {
+            var pile = new GameObject(siteName + " coin pile");
+            pile.transform.SetParent(transform, false);
+            pile.transform.position = position;
+
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(pile.transform, false);
+            visual.transform.localPosition = Vector3.zero;
+
+            var mat = _gold ?? Material(new Color(1f, .68f, .12f));
+            var cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cylinder.name = "CoinMesh";
+            cylinder.transform.SetParent(visual.transform, false);
+            cylinder.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            cylinder.transform.localScale = new Vector3(0.8f, 0.08f, 0.8f);
+            cylinder.GetComponent<Renderer>().sharedMaterial = mat;
+            var col = cylinder.GetComponent<Collider>();
+            if (col != null) DestroyImmediate(col);
+
+            var labelGo = new GameObject("Label");
+            labelGo.transform.SetParent(pile.transform, false);
+            labelGo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+            labelGo.transform.localRotation = Quaternion.Euler(45f, 0f, 0f);
+            var tm = labelGo.AddComponent<TextMesh>();
+            tm.fontSize = 54;
+            tm.characterSize = 0.045f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = new Color(1f, 0.88f, 0.15f);
+
+            _coinPiles[index] = pile;
+            _coinPileVisuals[index] = visual.transform;
+            _coinPileLabels[index] = tm;
+            pile.SetActive(false);
+        }
+
+        private void UpdateCoinPiles()
+        {
+            if (_owner == null) return;
+            var idle = _owner.IdleService;
+            for (int n = 0; n < 10; n++)
+            {
+                if (_coinPiles[n] == null) continue;
+                bool complete = _owner.ZoneSiteComplete(n);
+                if (!complete || idle == null)
+                {
+                    if (_coinPiles[n].activeSelf) _coinPiles[n].SetActive(false);
+                    continue;
+                }
+
+                int siteIndex = 3 + n;
+                int coins = idle.GetSiteCoins(siteIndex);
+                if (coins > 0)
+                {
+                    if (!_coinPiles[n].activeSelf) _coinPiles[n].SetActive(true);
+                    float progress = idle.GetSiteProgress(siteIndex);
+                    float s = Mathf.Lerp(0.5f, 1.3f, progress);
+                    _coinPileVisuals[n].localScale = new Vector3(s, s, s);
+                    _coinPileLabels[n].text = "+" + coins;
+
+                    int z = n / 5;
+                    int i = n % 5;
+                    Vector3 padPos = _balance.zones[z].sites[i].padPosition;
+                    if (Near(padPos))
+                    {
+                        int claimed = idle.ClaimSiteCoins(siteIndex);
+                        if (claimed > 0)
+                        {
+                            _owner.AwardCoins(claimed);
+                            _owner.AudioCoordinator?.OnDepositCommitted();
+                            _owner.AudioCoordinator?.Haptics?.TriggerPickup(Studio.Core.Inventory.MaterialType.Wood);
+                            _coinPiles[n].SetActive(false);
+                        }
+                    }
+                }
+                else
+                {
+                    if (_coinPiles[n].activeSelf) _coinPiles[n].SetActive(false);
+                }
+            }
+        }
+
+        public GameObject GetCoinPile(int site) => (site >= 0 && site < 10) ? _coinPiles[site] : null;
+
         private void OnDestroy()
         {
             if (_oldEast != null) _oldEast.SetActive(true);

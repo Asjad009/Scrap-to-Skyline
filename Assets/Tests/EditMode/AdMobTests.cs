@@ -260,5 +260,58 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(remaining, Is.EqualTo(0f));
             Assert.That(elapsed >= cooldown, Is.True, "Cooldown should now be elapsed.");
         }
+
+        [Test]
+        public void RequestBonusAd_WhenNotReady_ReturnsFalseAndInvokesCallbackWithFalse()
+        {
+            var go = new GameObject("TestBenchObjective");
+            try
+            {
+                var objective = go.AddComponent<BenchObjective>();
+                var service = new AdMobService(_settings);
+                service.SetSimulatedMode(true, simulateRewardedReady: false);
+                objective.AdsService = service;
+
+                bool callbackInvoked = false;
+                bool rewardGranted = true;
+                bool requested = objective.RequestBonusAd(success =>
+                {
+                    callbackInvoked = true;
+                    rewardGranted = success;
+                });
+
+                Assert.That(requested, Is.False, "RequestBonusAd must return false when ad is not ready.");
+                Assert.That(callbackInvoked, Is.True, "Callback must be invoked.");
+                Assert.That(rewardGranted, Is.False, "Reward must be false.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void OnApplicationPause_WhenWriteInProgress_QueuesCheckpoint()
+        {
+            var go = new GameObject("TestBenchObjective");
+            try
+            {
+                var objective = go.AddComponent<BenchObjective>();
+                var writeField = typeof(BenchObjective).GetField("_write", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var stateField = typeof(BenchObjective).GetField("_state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+                stateField.SetValue(objective, new BenchSnapshot { revision = 1 });
+                // Simulate an in-flight write
+                writeField.SetValue(objective, System.Threading.Tasks.Task.Delay(5000));
+
+                Assert.That(objective.QueuedPauseCheckpoint, Is.False);
+                objective.SendMessage("OnApplicationPause", true);
+                Assert.That(objective.QueuedPauseCheckpoint, Is.True, "Checkpoint must be queued when write is in flight on pause.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
     }
 }

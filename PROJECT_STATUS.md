@@ -95,3 +95,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Gave each zone a unique colour accent (Yard: Skyline Teal, Workshop: Guild Amber, Park: Emerald & Flora) while maintaining shared world style.
 - Verified all player roadways, site delivery paths, and worker cart visibility from the 50-degree orthographic portrait camera.
 - Preserved zero gameplay or script modifications; saved 3 full-resolution portrait screenshots in StoreAssets/polish/.
+
+## Bonus ad gating and Android pause checkpoint fix (2026-11-14)
+- Gated RequestBonusAd on IsRewardedReady("reward_job_bonus") returning false and disabled offline watch ad button when unavailable.
+- Queued cargo checkpoint on Android pause when a save write is in flight, executing immediately once write finishes.
+- Added unit tests in AdMobTests covering bonus ad unreadiness gating and pause-during-write checkpoint queuing.
+- Verified 0 compile errors across ScrapToSkyline Runtime, Editor, EditorTests, and PlayModeTests projects.

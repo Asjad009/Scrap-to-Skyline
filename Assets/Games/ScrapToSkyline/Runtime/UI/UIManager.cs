@@ -827,6 +827,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 {
                     bool show2x = _objective?.IdleSettings != null ? _objective.IdleSettings.show2xAdButton : false;
                     _offlineWatchAdBtn.gameObject.SetActive(show2x);
+                    bool adReady = _objective != null && _objective.AdsService != null && _objective.AdsService.IsRewardedReady("reward_job_bonus");
+                    _offlineWatchAdBtn.interactable = adReady;
                 }
                 _offlineEarningsGo.SetActive(show);
             }
@@ -980,7 +982,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void OnOfflineWatchAdClicked()
         {
             if (_objective == null) return;
-            _objective.RequestBonusAd(success =>
+            if (!_objective.RequestBonusAd(success =>
             {
                 if (success)
                 {
@@ -1003,7 +1005,11 @@ namespace Games.ScrapToSkyline.Gameplay
                     int gift = _objective.IdleSettings != null ? _objective.IdleSettings.dailyGiftAmount : 50;
                     ShowDailyGift(true, gift);
                 }
-            });
+            }))
+            {
+                if (_offlineWatchAdBtn != null)
+                    _offlineWatchAdBtn.interactable = false;
+            }
         }
 
         private void OnSpeedBoostClicked()

@@ -237,6 +237,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private float _nextWrite;
         private float _nextCheckpoint;
         private bool _checkpoint;
+        private bool _queuedPauseCheckpoint;
+        public bool QueuedPauseCheckpoint => _queuedPauseCheckpoint;
         private bool _hasDepositError;
         private string _error;
         private bool _actionInProgress;
@@ -602,6 +604,11 @@ namespace Games.ScrapToSkyline.Gameplay
                 _write = null;
                 _nextWrite = Time.time + 0.12f;
                 _nextCheckpoint = Time.unscaledTime + 2f;
+                if (_queuedPauseCheckpoint)
+                {
+                    _queuedPauseCheckpoint = false;
+                    CheckpointCargo();
+                }
                 Refresh();
                 return;
             }
@@ -735,12 +742,19 @@ namespace Games.ScrapToSkyline.Gameplay
             UpdateAccentButtons();
         }
 
-        public void RequestBonusAd(Action<bool> onCompleted = null)
+        public bool RequestBonusAd(Action<bool> onCompleted = null)
         {
+            if (AdsService == null || !AdsService.IsRewardedReady("reward_job_bonus"))
+            {
+                onCompleted?.Invoke(false);
+                return false;
+            }
+
             AdsService.ShowRewarded("reward_job_bonus", success =>
             {
                 onCompleted?.Invoke(success);
             });
+            return true;
         }
 
         public void OpenReplayDialog()
@@ -1020,13 +1034,22 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             _applicationPaused = paused;
             UpdateAudioPause();
-            if (paused) _dwell = 0f;
-            if (paused && _state != null && _write == null)
-                CheckpointCargo();
+            if (paused)
+            {
+                _dwell = 0f;
+                if (_state != null)
+                {
+                    if (_write == null)
+                        CheckpointCargo();
+                    else
+                        _queuedPauseCheckpoint = true;
+                }
+            }
         }
 
         private void CheckpointCargo()
         {
+            if (_state == null || _collector == null) return;
             var inventory = _collector.Inventory;
             if (inventory.Wood != _state.wood || inventory.Metal != _state.metal)
                 Submit(_state.delivered, inventory.Wood, inventory.Metal, _state.continued,

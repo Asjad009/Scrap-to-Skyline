@@ -26,11 +26,15 @@ namespace Games.ScrapToSkyline.Gameplay
         [SerializeField] private RectTransform _safeArea;
 
         [SerializeField] private CartUpgradeBalance _upgradeBalance;
-        public CartUpgradeBalance UpgradeBalance => _upgradeBalance;
+        public CartUpgradeBalance UpgradeBalance
+        {
+            get => _upgradeBalance;
+            internal set => _upgradeBalance = value;
+        }
         public int Coins => _state?.coins ?? 0;
         public bool CanUseUpgrades => _state != null && _upgradeBalance != null && !IsCompletionPhaseActive && !IsReplayDialogOpen && !IsResetDialogOpen;
         public string UpgradeError { get; private set; }
-        private int SaveCapacity => _upgradeBalance != null ? _upgradeBalance.Capacity(CartUpgradeBalance.MaxLevel) : _collector.Inventory.Capacity;
+        private int SaveCapacity => _upgradeBalance != null ? _upgradeBalance.Capacity(_upgradeBalance.GetMaxLevel(CartUpgrade.Capacity)) : _collector.Inventory.Capacity;
         private MovementMotor _upgradeMotor;
         private PickupScanner _upgradeScanner;
         private InventoryStackPresenter _upgradeCargo;
@@ -71,6 +75,8 @@ namespace Games.ScrapToSkyline.Gameplay
         public AudioHapticsCoordinator AudioCoordinator => _audioCoordinator;
         [SerializeField] private GameFeelSettings _feelSettings;
         public GameFeelSettings FeelSettings => _feelSettings ??= GameFeelSettings.Default;
+        public float RestorationPadRadius => _zoneBalance != null ? _zoneBalance.padRadius : 1.4f;
+        public float RestorationStandStillSeconds => _zoneBalance != null ? _zoneBalance.standStillSeconds : 0.3f;
 
         private readonly GameObject[] _yardCoinPiles = new GameObject[3];
         private readonly Transform[] _yardCoinVisuals = new Transform[3];
@@ -97,7 +103,8 @@ namespace Games.ScrapToSkyline.Gameplay
             if (IsPavilionComplete) count++;
             if (_zoneBalance != null && _state?.zones != null)
             {
-                for (int i = 0; i < 10; i++)
+                int total = _zoneBalance.TotalSites;
+                for (int i = 0; i < total; i++)
                 {
                     if (ZoneSiteComplete(i)) count++;
                 }
@@ -117,7 +124,8 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (!CanUseUpgrades || IsSaving || Time.timeScale == 0f || _upgradePad == null || !_upgradePad.IsOpen) return false;
             int level = UpgradeLevel(kind);
-            if (level >= CartUpgradeBalance.MaxLevel || Coins < _upgradeBalance.Cost(kind, level)) return false;
+            int maxLevel = _upgradeBalance != null ? _upgradeBalance.GetMaxLevel(kind) : CartUpgradeBalance.DefaultMaxLevel;
+            if (level >= maxLevel || Coins < _upgradeBalance.Cost(kind, level)) return false;
             var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
             candidate.revision++;
             candidate.coins -= _upgradeBalance.Cost(kind, level);
@@ -282,10 +290,12 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
+        private SaveValidationConfig CreateSaveConfig() => new SaveValidationConfig(_upgradeBalance, _zoneBalance);
+
         private void Start()
         {
             string dir = SaveDirectory ?? Path.Combine(Application.persistentDataPath, "Yard001");
-            _save = new BenchSave(dir);
+            _save = new BenchSave(dir, CreateSaveConfig());
             _settingsSave = new SettingsSave(dir);
             _settings = _settingsSave.Load();
 
@@ -423,7 +433,7 @@ namespace Games.ScrapToSkyline.Gameplay
             Vector3 activeOffset = ActivePad == "Awning" ? AwningPadOffset : ActivePad == "Pavilion" ? PavilionPadOffset : PadOffset;
             var padDelta = _player.position - (transform.position + activeOffset);
             padDelta.y = 0f;
-            if (Time.timeScale == 0f || padDelta.sqrMagnitude > 1.4f * 1.4f) _dwell = 0f;
+            if (Time.timeScale == 0f || padDelta.sqrMagnitude > RestorationPadRadius * RestorationPadRadius) _dwell = 0f;
 
             if (_write != null)
             {
@@ -600,17 +610,18 @@ namespace Games.ScrapToSkyline.Gameplay
             var playerPos = _player.position;
             playerPos.y = 0f;
 
+            float padRadiusSqr = RestorationPadRadius * RestorationPadRadius;
             var benchCenter = transform.position + PadOffset;
             benchCenter.y = 0f;
-            bool onBenchPad = (playerPos - benchCenter).sqrMagnitude <= 1.4f * 1.4f;
+            bool onBenchPad = (playerPos - benchCenter).sqrMagnitude <= padRadiusSqr;
 
             var awningCenter = transform.position + AwningPadOffset;
             awningCenter.y = 0f;
-            bool onAwningPad = (playerPos - awningCenter).sqrMagnitude <= 1.4f * 1.4f;
+            bool onAwningPad = (playerPos - awningCenter).sqrMagnitude <= padRadiusSqr;
 
             var pavilionCenter = transform.position + PavilionPadOffset;
             pavilionCenter.y = 0f;
-            bool onPavilionPad = (playerPos - pavilionCenter).sqrMagnitude <= 1.4f * 1.4f;
+            bool onPavilionPad = (playerPos - pavilionCenter).sqrMagnitude <= padRadiusSqr;
 
             bool benchActive = _state.delivered < BenchSave.BenchWoodGoal;
             bool awningActive = _state.continued && !_state.IsAwningComplete;
@@ -634,7 +645,7 @@ namespace Games.ScrapToSkyline.Gameplay
             }
 
             var inventory = _collector.Inventory;
-            if (onActivePad && !_hasDepositError && _dwell >= 0.3f && Time.time >= _nextWrite)
+            if (onActivePad && !_hasDepositError && _dwell >= RestorationStandStillSeconds && Time.time >= _nextWrite)
             {
                 if (benchActive && inventory.Wood > 0)
                 {
@@ -992,8 +1003,10 @@ namespace Games.ScrapToSkyline.Gameplay
             bool eligible = job == 0 ? inventory.Wood > 0 : job == 1
                 ? (_state.awningWood < BenchSave.AwningWoodGoal && inventory.Wood > 0) || (_state.awningMetal < BenchSave.AwningMetalGoal && inventory.Metal > 0)
                 : job == 2 && ((_state.pavilionWood < BenchSave.PavilionWoodGoal && inventory.Wood > 0) || (_state.pavilionMetal < BenchSave.PavilionMetalGoal && inventory.Metal > 0));
-            _buildFeedback.SetDelivery(job, delta.sqrMagnitude <= 1.4f * 1.4f, eligible && !_hasDepositError,
-                _dwell / .3f, IsSaving, _applicationPaused || Time.timeScale == 0f);
+            float standStill = RestorationStandStillSeconds;
+            float dwellFraction = standStill > 0f ? Mathf.Clamp01(_dwell / standStill) : 1f;
+            _buildFeedback.SetDelivery(job, delta.sqrMagnitude <= RestorationPadRadius * RestorationPadRadius, eligible && !_hasDepositError,
+                dwellFraction, IsSaving, _applicationPaused || Time.timeScale == 0f);
         }
 
         private void UpdateAudioPause()
@@ -1711,7 +1724,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
                     var delta = _player.position - padPositions[i];
                     delta.y = 0;
-                    if (delta.sqrMagnitude <= 1.4f * 1.4f)
+                    if (delta.sqrMagnitude <= RestorationPadRadius * RestorationPadRadius)
                     {
                         int claimed = _idleService.ClaimSiteCoins(i);
                         if (claimed > 0)

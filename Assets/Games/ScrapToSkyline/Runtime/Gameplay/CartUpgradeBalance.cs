@@ -8,8 +8,10 @@ namespace Games.ScrapToSkyline.Gameplay
     [CreateAssetMenu(menuName = "Scrap to Skyline/Cart upgrade balance")]
     public sealed class CartUpgradeBalance : ScriptableObject
     {
-        public const int MaxLevel = 5;
-        [Serializable] private sealed class Track
+        public const int DefaultMaxLevel = 5;
+        public const int MaxLevel = DefaultMaxLevel;
+
+        [Serializable] internal sealed class Track
         {
             public int[] costs;
             public float[] values;
@@ -23,10 +25,29 @@ namespace Games.ScrapToSkyline.Gameplay
         [SerializeField, Min(0f)] private float _standStillSeconds = .35f;
         public float PadRadius => _padRadius;
         public float StandStillSeconds => _standStillSeconds;
+
+        public int GetMaxLevel(CartUpgrade upgrade) => Get(upgrade)?.costs?.Length ?? DefaultMaxLevel;
+        public int MaxLevelFor(CartUpgrade upgrade) => GetMaxLevel(upgrade);
+
         public int Capacity(int level) => Mathf.RoundToInt(Value(CartUpgrade.Capacity, level));
+        public int MaxCapacity => Capacity(GetMaxLevel(CartUpgrade.Capacity));
         public int RestorationCoins(int job) => _restorationCoins[job];
-        public float Value(CartUpgrade upgrade, int level) => Get(upgrade).values[Mathf.Clamp(level, 0, MaxLevel)];
-        public int Cost(CartUpgrade upgrade, int level) => level >= 0 && level < MaxLevel ? Get(upgrade).costs[level] : 0;
+
+        public float Value(CartUpgrade upgrade, int level)
+        {
+            var t = Get(upgrade);
+            int trackMax = t.costs != null ? t.costs.Length : DefaultMaxLevel;
+            int clamped = Mathf.Clamp(level, 0, trackMax);
+            return t.values[clamped];
+        }
+
+        public int Cost(CartUpgrade upgrade, int level)
+        {
+            var t = Get(upgrade);
+            int trackMax = t.costs != null ? t.costs.Length : DefaultMaxLevel;
+            return level >= 0 && level < trackMax ? t.costs[level] : 0;
+        }
+
         private Track Get(CartUpgrade upgrade) => upgrade switch
         {
             CartUpgrade.Capacity => _capacity,
@@ -34,17 +55,29 @@ namespace Games.ScrapToSkyline.Gameplay
             CartUpgrade.CollectSpeed => _collectSpeed,
             _ => throw new ArgumentOutOfRangeException(nameof(upgrade))
         };
+
+        internal void ConfigureTrack(CartUpgrade upgrade, int[] costs, float[] values)
+        {
+            switch (upgrade)
+            {
+                case CartUpgrade.Capacity: _capacity = new Track(costs, values); break;
+                case CartUpgrade.MoveSpeed: _moveSpeed = new Track(costs, values); break;
+                case CartUpgrade.CollectSpeed: _collectSpeed = new Track(costs, values); break;
+            }
+        }
+
         public bool IsValid()
         {
             foreach (CartUpgrade kind in Enum.GetValues(typeof(CartUpgrade)))
             {
                 var t = Get(kind);
-                if (t == null || t.costs == null || t.values == null || t.costs.Length != MaxLevel || t.values.Length != MaxLevel + 1) return false;
-                for (int i = 0; i <= MaxLevel; i++)
+                if (t == null || t.costs == null || t.values == null || t.costs.Length == 0 || t.values.Length != t.costs.Length + 1) return false;
+                int trackMax = t.costs.Length;
+                for (int i = 0; i <= trackMax; i++)
                 {
                     if (float.IsNaN(t.values[i]) || float.IsInfinity(t.values[i]) || t.values[i] <= 0) return false;
                     if (kind == CartUpgrade.Capacity && t.values[i] != Mathf.Round(t.values[i])) return false;
-                    if (i == MaxLevel) continue;
+                    if (i == trackMax) continue;
                     if (t.costs[i] <= 0 || (kind == CartUpgrade.CollectSpeed ? t.values[i + 1] >= t.values[i] : t.values[i + 1] <= t.values[i])) return false;
                 }
             }

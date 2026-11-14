@@ -541,7 +541,8 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 var kind = (CartUpgrade)i;
                 int level = _objective.UpgradeLevel(kind);
-                bool max = level >= CartUpgradeBalance.MaxLevel;
+                int maxLevel = balance.GetMaxLevel(kind);
+                bool max = level >= maxLevel;
                 int cost = balance.Cost(kind, level);
 
                 if (_upgradeTitles[i] != null)

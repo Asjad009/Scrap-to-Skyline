@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Games.ScrapToSkyline.Gameplay
 {
-    /// <summary>Four prewarmed workers, cached supplies, and three-segment routes along authored walks.</summary>
+    /// <summary>Configurable prewarmed workers, cached supplies, and three-segment routes along authored walks.</summary>
     public sealed class HelperWorkforce : MonoBehaviour
     {
         private enum Phase { Idle, Supply, Delivery, Saving }
@@ -29,17 +29,17 @@ namespace Games.ScrapToSkyline.Gameplay
         private PointerInputAdapter _input;
         private ZoneExpansionBalance _zones;
         private HelperBalance _balance;
-        private readonly Worker[] _workers = new Worker[2 * HelperBalance.MaxPerZone];
-        private readonly SupplyZone[,] _supplies = new SupplyZone[2, 2];
-        private readonly TextMesh[] _labels = new TextMesh[2];
-        private readonly float[] _dwell = new float[2];
-        private readonly bool[] _visited = new bool[2], _hireFailed = new bool[2];
+        private Worker[] _workers;
+        private SupplyZone[,] _supplies;
+        private TextMesh[] _labels;
+        private float[] _dwell;
+        private bool[] _visited, _hireFailed;
         private Material _padMaterial;
         private bool _deliveryFailed;
         private static readonly int Speed = Animator.StringToHash("Speed"), MotionSpeed = Animator.StringToHash("MotionSpeed");
-        public int PoolCount => _workers.Length;
-        public int ActiveCount { get { int count = 0; foreach (var w in _workers) if (w.body.gameObject.activeSelf) count++; return count; } }
-        public int CarriedCount { get { int count = 0; foreach (var w in _workers) count += w.load; return count; } }
+        public int PoolCount => _workers != null ? _workers.Length : 0;
+        public int ActiveCount { get { int count = 0; if (_workers != null) foreach (var w in _workers) if (w.body.gameObject.activeSelf) count++; return count; } }
+        public int CarriedCount { get { int count = 0; if (_workers != null) foreach (var w in _workers) count += w.load; return count; } }
         public bool DeliveryFailed => _deliveryFailed;
         public Vector3 HirePosition(int zone) => _zones.zones[zone].center + _balance.hireOffset;
         public SupplyZone Supply(int zone, MaterialType kind) => _supplies[zone, kind == MaterialType.Wood ? 0 : 1];
@@ -56,8 +56,17 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         private void Build()
         {
+            int zoneCount = _zones?.zones?.Length ?? 2;
+            int maxPerZone = _balance?.MaxPerZone ?? HelperBalance.DefaultMaxPerZone;
+            _workers = new Worker[zoneCount * maxPerZone];
+            _supplies = new SupplyZone[zoneCount, 2];
+            _labels = new TextMesh[zoneCount];
+            _dwell = new float[zoneCount];
+            _visited = new bool[zoneCount];
+            _hireFailed = new bool[zoneCount];
+
             _padMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(.2f, .75f, .85f) };
-            for (int z = 0; z < 2; z++)
+            for (int z = 0; z < zoneCount; z++)
             {
                 var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 pad.name = _zones.zones[z].name + " hire pad";
@@ -82,7 +91,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         kind == 0 ? _balance.woodPrefab : _balance.metalPrefab);
                     _supplies[z, kind] = supply;
                 }
-                for (int slot = 0; slot < HelperBalance.MaxPerZone; slot++)
+                for (int slot = 0; slot < maxPerZone; slot++)
                 {
                     var body = new GameObject("Helper " + z + ":" + slot); body.transform.SetParent(transform, false);
                     body.transform.position = HirePosition(z);
@@ -97,7 +106,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     };
                     w.wood = CarryVisual(_balance.woodPrefab, body.transform);
                     w.metal = CarryVisual(_balance.metalPrefab, body.transform);
-                    _workers[z * HelperBalance.MaxPerZone + slot] = w;
+                    _workers[z * maxPerZone + slot] = w;
                     body.SetActive(false);
                 }
             }
@@ -112,17 +121,19 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         public void Refresh()
         {
-            if (_owner == null) return;
-            for (int z = 0; z < 2; z++)
+            if (_owner == null || _workers == null) return;
+            int zoneCount = _zones?.zones?.Length ?? 2;
+            int maxPerZone = _balance?.MaxPerZone ?? HelperBalance.DefaultMaxPerZone;
+            for (int z = 0; z < zoneCount; z++)
             {
                 bool unlocked = _owner.ZoneUnlocked(z); int hires = _owner.HelperHires(z);
-                _labels[z].text = "HELPERS " + hires + "/2\n" + (!unlocked ? "OPEN ZONE FIRST" : _hireFailed[z] ? "SAVE FAILED - PAUSE / RETRY" :
-                    hires >= HelperBalance.MaxPerZone ? "FULLY STAFFED" : _visited[z] ? "LEAVE PAD TO HIRE AGAIN" :
+                _labels[z].text = "HELPERS " + hires + "/" + maxPerZone + "\n" + (!unlocked ? "OPEN ZONE FIRST" : _hireFailed[z] ? "SAVE FAILED - PAUSE / RETRY" :
+                    hires >= maxPerZone ? "FULLY STAFFED" : _visited[z] ? "LEAVE PAD TO HIRE AGAIN" :
                     _balance.hireCosts[hires] + " COINS - STOP TO HIRE");
                 for (int k = 0; k < 2; k++) _supplies[z, k].gameObject.SetActive(unlocked);
-                for (int slot = 0; slot < HelperBalance.MaxPerZone; slot++)
+                for (int slot = 0; slot < maxPerZone; slot++)
                 {
-                    var w = _workers[z * HelperBalance.MaxPerZone + slot];
+                    var w = _workers[z * maxPerZone + slot];
                     bool active = unlocked && slot < hires;
                     if (w.body.gameObject.activeSelf == active) continue;
                     w.body.gameObject.SetActive(active);
@@ -139,10 +150,17 @@ namespace Games.ScrapToSkyline.Gameplay
         public bool CanHire(int zone) => !_visited[zone] && _dwell[zone] >= _zones.standStillSeconds && NearPad(zone);
         internal void MarkHireRequested(int zone) { _visited[zone] = true; }
         internal void HirePublished(int zone, bool success) { _hireFailed[zone] = !success; Refresh(); }
-        internal void ResumeAfterFailure() { _deliveryFailed = false; for (int z = 0; z < 2; z++) _hireFailed[z] = false; Refresh(); }
+        internal void ResumeAfterFailure()
+        {
+            _deliveryFailed = false;
+            if (_hireFailed != null)
+                for (int z = 0; z < _hireFailed.Length; z++) _hireFailed[z] = false;
+            Refresh();
+        }
         private void Update()
         {
-            for (int z = 0; z < 2; z++)
+            int zoneCount = _zones?.zones?.Length ?? 2;
+            for (int z = 0; z < zoneCount; z++)
             {
                 if (!NearPad(z))
                 {
@@ -159,9 +177,10 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         internal void Step(float deltaTime)
         {
-            if (!_owner.HelpersReady || _deliveryFailed || deltaTime <= 0)
+            if (!_owner.HelpersReady || _deliveryFailed || deltaTime <= 0 || _workers == null)
             {
-                foreach (var paused in _workers) if (paused.animator != null && paused.body.gameObject.activeSelf) paused.animator.SetFloat(Speed, 0);
+                if (_workers != null)
+                    foreach (var paused in _workers) if (paused.animator != null && paused.body.gameObject.activeSelf) paused.animator.SetFloat(Speed, 0);
                 return;
             }
             foreach (var w in _workers)
@@ -181,6 +200,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         if (_owner.TryHelperDelivery(w.zone, w.site, w.material, w.load, w.body.position, w.published)) { w.phase = Phase.Saving; break; }
                         w.phase = Phase.Idle;
                     }
+                    continue;
                 }
                 w.think -= deltaTime;
                 if (w.think > 0) continue;
@@ -195,8 +215,17 @@ namespace Games.ScrapToSkyline.Gameplay
                 }
                 if (w.load > 0)
                 {
-                    Route(w, _zones.zones[w.zone].sites[w.site % 5].padPosition);
-                    w.phase = Phase.Delivery;
+                    if (_zones != null && _zones.TryGetLocalIndex(w.site, out int siteZone, out int localSite))
+                    {
+                        Route(w, _zones.zones[siteZone].sites[localSite].padPosition);
+                        w.phase = Phase.Delivery;
+                    }
+                    else
+                    {
+                        w.site = -1;
+                        w.load = 0;
+                        ShowLoad(w);
+                    }
                 }
                 else
                 {

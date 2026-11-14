@@ -17,21 +17,25 @@ namespace Games.ScrapToSkyline.Gameplay
         private FollowCameraRig _camera;
         private GameObject _oldEast;
         private readonly List<GameObject> _hiddenFences = new List<GameObject>();
-        private readonly GameObject[] _barriers = new GameObject[2];
-        private readonly GameObject[] _broken = new GameObject[10], _restored = new GameObject[10];
-        private readonly GameObject[][] _parts = new GameObject[10][];
-        private readonly TextMesh[] _gateLabels = new TextMesh[2], _siteLabels = new TextMesh[10];
-        private readonly GameObject[] _coinPiles = new GameObject[10];
-        private readonly Transform[] _coinPileVisuals = new Transform[10];
-        private readonly TextMesh[] _coinPileLabels = new TextMesh[10];
+        private GameObject[] _barriers;
+        private GameObject[] _broken, _restored;
+        private GameObject[][] _parts;
+        private TextMesh[] _gateLabels, _siteLabels;
+        private GameObject[] _coinPiles;
+        private Transform[] _coinPileVisuals;
+        private TextMesh[] _coinPileLabels;
         private Material _grass, _road, _gold;
         private int _target = -1, _blockedTarget = -1, _context = -99;
         private float _still, _nextTick;
         public int CurrentTarget => _target;
-        public bool BarrierVisible(int zone) => _barriers[zone].activeSelf;
-        public bool BrokenVisible(int site) => _broken[site].activeSelf;
-        public bool RestoredVisible(int site) => _restored[site].activeSelf;
-        public int VisibleParts(int site) { int n = 0; foreach (var p in _parts[site]) if (p.activeSelf) n++; return n; }
+        public bool BarrierVisible(int zone) => zone >= 0 && _barriers != null && zone < _barriers.Length && _barriers[zone].activeSelf;
+        public bool BrokenVisible(int site) => site >= 0 && _broken != null && site < _broken.Length && _broken[site].activeSelf;
+        public bool RestoredVisible(int site) => site >= 0 && _restored != null && site < _restored.Length && _restored[site].activeSelf;
+        public int VisibleParts(int site)
+        {
+            if (site < 0 || _parts == null || site >= _parts.Length || _parts[site] == null) return 0;
+            int n = 0; foreach (var p in _parts[site]) if (p.activeSelf) n++; return n;
+        }
 
         public static ZoneExpansion Create(BenchObjective owner, Transform player, CollectService collector, ZoneExpansionBalance balance)
         {
@@ -41,7 +45,8 @@ namespace Games.ScrapToSkyline.Gameplay
             view._owner = owner; view._player = player; view._collector = collector; view._balance = balance;
             view._controller = player.GetComponent<CharacterController>(); view._input = FindAnyObjectByType<PointerInputAdapter>();
             view._camera = Camera.main.GetComponent<FollowCameraRig>();
-            view._camera.SetExpansionLimit(balance.zones[1].center.x + 5f);
+            if (balance?.zones != null && balance.zones.Length > 0)
+                view._camera.SetExpansionLimit(balance.zones[balance.zones.Length - 1].center.x + 5f);
             view.Build(); return view;
         }
         private static Material Material(Color color) => new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
@@ -55,7 +60,20 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (child.name.Contains("FenceModule") && child.position.x > 7.8f && Mathf.Abs(child.position.z) < 3f)
                 { _hiddenFences.Add(child.gameObject); child.gameObject.SetActive(false); }
             }
-            for (int z = 0; z < 2; z++)
+
+            int zoneCount = _balance?.zones?.Length ?? 2;
+            int totalSites = _balance?.TotalSites ?? 10;
+            _barriers = new GameObject[zoneCount];
+            _gateLabels = new TextMesh[zoneCount];
+            _broken = new GameObject[totalSites];
+            _restored = new GameObject[totalSites];
+            _parts = new GameObject[totalSites][];
+            _siteLabels = new TextMesh[totalSites];
+            _coinPiles = new GameObject[totalSites];
+            _coinPileVisuals = new Transform[totalSites];
+            _coinPileLabels = new TextMesh[totalSites];
+
+            for (int z = 0; z < zoneCount; z++)
             {
                 var zone = _balance.zones[z];
                 Box(zone.name + " ground", zone.center + Vector3.down * .08f, new Vector3(18, .1f, 22), _grass, true);
@@ -77,9 +95,12 @@ namespace Games.ScrapToSkyline.Gameplay
                 _barriers[z] = barrier;
                 Pad(zone.name + " unlock pad", zone.unlockPadPosition, _gold);
                 _gateLabels[z] = Label(zone.name + " unlock sign", zone.unlockPadPosition + new Vector3(0, .12f, -.5f));
-                for (int i = 0; i < 5; i++)
+
+                int offset = _balance.GetZoneOffset(z);
+                int siteCount = zone.sites.Length;
+                for (int i = 0; i < siteCount; i++)
                 {
-                    int index = z * 5 + i; var site = zone.sites[i];
+                    int index = offset + i; var site = zone.sites[i];
                     _broken[index] = Art(site.broken, site.position, transform); _broken[index].name = site.name + " broken";
                     _restored[index] = Art(site.restored, site.position, transform); _restored[index].name = site.name + " restored";
                     _parts[index] = new GameObject[site.parts.Length];
@@ -95,7 +116,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     CreateSiteCoinPile(index, site.name, site.padPosition);
                 }
             }
-            float east = _balance.zones[1].center.x + 8.75f;
+            float east = _balance.zones[zoneCount - 1].center.x + 8.75f;
             Boundary(new Vector3(east, .65f, 0), new Vector3(.4f, 1.3f, 22));
             for (int z = -10; z <= 10; z += 2) Fence(new Vector3(east, 0, z), 90, transform);
             Refresh(); Physics.SyncTransforms();
@@ -133,15 +154,19 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         public void Refresh()
         {
-            if (_owner == null) return;
-            for (int z = 0; z < 2; z++)
+            if (_owner == null || _barriers == null) return;
+            int zoneCount = _balance?.zones?.Length ?? 2;
+            for (int z = 0; z < zoneCount; z++)
             {
-                bool unlocked = _owner.ZoneUnlocked(z); var zone = _balance.zones[z];
+                var zone = _balance.zones[z];
+                bool unlocked = _owner.ZoneUnlocked(z);
                 _barriers[z].SetActive(!unlocked);
                 _gateLabels[z].text = zone.name + "\n" + (unlocked ? "OPEN" : _owner.ZonePaid(z) + "/" + zone.unlockCost + " COINS - STOP TO PAY");
-                for (int i = 0; i < 5; i++)
+                int offset = _balance.GetZoneOffset(z);
+                int siteCount = zone.sites.Length;
+                for (int i = 0; i < siteCount; i++)
                 {
-                    int n = z * 5 + i; var s = zone.sites[i]; bool complete = _owner.ZoneSiteComplete(n);
+                    int n = offset + i; var s = zone.sites[i]; bool complete = _owner.ZoneSiteComplete(n);
                     int delivered = _owner.ZoneWood(n) + _owner.ZoneMetal(n);
                     _broken[n].SetActive(delivered == 0); _restored[n].SetActive(complete);
                     int count = delivered == 0 || complete ? 0 : Mathf.Max(1, Mathf.FloorToInt((float)delivered / (s.wood + s.metal) * _parts[n].Length));
@@ -154,14 +179,17 @@ namespace Games.ScrapToSkyline.Gameplay
         private bool Near(Vector3 position) { var delta = _player.position - position; delta.y = 0; return delta.sqrMagnitude <= _balance.padRadius * _balance.padRadius; }
         private int FindTarget()
         {
-            for (int z = 0; z < 2; z++)
+            int zoneCount = _balance?.zones?.Length ?? 2;
+            for (int z = 0; z < zoneCount; z++)
             {
                 if (!_owner.ZoneUnlocked(z)) { if (Near(_balance.zones[z].unlockPadPosition)) return z; continue; }
-                for (int i = 0; i < 5; i++)
+                int offset = _balance.GetZoneOffset(z);
+                int siteCount = _balance.zones[z].sites.Length;
+                for (int i = 0; i < siteCount; i++)
                 {
-                    int n = z * 5 + i;
+                    int n = offset + i;
                     if (_owner.ZoneSiteComplete(n)) continue;
-                    if (Near(_balance.zones[z].sites[i].padPosition)) return n + 2;
+                    if (Near(_balance.zones[z].sites[i].padPosition)) return n + zoneCount;
                     break;
                 }
             }
@@ -180,10 +208,13 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_owner.ZoneSaveReady && CanInteract(target) && Time.time >= _nextTick)
             {
                 _nextTick = Time.time + _balance.transactionInterval;
-                _owner.TryZoneTransaction(target);
+                if (_owner.TryZoneTransaction(target))
+                {
+                    _still = 0;
+                    Refresh();
+                }
             }
-            int context = Context();
-            if (context != _context) { _context = context; _owner.RefreshZoneHud(); }
+            int ctx = Context(); if (ctx != _context) { _context = ctx; RenderHud(); }
             UpdateCoinPiles();
         }
         private int Context()
@@ -194,15 +225,44 @@ namespace Games.ScrapToSkyline.Gameplay
         public bool RenderHud()
         {
             int context = Context(); if (context < 0 || _owner.Hud == null) return false;
-            int z = context < 2 ? context : context < 100 ? (context - 2) / 5 : context - 100;
-            int index = context >= 2 && context < 100 ? context - 2 : -1;
-            if (context >= 100) for (int i = 0; i < 5; i++) if (!_owner.ZoneSiteComplete(z * 5 + i)) { index = z * 5 + i; break; }
+            int zoneCount = _balance?.zones?.Length ?? 2;
+            int z;
+            int index;
+            if (context < zoneCount)
+            {
+                z = context;
+                index = -1;
+            }
+            else if (context < 100)
+            {
+                index = context - zoneCount;
+                if (!_balance.TryGetLocalIndex(index, out z, out _)) z = 0;
+            }
+            else
+            {
+                z = context - 100;
+                index = -1;
+                if (z >= 0 && z < zoneCount)
+                {
+                    int offset = _balance.GetZoneOffset(z);
+                    int siteCount = _balance.zones[z].sites.Length;
+                    for (int i = 0; i < siteCount; i++)
+                    {
+                        if (!_owner.ZoneSiteComplete(offset + i)) { index = offset + i; break; }
+                    }
+                }
+            }
+            if (z < 0 || z >= zoneCount) return false;
             var zone = _balance.zones[z]; var inventory = _collector.Inventory;
-            bool gate = context < 2 || index < 0;
-            string title = index < 0 ? (_owner.ZoneUnlocked(z) ? "District restored!" : "Unlock district") : zone.sites[index % 5].name;
-            string hint = _blockedTarget == _target && _target >= 0 ? "Save failed: leave pad to retry" : context < 2 ?
-                ((z > 0 && !_owner.ZoneUnlocked(z - 1)) ? "Open Workshop Street first" : _owner.Coins == 0 ? "Restore sites to earn coins" : _owner.ZonePaid(z) + "/" + zone.unlockCost + " coins paid - stand still") : "Deliver to the marked site pad";
-            var site = index >= 0 ? zone.sites[index % 5] : null;
+            bool gate = context < zoneCount || index < 0;
+            ZoneSiteDefinition site = null;
+            if (index >= 0 && _balance.TryGetLocalIndex(index, out int sz, out int localSite))
+            {
+                site = _balance.zones[sz].sites[localSite];
+            }
+            string title = index < 0 ? (_owner.ZoneUnlocked(z) ? "District restored!" : "Unlock district") : (site?.name ?? "Site");
+            string hint = _blockedTarget == _target && _target >= 0 ? "Save failed: leave pad to retry" : context < zoneCount ?
+                ((z > 0 && !_owner.ZoneUnlocked(z - 1)) ? "Open " + _balance.zones[z - 1].name + " first" : _owner.Coins == 0 ? "Restore sites to earn coins" : _owner.ZonePaid(z) + "/" + zone.unlockCost + " coins paid - stand still") : "Deliver to the marked site pad";
             _owner.Hud.RenderZone(zone.name, title, hint, index >= 0 ? _owner.ZoneWood(index) : 0, site?.wood ?? 0,
                 index >= 0 ? _owner.ZoneMetal(index) : 0, site?.metal ?? 0, inventory.Wood, inventory.Metal, inventory.Capacity, _owner.Coins, _owner.IsSaving, gate);
             return true;
@@ -247,11 +307,12 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void UpdateCoinPiles()
         {
-            if (_owner == null) return;
+            if (_owner == null || _coinPiles == null) return;
             var idle = _owner.IdleService;
-            for (int n = 0; n < 10; n++)
+            int totalSites = _balance?.TotalSites ?? 10;
+            for (int n = 0; n < totalSites; n++)
             {
-                if (_coinPiles[n] == null) continue;
+                if (n >= _coinPiles.Length || _coinPiles[n] == null) continue;
                 bool complete = _owner.ZoneSiteComplete(n);
                 if (!complete || idle == null)
                 {
@@ -269,19 +330,20 @@ namespace Games.ScrapToSkyline.Gameplay
                     _coinPileVisuals[n].localScale = new Vector3(s, s, s);
                     _coinPileLabels[n].text = "+" + coins;
 
-                    int z = n / 5;
-                    int i = n % 5;
-                    Vector3 padPos = _balance.zones[z].sites[i].padPosition;
-                    if (Near(padPos))
+                    if (_balance.TryGetLocalIndex(n, out int z, out int i))
                     {
-                        int claimed = idle.ClaimSiteCoins(siteIndex);
-                        if (claimed > 0)
+                        Vector3 padPos = _balance.zones[z].sites[i].padPosition;
+                        if (Near(padPos))
                         {
-                            _owner.AwardCoins(claimed);
-                            _owner.AudioCoordinator?.OnDepositCommitted();
-                            _owner.AudioCoordinator?.Haptics?.TriggerLightHaptic();
-                            _owner.UI?.PlayCoinsFlyToHud(padPos, 5);
-                            _coinPiles[n].SetActive(false);
+                            int claimed = idle.ClaimSiteCoins(siteIndex);
+                            if (claimed > 0)
+                            {
+                                _owner.AwardCoins(claimed);
+                                _owner.AudioCoordinator?.OnDepositCommitted();
+                                _owner.AudioCoordinator?.Haptics?.TriggerLightHaptic();
+                                _owner.UI?.PlayCoinsFlyToHud(padPos, 5);
+                                _coinPiles[n].SetActive(false);
+                            }
                         }
                     }
                 }
@@ -292,8 +354,8 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
-        public GameObject GetRestoredSite(int site) => (site >= 0 && site < 10) ? _restored[site] : null;
-        public GameObject GetCoinPile(int site) => (site >= 0 && site < 10) ? _coinPiles[site] : null;
+        public GameObject GetRestoredSite(int site) => (site >= 0 && _restored != null && site < _restored.Length) ? _restored[site] : null;
+        public GameObject GetCoinPile(int site) => (site >= 0 && _coinPiles != null && site < _coinPiles.Length) ? _coinPiles[site] : null;
 
         private void OnDestroy()
         {

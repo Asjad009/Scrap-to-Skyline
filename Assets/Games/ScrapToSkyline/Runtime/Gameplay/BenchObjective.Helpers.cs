@@ -9,16 +9,17 @@ namespace Games.ScrapToSkyline.Gameplay
         private HelperWorkforce _helpers;
         private Action<bool> _helperWriteResult;
         private bool _failedHelperWrite;
-        public int HelperHires(int zone) => zone >= 0 && zone < 2 ? _state?.helperHires?[zone] ?? 0 : 0;
+        public int HelperHires(int zone) => zone >= 0 && _state?.helperHires != null && zone < _state.helperHires.Length ? _state.helperHires[zone] : 0;
         internal bool HelpersReady => ZoneSaveReady && _error == null;
         public bool TryHireHelper(int zone)
         {
-            if (zone < 0 || zone >= 2 || !HelpersReady || !ZoneUnlocked(zone) || _helpers == null || !_helpers.CanHire(zone)) return false;
+            int zoneCount = _zoneBalance?.zones?.Length ?? 2;
+            if (zone < 0 || zone >= zoneCount || !HelpersReady || !ZoneUnlocked(zone) || _helpers == null || !_helpers.CanHire(zone)) return false;
             int count = HelperHires(zone);
             var balance = _zoneBalance.helpers;
-            if (count >= HelperBalance.MaxPerZone || Coins < balance.hireCosts[count]) return false;
+            if (balance == null || count >= balance.MaxPerZone || Coins < balance.hireCosts[count]) return false;
             var candidate = HelperCandidate();
-            candidate.helperHires ??= new int[2];
+            candidate.helperHires ??= new int[zoneCount];
             candidate.helperHires[zone]++;
             candidate.coins -= balance.hireCosts[count];
             _helpers.MarkHireRequested(zone);
@@ -35,26 +36,37 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         internal int NearestHelperSite(int zone, Vector3 position, MaterialType? material = null)
         {
-            if (zone < 0 || zone >= 2 || !ZoneUnlocked(zone)) return -1;
+            int zoneCount = _zoneBalance?.zones?.Length ?? 2;
+            if (zone < 0 || zone >= zoneCount || !ZoneUnlocked(zone)) return -1;
             int nearest = -1; float distance = float.PositiveInfinity;
-            for (int i = zone * 5; i < zone * 5 + 5; i++)
+            int offset = _zoneBalance.GetZoneOffset(zone);
+            int siteCount = _zoneBalance.zones[zone].sites.Length;
+            for (int i = 0; i < siteCount; i++)
             {
-                var site = _zoneBalance.zones[zone].sites[i % 5];
-                if (ZoneSiteComplete(i) || (material == MaterialType.Wood && ZoneWood(i) >= site.wood) ||
-                    (material == MaterialType.Metal && ZoneMetal(i) >= site.metal)) continue;
+                int globalIdx = offset + i;
+                var site = _zoneBalance.zones[zone].sites[i];
+                if (ZoneSiteComplete(globalIdx) || (material == MaterialType.Wood && ZoneWood(globalIdx) >= site.wood) ||
+                    (material == MaterialType.Metal && ZoneMetal(globalIdx) >= site.metal)) continue;
                 float d = (site.padPosition - position).sqrMagnitude;
-                if (d < distance) { distance = d; nearest = i; }
+                if (d < distance) { distance = d; nearest = globalIdx; }
             }
             return nearest;
         }
-        internal int HelperRemaining(int site, MaterialType material) => material == MaterialType.Wood ?
-            _zoneBalance.zones[site / 5].sites[site % 5].wood - ZoneWood(site) :
-            _zoneBalance.zones[site / 5].sites[site % 5].metal - ZoneMetal(site);
-        internal bool HelperNeedsWood(int site) => ZoneWood(site) < _zoneBalance.zones[site / 5].sites[site % 5].wood;
+        internal int HelperRemaining(int site, MaterialType material)
+        {
+            if (_zoneBalance == null || !_zoneBalance.TryGetLocalIndex(site, out int z, out int i)) return 0;
+            var s = _zoneBalance.zones[z].sites[i];
+            return material == MaterialType.Wood ? s.wood - ZoneWood(site) : s.metal - ZoneMetal(site);
+        }
+        internal bool HelperNeedsWood(int site)
+        {
+            if (_zoneBalance == null || !_zoneBalance.TryGetLocalIndex(site, out int z, out int i)) return false;
+            return ZoneWood(site) < _zoneBalance.zones[z].sites[i].wood;
+        }
         internal bool TryHelperDelivery(int zone, int site, MaterialType material, int load, Vector3 position, Action<bool, int> published)
         {
-            if (!HelpersReady || load <= 0 || site / 5 != zone || site < 0 || site >= 10 || !ZoneUnlocked(zone) || ZoneSiteComplete(site)) return false;
-            var recipe = _zoneBalance.zones[zone].sites[site % 5];
+            if (!HelpersReady || load <= 0 || _zoneBalance == null || !_zoneBalance.TryGetLocalIndex(site, out int z, out int i) || z != zone || !ZoneUnlocked(zone) || ZoneSiteComplete(site)) return false;
+            var recipe = _zoneBalance.zones[zone].sites[i];
             if ((position - recipe.padPosition).sqrMagnitude > _zoneBalance.padRadius * _zoneBalance.padRadius) return false;
             int remaining = material == MaterialType.Wood ? recipe.wood - ZoneWood(site) : recipe.metal - ZoneMetal(site);
             int accepted = Math.Min(load, remaining);

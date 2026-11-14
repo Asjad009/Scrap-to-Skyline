@@ -132,12 +132,13 @@ namespace Games.ScrapToSkyline.Gameplay
             for (int i = 0; i < 3; i++)
             {
                 var kind = (CartUpgrade)i; int level = _objective.UpgradeLevel(kind);
-                bool max = level >= CartUpgradeBalance.MaxLevel;
+                int maxLevel = _objective.UpgradeBalance.GetMaxLevel(kind);
+                bool max = level >= maxLevel;
                 int cost = _objective.UpgradeBalance.Cost(kind, level);
                 _buttons[i].interactable = !_objective.IsSaving && !max && _objective.Coins >= cost;
                 string now = DisplayValue(kind, level);
                 string next = max ? "MAX LEVEL" : now + " > " + DisplayValue(kind, level + 1) + "    |    " + cost + " coins";
-                _labels[i].text = _names[i] + "    " + level + "/5\n" + (max ? now + "    |    " + next : next);
+                _labels[i].text = _names[i] + "    " + level + "/" + maxLevel + "\n" + (max ? now + "    |    " + next : next);
             }
             _message.text = _objective.IsSaving ? "Saving purchase..." : _objective.UpgradeError ?? "Close to leave. Re-enter the gold pad to shop again.";
         }

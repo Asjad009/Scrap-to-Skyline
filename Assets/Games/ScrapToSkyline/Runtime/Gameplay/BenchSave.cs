@@ -50,6 +50,39 @@ namespace Games.ScrapToSkyline.Gameplay
         public bool IsYardComplete => IsPavilionComplete;
     }
 
+    internal sealed class SaveValidationConfig
+    {
+        public int maxHelperPerZone = HelperBalance.DefaultMaxPerZone;
+        public int maxCapacityLevel = CartUpgradeBalance.DefaultMaxLevel;
+        public int maxMoveSpeedLevel = CartUpgradeBalance.DefaultMaxLevel;
+        public int maxCollectSpeedLevel = CartUpgradeBalance.DefaultMaxLevel;
+        public int zoneCount = 2;
+        public int totalSites = 10;
+        public ZoneSiteLayout layout = ZoneSiteLayout.Default;
+
+        public SaveValidationConfig() { }
+
+        public SaveValidationConfig(CartUpgradeBalance upgradeBalance, ZoneExpansionBalance zoneBalance)
+        {
+            if (upgradeBalance != null)
+            {
+                maxCapacityLevel = upgradeBalance.GetMaxLevel(CartUpgrade.Capacity);
+                maxMoveSpeedLevel = upgradeBalance.GetMaxLevel(CartUpgrade.MoveSpeed);
+                maxCollectSpeedLevel = upgradeBalance.GetMaxLevel(CartUpgrade.CollectSpeed);
+            }
+            if (zoneBalance != null)
+            {
+                zoneCount = zoneBalance.zones?.Length ?? 2;
+                totalSites = zoneBalance.TotalSites;
+                layout = zoneBalance.Layout;
+                if (zoneBalance.helpers != null)
+                {
+                    maxHelperPerZone = zoneBalance.helpers.MaxPerZone;
+                }
+            }
+        }
+    }
+
     internal sealed class BenchSave
     {
         internal const int BenchWoodGoal = 6;
@@ -61,6 +94,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private const int Schema = 1;
         private const int MaxFileBytes = 4096;
         private readonly string _directory;
+        private readonly SaveValidationConfig _config;
 
         private readonly object _gate = new object();
         private readonly byte[][] _slotBytes = new byte[2][];
@@ -78,6 +112,7 @@ namespace Games.ScrapToSkyline.Gameplay
         internal Action<string, string> OnBeforePublish;
 
         public string DirectoryPath => _directory;
+        internal SaveValidationConfig Config => _config;
 
         [Serializable]
         private sealed class Envelope
@@ -87,9 +122,10 @@ namespace Games.ScrapToSkyline.Gameplay
             public string checksum;
         }
 
-        public BenchSave(string directory)
+        public BenchSave(string directory, SaveValidationConfig config = null)
         {
             _directory = directory;
+            _config = config ?? new SaveValidationConfig();
         }
 
         public BenchSnapshot Load(int capacity)
@@ -104,7 +140,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         throw new InvalidDataException("Neither bench save slot is readable.");
                     _revision = 0;
                     _loaded = true;
-                    return new BenchSnapshot { helperHires = new int[2] };
+                    return new BenchSnapshot { helperHires = new int[_config.zoneCount] };
                 }
 
                 var result = second == null || (first != null && first.revision > second.revision) ? first : second;
@@ -153,7 +189,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 moveSpeedLevel = current?.moveSpeedLevel ?? 0,
                 collectSpeedLevel = current?.collectSpeedLevel ?? 0,
                 zones = current?.zones?.Copy(),
-                helperHires = current?.helperHires == null ? null : (int[])current.helperHires.Clone()
+                helperHires = current?.helperHires == null ? null : (int[])current.helperHires.Clone(),
+                tutorialCompleted = current != null && current.tutorialCompleted
             };
         }
 
@@ -170,7 +207,7 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 if (!_loaded) Load(capacity);
                 // JsonUtility writes null arrays as []; publish an explicit zero-hire array.
-                if (snapshot != null) snapshot.helperHires ??= new int[2];
+                if (snapshot != null) snapshot.helperHires ??= new int[_config.zoneCount];
                 if (!IsValid(snapshot, capacity) || snapshot.revision != _revision + 1)
                     throw new IOException("Invalid or stale bench save candidate.");
                 if (string.IsNullOrEmpty(snapshot.runId))
@@ -250,27 +287,28 @@ namespace Games.ScrapToSkyline.Gameplay
             if (first.Length != second.Length) return false;
             for (int i = 0; i < first.Length; i++)
                 if (first[i] != second[i]) return false;
-                    return true;
+            return true;
         }
 
-        private static bool IsValid(BenchSnapshot snapshot, int capacity) =>
-        !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
-        (snapshot.zones != null && !snapshot.zones.IsValid()) ||
-        (snapshot.helperHires != null && (snapshot.helperHires.Length != 2 || Array.Exists(snapshot.helperHires, n => n < 0 || n > HelperBalance.MaxPerZone))) ||
-        snapshot.coins < 0 || snapshot.capacityLevel < 0 || snapshot.capacityLevel > CartUpgradeBalance.MaxLevel ||
-        snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > CartUpgradeBalance.MaxLevel ||
-        snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > CartUpgradeBalance.MaxLevel ||
-        snapshot.delivered < 0 || snapshot.delivered > BenchWoodGoal ||
-        snapshot.wood < 0 || snapshot.metal < 0 || (long)snapshot.wood + snapshot.metal > capacity ||
-        (snapshot.continued && snapshot.delivered != BenchWoodGoal) ||
-        snapshot.awningWood < 0 || snapshot.awningWood > AwningWoodGoal ||
-        snapshot.awningMetal < 0 || snapshot.awningMetal > AwningMetalGoal ||
-        ((snapshot.awningWood > 0 || snapshot.awningMetal > 0 || snapshot.awningContinued) && (!snapshot.continued || snapshot.delivered != BenchWoodGoal)) ||
-        (snapshot.awningContinued && (snapshot.awningWood != AwningWoodGoal || snapshot.awningMetal != AwningMetalGoal)) ||
-        snapshot.pavilionWood < 0 || snapshot.pavilionWood > PavilionWoodGoal ||
-        snapshot.pavilionMetal < 0 || snapshot.pavilionMetal > PavilionMetalGoal ||
-        ((snapshot.pavilionWood > 0 || snapshot.pavilionMetal > 0 || snapshot.pavilionContinued) && (!snapshot.awningContinued || !snapshot.IsAwningComplete || !snapshot.continued || snapshot.delivered != BenchWoodGoal)) ||
-        (snapshot.pavilionContinued && (snapshot.pavilionWood != PavilionWoodGoal || snapshot.pavilionMetal != PavilionMetalGoal)));
+        private bool IsValid(BenchSnapshot snapshot, int capacity) =>
+            !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
+            (snapshot.zones != null && !snapshot.zones.IsValid(_config.zoneCount, _config.totalSites)) ||
+            (snapshot.helperHires != null && (snapshot.helperHires.Length != _config.zoneCount || Array.Exists(snapshot.helperHires, n => n < 0 || n > _config.maxHelperPerZone))) ||
+            snapshot.coins < 0 ||
+            snapshot.capacityLevel < 0 || snapshot.capacityLevel > _config.maxCapacityLevel ||
+            snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > _config.maxMoveSpeedLevel ||
+            snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > _config.maxCollectSpeedLevel ||
+            snapshot.delivered < 0 || snapshot.delivered > BenchWoodGoal ||
+            snapshot.wood < 0 || snapshot.metal < 0 || (long)snapshot.wood + snapshot.metal > capacity ||
+            (snapshot.continued && snapshot.delivered != BenchWoodGoal) ||
+            snapshot.awningWood < 0 || snapshot.awningWood > AwningWoodGoal ||
+            snapshot.awningMetal < 0 || snapshot.awningMetal > AwningMetalGoal ||
+            ((snapshot.awningWood > 0 || snapshot.awningMetal > 0 || snapshot.awningContinued) && (!snapshot.continued || snapshot.delivered != BenchWoodGoal)) ||
+            (snapshot.awningContinued && (snapshot.awningWood != AwningWoodGoal || snapshot.awningMetal != AwningMetalGoal)) ||
+            snapshot.pavilionWood < 0 || snapshot.pavilionWood > PavilionWoodGoal ||
+            snapshot.pavilionMetal < 0 || snapshot.pavilionMetal > PavilionMetalGoal ||
+            ((snapshot.pavilionWood > 0 || snapshot.pavilionMetal > 0 || snapshot.pavilionContinued) && (!snapshot.awningContinued || !snapshot.IsAwningComplete || !snapshot.continued || snapshot.delivered != BenchWoodGoal)) ||
+            (snapshot.pavilionContinued && (snapshot.pavilionWood != PavilionWoodGoal || snapshot.pavilionMetal != PavilionMetalGoal)));
 
         public void PreserveAndReset()
         {
@@ -350,13 +388,45 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (envelope.schema > Schema)
                     throw new NotSupportedException("Bench save belongs to a newer version.");
                 if (envelope.schema != Schema || string.IsNullOrEmpty(envelope.payload) ||
-                envelope.checksum != Hash(envelope.payload))
-                return null;
+                    envelope.checksum != Hash(envelope.payload))
+                    return null;
 
                 var snapshot = JsonUtility.FromJson<BenchSnapshot>(envelope.payload);
+                if (snapshot == null)
+                    return null;
+
+                // Handle legacy saves without helper data or with fewer zones
+                if (snapshot.helperHires == null)
+                {
+                    snapshot.helperHires = new int[_config.zoneCount];
+                }
+                else if (snapshot.helperHires.Length < _config.zoneCount)
+                {
+                    var padded = new int[_config.zoneCount];
+                    Array.Copy(snapshot.helperHires, padded, snapshot.helperHires.Length);
+                    snapshot.helperHires = padded;
+                }
+
+                // Handle previously valid saved levels if a track becomes shorter
+                if (snapshot.capacityLevel > _config.maxCapacityLevel)
+                    snapshot.capacityLevel = _config.maxCapacityLevel;
+                if (snapshot.moveSpeedLevel > _config.maxMoveSpeedLevel)
+                    snapshot.moveSpeedLevel = _config.maxMoveSpeedLevel;
+                if (snapshot.collectSpeedLevel > _config.maxCollectSpeedLevel)
+                    snapshot.collectSpeedLevel = _config.maxCollectSpeedLevel;
+
+                // Handle zone progress migration if layout changed
+                if (snapshot.zones != null)
+                {
+                    if (snapshot.zones.wood != null && (snapshot.zones.wood.Length != _config.totalSites || snapshot.zones.paid?.Length != _config.zoneCount))
+                    {
+                        snapshot.zones = ZoneProgress.Migrate(snapshot.zones, ZoneSiteLayout.Default, _config.layout);
+                    }
+                }
+
                 if (!IsValid(snapshot, capacity) || snapshot.revision % 2 != slot)
                     return null;
-                snapshot.helperHires ??= new int[2];
+
                 if (string.IsNullOrEmpty(snapshot.runId))
                     snapshot.runId = "run-001";
                 if (string.IsNullOrEmpty(snapshot.unlockedAccents))

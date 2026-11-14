@@ -67,3 +67,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Authored 76-char short description and accurate full description with no superlatives or fake claims.
 - Authored privacy policy covering AdMob, Firebase Analytics, and In-App Purchases for webclientkit.com.
 - All assets isolated in StoreAssets/ at repository root without touching gameplay or Assets/ folder.
+
+## Content size and tuning decoupling (2026-11-14)
+- Pad radius and dwell duration moved from BenchObjective into ZoneExpansionBalance ScriptableObject.
+- Helper capacity serialized in HelperBalance; derives worker pools, hire limits, save validation, and UI.
+- Upgrade track limits derived dynamically from costs/values; shortened tracks clamp gracefully without reset.
+- Shared ZoneSiteLayout decouples zone offsets and site counts across runtime, delivery rules, and save migration.

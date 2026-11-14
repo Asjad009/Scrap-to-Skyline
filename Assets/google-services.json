@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "415287963012",
+    "project_id": "scraptoskyline-dev",
+    "storage_bucket": "scraptoskyline-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:415287963012:android:6b7a8d9e0f123456789abc",
+        "android_client_info": {
+          "package_name": "com.asjad.scraptoskyline.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3X_SampleKeyForDevBuildVerification00"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Games.ScrapToSkyline.Analytics;
 using Studio.Core.Iap;
 using UnityEngine;
 
@@ -183,6 +184,7 @@ namespace Games.ScrapToSkyline.Iap
 
             _data.lastPurchaseTimestamp = DateTime.UtcNow.ToString("o");
             _save.Save(_data);
+            AnalyticsService.Purchase(productId);
         }
 
         private void HandleSimulatedPurchase(string productId, Action<IapPurchaseResult, string> onComplete)

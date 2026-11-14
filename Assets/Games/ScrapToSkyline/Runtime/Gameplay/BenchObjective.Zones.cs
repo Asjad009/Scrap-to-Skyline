@@ -1,3 +1,4 @@
+using Games.ScrapToSkyline.Analytics;
 using Studio.Core.Inventory;
 using UnityEngine;
 
@@ -38,6 +39,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 {
                     _uiManager?.ShowZoneUnlock(z, _zoneBalance.zones[z].name, "New craftsman kiosks, repair benches, and tool sheds await your restoration!");
                     NotifyZoneUnlocked();
+                    string zoneId = !string.IsNullOrEmpty(_zoneBalance.zones[z].name) ? _zoneBalance.zones[z].name : $"zone_{z}";
+                    AnalyticsService.ZoneUnlock(zoneId);
                 }
             }
             for (int i = 0; i < 10; i++)
@@ -53,8 +56,15 @@ namespace Games.ScrapToSkyline.Gameplay
                 Vector3 playerPos = _player != null ? _player.position : sitePos + Vector3.back * 2f;
                 _buildFeedback?.FlyDeliveryParts(playerPos, sitePos + Vector3.up * 0.4f, mat, diff);
 
+                bool wasComplete = previous?.zones != null && ZoneEconomy.Complete(previous.zones, _zoneBalance, i);
                 if (ZoneEconomy.Complete(next.zones, _zoneBalance, i))
                 {
+                    if (!wasComplete)
+                    {
+                        string siteName = _zoneBalance.zones[z].sites[siteInZone].name;
+                        string siteId = !string.IsNullOrEmpty(siteName) ? siteName : $"zone_{z}_site_{siteInZone}";
+                        AnalyticsService.SiteComplete(siteId);
+                    }
                     _audioCoordinator?.OnMilestoneCompleted();
                     _buildFeedback?.PlaySiteCompleteFeedback(sitePos, _zones?.GetRestoredSite(i));
                     _uiManager?.PlayCoinsFlyToHud(sitePos, 6);

@@ -1,5 +1,6 @@
 using System;
 using Games.ScrapToSkyline.Ads;
+using Games.ScrapToSkyline.Analytics;
 using Studio.Core.Ads;
 using UnityEngine;
 
@@ -180,6 +181,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
             candidate.revision++;
+            int newLevel = level + 1;
             switch (kind)
             {
                 case CartUpgrade.Capacity: candidate.capacityLevel++; break;
@@ -195,6 +197,7 @@ namespace Games.ScrapToSkyline.Gameplay
             UpgradeError = null;
             BeginWrite(candidate);
             Refresh();
+            AnalyticsService.Upgrade(kind.ToString().ToLowerInvariant(), newLevel);
             return true;
         }
 

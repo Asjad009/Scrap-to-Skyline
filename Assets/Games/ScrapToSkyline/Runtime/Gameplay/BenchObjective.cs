@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Games.ScrapToSkyline.Analytics;
 using Games.ScrapToSkyline.Composition;
 using Games.ScrapToSkyline.Diagnostics;
 using Games.ScrapToSkyline.Idle;
@@ -54,6 +55,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void CompleteTutorial()
         {
             TutorialCompleted = true;
+            AnalyticsService.TutorialComplete();
             if (_state != null)
             {
                 var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
@@ -121,6 +123,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
             candidate.revision++;
             candidate.coins -= _upgradeBalance.Cost(kind, level);
+            int newLevel = level + 1;
             switch (kind)
             {
                 case CartUpgrade.Capacity: candidate.capacityLevel++; break;
@@ -135,6 +138,7 @@ namespace Games.ScrapToSkyline.Gameplay
             UpgradeError = null;
             BeginWrite(candidate);
             Refresh();
+            AnalyticsService.Upgrade(kind.ToString().ToLowerInvariant(), newLevel);
             return true;
         }
 
@@ -284,6 +288,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void Start()
         {
+            AnalyticsService.SessionStart();
             string dir = SaveDirectory ?? Path.Combine(Application.persistentDataPath, "Yard001");
             _save = new BenchSave(dir);
             _settingsSave = new SettingsSave(dir);
@@ -530,18 +535,21 @@ namespace Games.ScrapToSkyline.Gameplay
                             _buildFeedback?.Complete(0);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + PadOffset, 6);
                             NotifySiteCompleted();
+                            AnalyticsService.SiteComplete("bench");
                         }
                         if (!wasAwningComplete && _candidate.IsAwningComplete)
                         {
                             _buildFeedback?.Complete(1);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + AwningPadOffset, 6);
                             NotifySiteCompleted();
+                            AnalyticsService.SiteComplete("awning");
                         }
                         if (!wasPavilionComplete && _candidate.IsPavilionComplete)
                         {
                             _buildFeedback?.Complete(2);
                             _uiManager?.PlayCoinsFlyToHud(transform.position + PavilionPadOffset, 6);
                             NotifySiteCompleted();
+                            AnalyticsService.SiteComplete("pavilion");
                         }
 
                         // Emit job_complete events (only when transitioning from not complete to complete)

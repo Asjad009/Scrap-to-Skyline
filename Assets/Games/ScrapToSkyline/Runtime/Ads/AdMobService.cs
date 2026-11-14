@@ -1,4 +1,5 @@
 using System;
+using Games.ScrapToSkyline.Analytics;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
 using Studio.Core.Ads;
@@ -249,10 +250,12 @@ namespace Games.ScrapToSkyline.Ads
 
             try
             {
+                AnalyticsService.AdRewardedShown(placementId);
                 ad.Show((Reward reward) =>
                 {
                     rewardEarned = true;
                     OnRewardEarned?.Invoke(placementId);
+                    AnalyticsService.AdRewardedComplete(placementId);
                 });
             }
             catch (Exception ex)
@@ -286,9 +289,11 @@ namespace Games.ScrapToSkyline.Ads
                 return;
             }
 
+            AnalyticsService.AdRewardedShown(placementId);
             if (_simulatedRewardEarned)
             {
                 OnRewardEarned?.Invoke(placementId);
+                AnalyticsService.AdRewardedComplete(placementId);
                 OnAdClosed?.Invoke(placementId);
                 onResult?.Invoke(AdShowResult.RewardEarned);
             }
@@ -383,6 +388,7 @@ namespace Games.ScrapToSkyline.Ads
             {
                 if (_simulatedShowSuccess)
                 {
+                    AnalyticsService.InterstitialShown();
                     OnAdClosed?.Invoke(placementId);
                     onComplete?.Invoke(true);
                 }
@@ -422,6 +428,7 @@ namespace Games.ScrapToSkyline.Ads
 
             try
             {
+                AnalyticsService.InterstitialShown();
                 ad.Show();
             }
             catch (Exception ex)

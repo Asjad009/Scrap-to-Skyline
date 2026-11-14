@@ -81,3 +81,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - "Starter Pack" (non-consumable) awards +500 coins and grants +1 extra helper worker to the active workforce.
 - Wired Settings "Restore Purchases" button and localized real store prices with no fake discounts or countdowns.
 - 8 EditMode tests in IapTests verify product IDs, entitlements, non-consumable duplicate guards, and receipt persistence.
+
+## Firebase Analytics integration (2026-11-14)
+- Integrated Firebase Analytics Unity SDK v14.1.0 and shared EDM4U v1.2.190 with Android define FIREBASE_ANALYTICS.
+- Wired session start, tutorial complete, site complete, zone unlock, upgrade, helper hire, ads, and purchase events.
+- Fixed Copilot's AnalyticsService.cs parameter constructor and verified 0 compile errors across Runtime and EditorTests.
+- Configured Assets/google-services.json and local m2repository packages without conflicts with Google Mobile Ads.
+- Android development build confirmed (49.7 MB APK / 47.4 MB base), ready for Play Console release.

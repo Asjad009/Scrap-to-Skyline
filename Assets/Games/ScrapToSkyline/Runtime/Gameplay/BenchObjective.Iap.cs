@@ -1,5 +1,6 @@
 using System;
 using Games.ScrapToSkyline.Ads;
+using Games.ScrapToSkyline.Analytics;
 using Games.ScrapToSkyline.Iap;
 using Studio.Core.Iap;
 using UnityEngine;
@@ -133,6 +134,10 @@ namespace Games.ScrapToSkyline.Gameplay
 
             BeginHelperWrite(candidate, success =>
             {
+                if (success)
+                {
+                    AnalyticsService.HelperHire();
+                }
                 _helpers?.Refresh();
             });
 

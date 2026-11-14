@@ -1,4 +1,5 @@
 using System;
+using Games.ScrapToSkyline.Analytics;
 using Studio.Core.Inventory;
 using UnityEngine;
 
@@ -22,7 +23,14 @@ namespace Games.ScrapToSkyline.Gameplay
             candidate.helperHires[zone]++;
             candidate.coins -= balance.hireCosts[count];
             _helpers.MarkHireRequested(zone);
-            BeginHelperWrite(candidate, success => _helpers.HirePublished(zone, success));
+            BeginHelperWrite(candidate, success =>
+            {
+                if (success)
+                {
+                    AnalyticsService.HelperHire();
+                }
+                _helpers.HirePublished(zone, success);
+            });
             return true;
         }
         private BenchSnapshot HelperCandidate()

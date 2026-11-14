@@ -118,6 +118,11 @@ namespace Studio.Runtime.Collection
         {
             AcceptedCueCount++;
             LastAcceptedMaterial = material;
+            if (_presenter != null)
+            {
+                _presenter.ReducedEffects = _reducedEffects;
+                _presenter.TriggerPickupCue(material, _cueDuration);
+            }
 
             if (sourcePosition != Vector3.zero && _presenter != null && !_reducedEffects)
             {

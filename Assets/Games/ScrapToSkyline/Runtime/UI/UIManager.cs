@@ -57,6 +57,9 @@ namespace Games.ScrapToSkyline.Gameplay
         private RectTransform _sfxKnob;
         private Image _hapticsTrack;
         private RectTransform _hapticsKnob;
+        private Image _qualityTrack;
+        private RectTransform _qualityKnob;
+        private TextMeshProUGUI _qualityDescText;
         private Button _restorePurchasesBtn;
         private Button _removeAdsBtn;
         private TextMeshProUGUI _removeAdsPriceText;
@@ -316,6 +319,9 @@ namespace Games.ScrapToSkyline.Gameplay
             WireToggle(card, "Toggle_SFX", ref _sfxTrack, ref _sfxKnob, OnToggleSFXClicked);
             WireToggle(card, "Toggle_Haptics", ref _hapticsTrack, ref _hapticsKnob, OnToggleHapticsClicked);
 
+            InitSettingsQuality(card);
+            WireToggle(card, "Toggle_Quality", ref _qualityTrack, ref _qualityKnob, OnToggleQualityClicked);
+
             _restorePurchasesBtn = card.Find("RestorePurchasesButton")?.GetComponent<Button>();
             _restorePurchasesBtn?.onClick.AddListener(OnRestorePurchasesClicked);
 
@@ -325,12 +331,36 @@ namespace Games.ScrapToSkyline.Gameplay
             _settingsGo.SetActive(false);
         }
 
+        private void InitSettingsQuality(Transform card)
+        {
+            var qualToggleObj = card.Find("Toggle_Quality");
+            if (qualToggleObj == null)
+            {
+                var refToggle = card.Find("Toggle_Haptics") ?? card.Find("Toggle_Music");
+                if (refToggle != null)
+                {
+                    var qualGo = Instantiate(refToggle.gameObject, card);
+                    qualGo.name = "Toggle_Quality";
+                    var qualRect = qualGo.GetComponent<RectTransform>();
+                    qualRect.anchoredPosition = new Vector2(0f, -342f);
+                    var label = qualGo.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
+                    if (label != null) label.text = "Graphics Quality";
+                    _qualityDescText = qualGo.transform.Find("Desc")?.GetComponent<TextMeshProUGUI>();
+                    if (_qualityDescText != null) _qualityDescText.text = "High (60 FPS, Shadows)";
+                }
+            }
+            else
+            {
+                _qualityDescText = qualToggleObj.Find("Desc")?.GetComponent<TextMeshProUGUI>();
+            }
+        }
+
         private void InitSettingsStore(Transform card)
         {
             var cardRect = card as RectTransform;
             if (cardRect != null)
             {
-                cardRect.sizeDelta = new Vector2(460f, 680f);
+                cardRect.sizeDelta = new Vector2(460f, 760f);
             }
 
             var refBtn = _restorePurchasesBtn != null ? _restorePurchasesBtn.GetComponent<Image>() : null;
@@ -338,10 +368,10 @@ namespace Games.ScrapToSkyline.Gameplay
             var refTmp = _restorePurchasesBtn != null ? _restorePurchasesBtn.GetComponentInChildren<TextMeshProUGUI>() : null;
             var font = refTmp != null ? refTmp.font : null;
 
-            BuildIapRow(card, "Row_RemoveAds", "Remove Ads", "No interstitial ads", -350f,
+            BuildIapRow(card, "Row_RemoveAds", "Remove Ads", "No interstitial ads", -428f,
                 ref _removeAdsBtn, ref _removeAdsPriceText, OnRemoveAdsClicked, refSprite, font);
 
-            BuildIapRow(card, "Row_StarterPack", "Starter Pack", "+500 Coins · +1 Helper", -420f,
+            BuildIapRow(card, "Row_StarterPack", "Starter Pack", "+500 Coins · +1 Helper", -498f,
                 ref _starterPackBtn, ref _starterPackPriceText, OnStarterPackClicked, refSprite, font);
         }
 
@@ -788,6 +818,9 @@ namespace Games.ScrapToSkyline.Gameplay
             UpdateToggleVisual(_musicTrack, _musicKnob, _settings.musicEnabled);
             UpdateToggleVisual(_sfxTrack, _sfxKnob, _settings.sfxEnabled);
             UpdateToggleVisual(_hapticsTrack, _hapticsKnob, _settings.hapticsEnabled);
+            UpdateToggleVisual(_qualityTrack, _qualityKnob, _settings.highQuality);
+            if (_qualityDescText != null)
+                _qualityDescText.text = _settings.highQuality ? "High (60 FPS, Shadows)" : "Low (30 FPS, Battery Saver)";
         }
 
         private static void UpdateToggleVisual(Image track, RectTransform knob, bool isOn)
@@ -811,6 +844,16 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (_zoneUnlockPreview != null) _zoneUnlockPreview.text = zoneName.ToUpperInvariant() + "\nPREVIEW";
                 _zoneUnlockGo.SetActive(true);
             }
+        }
+
+        public void ShowZoneUnlock(bool show)
+        {
+            if (_zoneUnlockGo != null) _zoneUnlockGo.SetActive(show);
+        }
+
+        public void ShowMainMenu(bool show)
+        {
+            if (_mainMenuGo != null) _mainMenuGo.SetActive(show);
         }
 
         // =====================================================================
@@ -903,6 +946,13 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (_settings == null) return;
             _objective?.ToggleHaptics();
+            RefreshSettingsToggles();
+        }
+
+        private void OnToggleQualityClicked()
+        {
+            if (_settings == null) return;
+            _objective?.ToggleQuality();
             RefreshSettingsToggles();
         }
 
@@ -1236,6 +1286,12 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_lastSafe != Screen.safeArea) ApplySafeArea();
             if (IsUpgradePanelOpen) RefreshUpgradePanel();
 
+            bool backPressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+            if (backPressed)
+            {
+                HandleBackButtonPressed();
+            }
+
             // Coin counter scale punch
             if (_coinPunchTimer > 0f && _coinText != null)
             {
@@ -1287,6 +1343,39 @@ namespace Games.ScrapToSkyline.Gameplay
                         }
                     }
                 }
+            }
+        }
+
+        private void HandleBackButtonPressed()
+        {
+            if (IsSettingsOpen)
+            {
+                ShowSettings(false);
+                if (_controls != null) _controls.SetPaused(false);
+            }
+            else if (IsUpgradePanelOpen)
+            {
+                OnUpgradeCloseClicked();
+            }
+            else if (IsZoneUnlockOpen)
+            {
+                ShowZoneUnlock(false);
+            }
+            else if (IsOfflineEarningsOpen)
+            {
+                ShowOfflineEarnings(false);
+            }
+            else if (IsDailyGiftOpen)
+            {
+                ShowDailyGift(false);
+            }
+            else if (IsMainMenuOpen)
+            {
+                ShowMainMenu(false);
+            }
+            else
+            {
+                OnPauseClicked();
             }
         }
 

@@ -305,7 +305,8 @@ namespace Games.ScrapToSkyline.EditorTests
                 writeField.SetValue(objective, System.Threading.Tasks.Task.Delay(5000));
 
                 Assert.That(objective.QueuedPauseCheckpoint, Is.False);
-                objective.SendMessage("OnApplicationPause", true);
+                var pauseMethod = typeof(BenchObjective).GetMethod("OnApplicationPause", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                pauseMethod.Invoke(objective, new object[] { true });
                 Assert.That(objective.QueuedPauseCheckpoint, Is.True, "Checkpoint must be queued when write is in flight on pause.");
             }
             finally

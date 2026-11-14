@@ -107,3 +107,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Gated Remove Ads ("remove_ads") non-consumable to disable interstitials with optional rewarded ads.
 - Gated Starter Pack ("starter_pack") to grant +500 coins and +1 helper exactly once, with Settings restore wired.
 - Added boot-time SyncIapStateWithSystems in BenchObjective.Start and verified 0 compile errors.
+
+## Phone preparation and mobile release build (2026-11-14)
+- Added 60/30 FPS High/Low quality setting (shadows, particles) saved to Settings with UIManager toggle.
+- Enabled GPU instancing on materials, static batching on props, and verified zero-alloc object pooling.
+- Handled Android back button for pause/popups, saved cargo on application pause, and respected safe areas.
+- 205 EditMode and 83 PlayMode tests passed; built mobile development APK to Builds/Mobile_Ready_20261114/ (50,477,583 bytes).

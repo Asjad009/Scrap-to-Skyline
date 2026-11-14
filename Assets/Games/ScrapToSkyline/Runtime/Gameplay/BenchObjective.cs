@@ -360,6 +360,7 @@ namespace Games.ScrapToSkyline.Gameplay
             SyncIapStateWithSystems();
             InitIdleSystem();
             BuildYardCoinPiles();
+            ApplyStaticBatching();
             if (!TutorialCompleted)
             {
                 TutorialController.Install(this, _player, _collector);
@@ -390,10 +391,11 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public void ApplySettingsToFeedback()
         {
+            ApplyQualitySettings();
             _audioCoordinator?.ApplySettings(_settings);
             if (_buildFeedback != null)
             {
-                _buildFeedback.ReducedEffects = _settings != null && _settings.reducedEffects;
+                _buildFeedback.ReducedEffects = (_settings != null && (!_settings.highQuality || _settings.reducedEffects));
                 _buildFeedback.ApplySettings(_settings != null ? _settings.sfxEnabled : true, _settings != null ? _settings.sfxVolume : 1f);
             }
             UpdateAudioPause();
@@ -402,8 +404,54 @@ namespace Games.ScrapToSkyline.Gameplay
                 var feedback = _collector.PickupFeedback ?? _collector.GetComponent<PickupFeedback>() ?? FindFirstObjectByType<PickupFeedback>();
                 if (feedback != null)
                 {
-                    feedback.ApplySettings(_settings.sfxEnabled, _settings.sfxVolume, _settings.reducedEffects);
+                    feedback.ApplySettings(_settings.sfxEnabled, _settings.sfxVolume, !_settings.highQuality || _settings.reducedEffects);
                 }
+            }
+        }
+
+        public void ApplyQualitySettings()
+        {
+            if (_settings == null) return;
+            if (_settings.highQuality)
+            {
+                Application.targetFrameRate = 60;
+                QualitySettings.shadows = ShadowQuality.All;
+                QualitySettings.shadowDistance = 40f;
+                QualitySettings.particleRaycastBudget = 256;
+            }
+            else
+            {
+                Application.targetFrameRate = 30;
+                QualitySettings.shadows = ShadowQuality.Disable;
+                QualitySettings.shadowDistance = 0f;
+                QualitySettings.particleRaycastBudget = 16;
+            }
+        }
+
+        private void ApplyStaticBatching()
+        {
+            try
+            {
+                var roots = gameObject.scene.GetRootGameObjects();
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    var r = roots[i];
+                    if (r == null) continue;
+                    string name = r.name;
+                    if (name.IndexOf("Environment", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Scenery", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Ground", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Boundary", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Props", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Static", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        StaticBatchingUtility.Combine(r);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[BenchObjective] Static batching combine notice: " + ex.Message);
             }
         }
 
@@ -886,6 +934,15 @@ namespace Games.ScrapToSkyline.Gameplay
         public void ToggleReducedEffects()
         {
             _settings.reducedEffects = !_settings.reducedEffects;
+            _settingsSave.Save(_settings);
+            ApplySettingsToFeedback();
+            UpdateSettingsView();
+        }
+
+        public void ToggleQuality()
+        {
+            if (_settings == null) return;
+            _settings.highQuality = !_settings.highQuality;
             _settingsSave.Save(_settings);
             ApplySettingsToFeedback();
             UpdateSettingsView();
@@ -1653,6 +1710,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void CheckIdlePopups()
         {
             if (_idleService == null || _uiManager == null) return;
+            if (!TutorialCompleted) return;
             int offlineCoins = _idleService.GetOfflineEarnings();
             if (offlineCoins > 0)
             {
@@ -1679,7 +1737,7 @@ namespace Games.ScrapToSkyline.Gameplay
             string[] names = new[] { "Bench", "Awning", "Pavilion" };
 
             var goldShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var goldMaterial = goldShader != null ? new Material(goldShader) { color = new Color(1f, .68f, .12f) } : null;
+            var goldMaterial = goldShader != null ? new Material(goldShader) { color = new Color(1f, .68f, .12f), enableInstancing = true } : null;
 
             for (int i = 0; i < 3; i++)
             {

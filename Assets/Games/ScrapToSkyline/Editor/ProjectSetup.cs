@@ -178,6 +178,35 @@ namespace Games.ScrapToSkyline.Editor
             BuildAndroid(true);
         }
 
+        public static void BuildMobileDevelopment()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                throw new InvalidOperationException("Launch Unity with -buildTarget Android before invoking an Android build.");
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new InvalidOperationException("Android Build Support is not installed for this editor.");
+
+            var profile = BuildProfile.GetBuildProfileAtPath("Assets/Settings/Build Profiles/Android_Development.asset");
+            if (profile == null)
+                throw new InvalidOperationException("Create the Android build profiles before building an APK.");
+
+            BuildProfile.SetActiveBuildProfile(profile);
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
+            string folder = "Builds/Mobile_Ready_20261114";
+            Directory.CreateDirectory(folder);
+            BuildOptions options = BuildOptions.CompressWithLz4 | BuildOptions.Development | BuildOptions.ConnectWithProfiler;
+            string outputPath = $"{folder}/ScrapToSkyline.apk";
+
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions
+            {
+                buildProfile = profile,
+                locationPathName = outputPath,
+                options = options
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new InvalidOperationException($"Mobile development build failed with {report.summary.totalErrors} errors.");
+            Debug.Log($"STS_MOBILE_BUILD_SUCCESS: {outputPath} ({new FileInfo(outputPath).Length} bytes)");
+        }
+
         public static void BuildReleaseLike()
         {
             BuildAndroid(false);

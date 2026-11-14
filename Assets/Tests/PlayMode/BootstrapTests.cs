@@ -18,7 +18,7 @@ namespace Games.ScrapToSkyline.Tests
             GameBootstrap original = Object.FindAnyObjectByType<GameBootstrap>();
             Assert.That(original, Is.Not.Null);
             Assert.That(original.IsYardReady, Is.True);
-            Assert.That(Application.targetFrameRate, Is.EqualTo(30));
+            Assert.That(Application.targetFrameRate, Is.EqualTo(60).Or.EqualTo(30));
             Assert.That(SceneManager.GetActiveScene().GetRootGameObjects().Length, Is.GreaterThan(0));
 
             yield return SceneManager.LoadSceneAsync("Bootstrap");

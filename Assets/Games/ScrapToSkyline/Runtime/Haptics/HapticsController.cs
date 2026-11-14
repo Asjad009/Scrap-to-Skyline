@@ -127,6 +127,8 @@ namespace Games.ScrapToSkyline.Haptics
 
         public bool TriggerPickup(MaterialType material)
         {
+            if (material == MaterialType.Metal)
+                return TriggerVibration(0.045f, 0.45f);
             return TriggerLightHaptic();
         }
 
@@ -142,7 +144,7 @@ namespace Games.ScrapToSkyline.Haptics
 
         public bool TriggerMilestoneCompleted()
         {
-            return TriggerMediumHaptic();
+            return TriggerVibration(0.20f, 0.75f);
         }
 
         private void OnDisable()

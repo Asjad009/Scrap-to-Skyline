@@ -455,6 +455,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 var go = new GameObject("CompletionBurst_" + i);
                 go.transform.SetParent(_burstPoolRoot, false);
                 var ps = go.AddComponent<ParticleSystem>();
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
                 var main = ps.main;
                 main.duration = 0.5f;

@@ -31,7 +31,11 @@ namespace Games.ScrapToSkyline.Composition
         }
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) TogglePause();
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                if (FindFirstObjectByType<Games.ScrapToSkyline.Gameplay.UIManager>() == null)
+                    TogglePause();
+            }
             if (_lastSafeArea != Screen.safeArea) ApplySafeArea();
         }
         private void TogglePause() { SetPaused(!IsPaused); }

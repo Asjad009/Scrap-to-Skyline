@@ -181,6 +181,7 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_objective != null)
             {
                 _objective.CompleteTutorial();
+                _objective.CheckIdlePopups();
             }
 
             Destroy(gameObject, 0.5f);

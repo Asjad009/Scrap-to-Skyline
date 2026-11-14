@@ -9,6 +9,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public bool musicEnabled = true;
         public bool hapticsEnabled = true;
         public bool reducedEffects = false;
+        public bool highQuality = true;
         public float sfxVolume = 1f;
         public float musicVolume = 1f;
 
@@ -20,6 +21,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 musicEnabled = musicEnabled,
                 hapticsEnabled = hapticsEnabled,
                 reducedEffects = reducedEffects,
+                highQuality = highQuality,
                 sfxVolume = sfxVolume,
                 musicVolume = musicVolume
             };

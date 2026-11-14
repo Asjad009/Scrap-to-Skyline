@@ -185,5 +185,21 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.IsNotNull(card.Find("Toggle_Haptics"), "Settings must have Haptics toggle.");
             Assert.IsNotNull(card.Find("RestorePurchasesButton"), "Settings must have Restore Purchases button.");
         }
+
+        [Test]
+        public void MobileQuality_Settings_DefaultsAndToggleBehavior()
+        {
+            var settings = new Games.ScrapToSkyline.Gameplay.GameSettings();
+            Assert.IsTrue(settings.highQuality, "High quality should be default.");
+
+            string json = JsonUtility.ToJson(settings);
+            var loaded = JsonUtility.FromJson<Games.ScrapToSkyline.Gameplay.GameSettings>(json);
+            Assert.IsTrue(loaded.highQuality, "highQuality must roundtrip through JsonUtility.");
+
+            loaded.highQuality = false;
+            string lowJson = JsonUtility.ToJson(loaded);
+            var reloaded = JsonUtility.FromJson<Games.ScrapToSkyline.Gameplay.GameSettings>(lowJson);
+            Assert.IsFalse(reloaded.highQuality, "False highQuality must roundtrip through JsonUtility.");
+        }
     }
 }

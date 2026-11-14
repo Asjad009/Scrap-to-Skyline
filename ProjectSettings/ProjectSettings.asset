@@ -471,10 +471,10 @@ PlayerSettings:
       m_SubKind: 
   m_BuildTargetBatching:
   - m_BuildTarget: Standalone
-    m_StaticBatching: 0
+    m_StaticBatching: 1
     m_DynamicBatching: 0
   - m_BuildTarget: Android
-    m_StaticBatching: 0
+    m_StaticBatching: 1
     m_DynamicBatching: 0
   - m_BuildTarget: iPhone
     m_StaticBatching: 0
@@ -797,7 +797,7 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Android: FIREBASE_ANALYTICS
+    Android: FIREBASE_ANALYTICS;UNITY_EDM_DISABLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

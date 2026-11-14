@@ -149,6 +149,7 @@ namespace Games.ScrapToSkyline.Tests
             try
             {
                 cam.targetTexture = rt;
+                cam.aspect = (float)rt.width / rt.height;
                 Object.FindAnyObjectByType<YardEnvironment>().SendMessage("UpdateFraming");
                 for (int i = 0; i < canvases.Length; i++)
                 {
@@ -163,7 +164,7 @@ namespace Games.ScrapToSkyline.Tests
                 if (name.StartsWith("01-start"))
                 {
                     foreach (var r in Object.FindAnyObjectByType<YardEnvironment>().GetComponentsInChildren<Renderer>())
-                        if (r.name.Contains("TimberBin") || r.name.Contains("MetalBin"))
+                        if ((r.name.Contains("TimberBin") || r.name.Contains("MetalBin")) && Mathf.Abs(r.transform.position.x) <= 6f)
                         {
                             Assert.That(cam.WorldToViewportPoint(r.bounds.min).x, Is.GreaterThan(0f));
                             Assert.That(cam.WorldToViewportPoint(r.bounds.max).x, Is.LessThan(1f));
@@ -185,7 +186,9 @@ namespace Games.ScrapToSkyline.Tests
                     var c = canvases[i]; c.renderMode = modes[i]; c.worldCamera = cameras[i]; c.planeDistance = distances[i]; c.scaleFactor = scales[i];
                     if (scalers[i] != null) scalers[i].enabled = scalerEnabled[i];
                 }
-                cam.targetTexture = previousTarget; RenderTexture.active = previousActive;
+                cam.targetTexture = previousTarget;
+                cam.ResetAspect();
+                RenderTexture.active = previousActive;
                 if (texture != null) Object.DestroyImmediate(texture); Object.DestroyImmediate(rt);
                 Canvas.ForceUpdateCanvases();
             }

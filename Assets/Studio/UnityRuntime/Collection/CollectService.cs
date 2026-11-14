@@ -13,7 +13,14 @@ namespace Studio.Runtime.Collection
 
         public event Action<MaterialType> OnMaterialCollected;
 
-        public InventoryModel Inventory => _inventory;
+        public InventoryModel Inventory
+        {
+            get
+            {
+                EnsureInventory();
+                return _inventory;
+            }
+        }
         public bool CargoLocked { get; set; }
         public int Capacity => _capacity;
         public PickupFeedback PickupFeedback => _pickupFeedback;

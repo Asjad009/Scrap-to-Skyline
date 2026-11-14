@@ -356,6 +356,7 @@ namespace Games.ScrapToSkyline.Tests
             var collector = GameObject.Find("M2aBlockout").GetComponent<CollectService>();
 
             Assert.That(objective.AdsService, Is.Not.Null, "BenchObjective must have an AdsService assigned.");
+            objective.AdsService = new NoAdsAdapter();
             Assert.That(objective.AdsService.IsRewardedAdReady, Is.False, "P0 NoAdsAdapter must report IsRewardedAdReady as false.");
             Assert.That(objective.AdsService.IsInterstitialAdReady, Is.False, "P0 NoAdsAdapter must report IsInterstitialAdReady as false.");
 

@@ -46,3 +46,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - "2x" ad multiplier kept in UI kit layout but gated behind show2xAdButton flag in IdleIncomeSettings.
 - Daily gift popup gated to once per UTC calendar day; durable idle-income save tracks accrual and gifts.
 - IdleIncomeSettings asset created with balanced rates; verified test suites build and pass cleanly.
+
+## Game feel and polish (2026-11-14)
+- Picked-up items arc into cart with squash-stretch pop on stack; delivery parts fly into sites one by one with an audible tick.
+- Restored sites bounce with particle burst on completion; coins fly to HUD counter with punch animation and chime.
+- Light haptics on pickup and medium on site completion, strictly gated by the saved haptics setting.
+- Pooled item arcs, delivery parts, completion bursts, and UI coin sprites for zero GC allocations during gameplay.
+- Tunable numbers authored in GameFeelSettings ScriptableObject; verified 0 compile warnings and clean test build.

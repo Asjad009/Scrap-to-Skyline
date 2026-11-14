@@ -41,6 +41,8 @@ namespace Games.ScrapToSkyline.Gameplay
         public IdleIncomeSettings IdleSettings => _idleSettings;
         public IdleIncomeService IdleService => _idleService;
         public AudioHapticsCoordinator AudioCoordinator => _audioCoordinator;
+        [SerializeField] private GameFeelSettings _feelSettings;
+        public GameFeelSettings FeelSettings => _feelSettings ??= GameFeelSettings.Default;
 
         private readonly GameObject[] _yardCoinPiles = new GameObject[3];
         private readonly Transform[] _yardCoinVisuals = new Transform[3];
@@ -111,7 +113,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private YardHud _hud;
         internal YardHud Hud => _hud;
         private UIManager _uiManager;
-        internal UIManager UI => _uiManager;
+        public UIManager UI => _uiManager;
         private DeliveryBuildFeedback _buildFeedback;
         private RestorationPresentation _restorationArt;
         private AudioHapticsCoordinator _audioCoordinator;
@@ -266,6 +268,12 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 _collector.OnMaterialCollected -= HandleMaterialCollected;
                 _collector.OnMaterialCollected += HandleMaterialCollected;
+                if (_collector.PickupFeedback != null)
+                {
+                    _collector.PickupFeedback.ConfigureFeel(FeelSettings.pickupArcDuration, FeelSettings.pickupArcHeight);
+                    _collector.PickupFeedback.OnPickupLanded -= HandlePickupLanded;
+                    _collector.PickupFeedback.OnPickupLanded += HandlePickupLanded;
+                }
             }
 
             var inventory = _collector.Inventory;
@@ -335,10 +343,19 @@ namespace Games.ScrapToSkyline.Gameplay
                 });
         }
 
+        private void HandlePickupLanded(MaterialType material)
+        {
+            _audioCoordinator?.Haptics?.TriggerLightHaptic();
+        }
+
         public void ApplySettingsToFeedback()
         {
             _audioCoordinator?.ApplySettings(_settings);
-            if (_buildFeedback != null) _buildFeedback.ReducedEffects = _settings != null && _settings.reducedEffects;
+            if (_buildFeedback != null)
+            {
+                _buildFeedback.ReducedEffects = _settings != null && _settings.reducedEffects;
+                _buildFeedback.ApplySettings(_settings != null ? _settings.sfxEnabled : true, _settings != null ? _settings.sfxVolume : 1f);
+            }
             UpdateAudioPause();
             if (_collector != null && _settings != null)
             {
@@ -475,9 +492,21 @@ namespace Games.ScrapToSkyline.Gameplay
                         if (awningMetalDiff > 0) _buildFeedback?.ConfirmDelivery(1, MaterialType.Metal, awningMetalDiff);
                         if (pavilionWoodDiff > 0) _buildFeedback?.ConfirmDelivery(2, MaterialType.Wood, pavilionWoodDiff);
                         if (pavilionMetalDiff > 0) _buildFeedback?.ConfirmDelivery(2, MaterialType.Metal, pavilionMetalDiff);
-                        if (!wasBenchComplete && _candidate.IsBenchComplete) _buildFeedback?.Complete(0);
-                        if (!wasAwningComplete && _candidate.IsAwningComplete) _buildFeedback?.Complete(1);
-                        if (!wasPavilionComplete && _candidate.IsPavilionComplete) _buildFeedback?.Complete(2);
+                        if (!wasBenchComplete && _candidate.IsBenchComplete)
+                        {
+                            _buildFeedback?.Complete(0);
+                            _uiManager?.PlayCoinsFlyToHud(transform.position + PadOffset, 6);
+                        }
+                        if (!wasAwningComplete && _candidate.IsAwningComplete)
+                        {
+                            _buildFeedback?.Complete(1);
+                            _uiManager?.PlayCoinsFlyToHud(transform.position + AwningPadOffset, 6);
+                        }
+                        if (!wasPavilionComplete && _candidate.IsPavilionComplete)
+                        {
+                            _buildFeedback?.Complete(2);
+                            _uiManager?.PlayCoinsFlyToHud(transform.position + PavilionPadOffset, 6);
+                        }
 
                         // Emit job_complete events (only when transitioning from not complete to complete)
                         if (!wasBenchComplete && _candidate.IsBenchComplete)
@@ -1063,7 +1092,13 @@ namespace Games.ScrapToSkyline.Gameplay
                 else DestroyImmediate(_audioCoordinator.gameObject);
             }
             if (_collector != null)
+            {
                 _collector.OnMaterialCollected -= HandleMaterialCollected;
+                if (_collector.PickupFeedback != null)
+                {
+                    _collector.PickupFeedback.OnPickupLanded -= HandlePickupLanded;
+                }
+            }
 
             if (_write == null)
                 return;
@@ -1281,7 +1316,7 @@ namespace Games.ScrapToSkyline.Gameplay
             _restorationArt = RestorationPresentation.Create(transform, new[] {pad.transform, awningPad.transform, pavilionPad.transform}, new[] {_bench.transform, _awning.transform, _pavilion.transform});
             _buildFeedback = gameObject.AddComponent<DeliveryBuildFeedback>();
             _buildFeedback.Configure(new[] { pad.transform, awningPad.transform, pavilionPad.transform },
-                new[] { _bench.transform, _awning.transform, _pavilion.transform }, material);
+                new[] { _bench.transform, _awning.transform, _pavilion.transform }, material, _player);
 
             // 10. New UI Kit manager
             var yardControls = FindFirstObjectByType<YardControls>();
@@ -1651,7 +1686,8 @@ namespace Games.ScrapToSkyline.Gameplay
                         {
                             AwardCoins(claimed);
                             _audioCoordinator?.OnDepositCommitted();
-                            _audioCoordinator?.Haptics?.TriggerPickup(MaterialType.Wood);
+                            _audioCoordinator?.Haptics?.TriggerLightHaptic();
+                            _uiManager?.PlayCoinsFlyToHud(padPositions[i], 5);
                             _yardCoinPiles[i].SetActive(false);
                         }
                     }

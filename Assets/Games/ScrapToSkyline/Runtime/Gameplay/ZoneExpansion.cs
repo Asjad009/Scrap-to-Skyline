@@ -279,7 +279,8 @@ namespace Games.ScrapToSkyline.Gameplay
                         {
                             _owner.AwardCoins(claimed);
                             _owner.AudioCoordinator?.OnDepositCommitted();
-                            _owner.AudioCoordinator?.Haptics?.TriggerPickup(Studio.Core.Inventory.MaterialType.Wood);
+                            _owner.AudioCoordinator?.Haptics?.TriggerLightHaptic();
+                            _owner.UI?.PlayCoinsFlyToHud(padPos, 5);
                             _coinPiles[n].SetActive(false);
                         }
                     }
@@ -291,6 +292,7 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
+        public GameObject GetRestoredSite(int site) => (site >= 0 && site < 10) ? _restored[site] : null;
         public GameObject GetCoinPile(int site) => (site >= 0 && site < 10) ? _coinPiles[site] : null;
 
         private void OnDestroy()

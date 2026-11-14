@@ -45,6 +45,65 @@ namespace Studio.Runtime.Collection
             }
         }
 
+        private const int PoolSize = 16;
+        private struct FlyingItem
+        {
+            public GameObject GameObject;
+            public Transform Transform;
+            public Vector3 StartPos;
+            public float StartTime;
+            public float Duration;
+            public float ArcHeight;
+            public MaterialType Material;
+            public bool Active;
+        }
+
+        private readonly FlyingItem[] _flights = new FlyingItem[PoolSize];
+        private Transform _poolRoot;
+        private bool _poolInitialized;
+
+        public event System.Action<MaterialType> OnPickupLanded;
+
+        private float _arcDuration = 0.22f;
+        private float _arcHeight = 1.25f;
+
+        public void ConfigureFeel(float arcDuration, float arcHeight)
+        {
+            _arcDuration = Mathf.Max(0.05f, arcDuration);
+            _arcHeight = Mathf.Max(0.1f, arcHeight);
+        }
+
+        private void EnsurePool()
+        {
+            if (_poolInitialized) return;
+            _poolInitialized = true;
+            var poolObj = new GameObject("FlyingItemPool");
+            _poolRoot = poolObj.transform;
+            _poolRoot.SetParent(transform, false);
+
+            for (int i = 0; i < PoolSize; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = "FlyingItem_" + i;
+                go.transform.SetParent(_poolRoot, false);
+                var col = go.GetComponent<Collider>();
+                if (col != null)
+                {
+                    if (Application.isPlaying) Destroy(col);
+                    else DestroyImmediate(col);
+                }
+                go.transform.localScale = new Vector3(0.24f, 0.24f, 0.24f);
+                go.SetActive(false);
+
+                _flights[i] = new FlyingItem
+                {
+                    GameObject = go,
+                    Transform = go.transform,
+                    Active = false
+                };
+            }
+        }
+
         private void Awake()
         {
             EnsureAudio();
@@ -52,17 +111,97 @@ namespace Studio.Runtime.Collection
 
         public void ReportAccepted(MaterialType material)
         {
+            ReportAccepted(material, Vector3.zero);
+        }
+
+        public void ReportAccepted(MaterialType material, Vector3 sourcePosition)
+        {
             AcceptedCueCount++;
             LastAcceptedMaterial = material;
 
-            // Visual cue triggers regardless of audio setting
+            if (sourcePosition != Vector3.zero && _presenter != null && !_reducedEffects)
+            {
+                EnsurePool();
+                int slot = -1;
+                for (int i = 0; i < PoolSize; i++)
+                {
+                    if (!_flights[i].Active)
+                    {
+                        slot = i;
+                        break;
+                    }
+                }
+
+                if (slot >= 0)
+                {
+                    _flights[slot].Active = true;
+                    _flights[slot].StartPos = sourcePosition;
+                    _flights[slot].StartTime = Time.time;
+                    _flights[slot].Duration = _arcDuration;
+                    _flights[slot].ArcHeight = _arcHeight;
+                    _flights[slot].Material = material;
+                    _flights[slot].Transform.position = sourcePosition;
+                    _flights[slot].Transform.localScale = new Vector3(0.25f, 0.25f, 0.25f);
+
+                    var renderer = _flights[slot].GameObject.GetComponent<MeshRenderer>();
+                    if (renderer != null)
+                    {
+                        var prop = new MaterialPropertyBlock();
+                        Color c = material == MaterialType.Wood ? new Color(0.72f, 0.40f, 0.16f) : new Color(0.25f, 0.85f, 1f);
+                        prop.SetColor("_BaseColor", c);
+                        prop.SetColor("_Color", c);
+                        renderer.SetPropertyBlock(prop);
+                    }
+
+                    _flights[slot].GameObject.SetActive(true);
+                    return;
+                }
+            }
+
+            // Fallback for zero vector, pool full, reduced effects, or unit tests:
+            TriggerLandingFeedback(material);
+        }
+
+        private void Update()
+        {
+            if (!_poolInitialized) return;
+            for (int i = 0; i < PoolSize; i++)
+            {
+                if (!_flights[i].Active) continue;
+
+                float elapsed = Time.time - _flights[i].StartTime;
+                float t = Mathf.Clamp01(elapsed / _flights[i].Duration);
+                Vector3 target = _presenter != null ? _presenter.StackWorldPosition : transform.position;
+
+                Vector3 current = Vector3.Lerp(_flights[i].StartPos, target, t);
+                current.y += Mathf.Sin(t * Mathf.PI) * _flights[i].ArcHeight;
+                _flights[i].Transform.position = current;
+                _flights[i].Transform.Rotate(Vector3.up + Vector3.right, 360f * Time.deltaTime);
+
+                if (t >= 1f)
+                {
+                    _flights[i].Active = false;
+                    _flights[i].GameObject.SetActive(false);
+                    TriggerLandingFeedback(_flights[i].Material);
+                }
+            }
+        }
+
+        private void TriggerLandingFeedback(MaterialType material)
+        {
             if (_presenter != null)
             {
                 _presenter.ReducedEffects = _reducedEffects;
                 _presenter.TriggerPickupCue(material, _cueDuration);
+                _presenter.TriggerStackPop(material);
             }
 
-            // Audio off par visual cue rahe, audio sound mute/suppressed
+            PlayAudio(material);
+            OnPickupLanded?.Invoke(material);
+        }
+
+        private void PlayAudio(MaterialType material)
+        {
             if (!_sfxEnabled)
                 return;
 

@@ -113,13 +113,25 @@ namespace Studio.Runtime.Collection
             UpdatePickupCue();
         }
 
+        private float _popTime;
+        private const float PopDuration = 0.18f;
+
+        public Vector3 StackWorldPosition => _stackRoot != null ? _stackRoot.position : transform.position;
+
         public void TriggerPickupCue(MaterialType material, float duration)
         {
             _cueMaterial = material;
             _cue = Mathf.Max(_cue, duration);
         }
 
+        public void TriggerStackPop(MaterialType material)
+        {
+            _cueMaterial = material;
+            _popTime = PopDuration;
+        }
+
         public bool IsPickupCueActive => _cue > 0f;
+        public bool IsStackPopActive => _popTime > 0f;
         public MaterialType PickupCueMaterial => _cueMaterial;
 
         private void UpdatePickupCue()
@@ -128,11 +140,29 @@ namespace Studio.Runtime.Collection
                 return;
             _cue = Mathf.MoveTowards(_cue, 0f, Time.unscaledDeltaTime);
             float pulse = (_cue > 0f && !ReducedEffects) ? 1f + Mathf.Sin((_cue / 0.16f) * Mathf.PI) * 0.06f : 1f;
-            _stackRoot.localScale = (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Wood)
-                ? new Vector3(pulse, 1f, 1f)
-                : (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Metal)
-                    ? new Vector3(1f, pulse, 1f)
-                    : Vector3.one;
+
+            if (_popTime > 0f && !ReducedEffects)
+            {
+                _popTime = Mathf.MoveTowards(_popTime, 0f, Time.unscaledDeltaTime);
+                float t = 1f - (_popTime / PopDuration);
+                // Squash & stretch curve: compress Y, expand X/Z, then rebound
+                float squashY = t < 0.4f ? Mathf.Lerp(1f, 0.82f, t / 0.4f) : Mathf.Lerp(0.82f, 1.14f, (t - 0.4f) / 0.35f);
+                if (t >= 0.75f) squashY = Mathf.Lerp(1.14f, 1f, (t - 0.75f) / 0.25f);
+
+                float expandXZ = t < 0.4f ? Mathf.Lerp(1f, 1.18f, t / 0.4f) : Mathf.Lerp(1.18f, 0.94f, (t - 0.4f) / 0.35f);
+                if (t >= 0.75f) expandXZ = Mathf.Lerp(0.94f, 1f, (t - 0.75f) / 0.25f);
+
+                _stackRoot.localScale = new Vector3(expandXZ, squashY, expandXZ);
+            }
+            else
+            {
+                _stackRoot.localScale = (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Wood)
+                    ? new Vector3(pulse, 1f, 1f)
+                    : (_cue > 0f && !ReducedEffects && _cueMaterial == MaterialType.Metal)
+                        ? new Vector3(1f, pulse, 1f)
+                        : Vector3.one;
+            }
+
             if (_mesh == null || _visible == 0)
                 return;
             Color cueColor = _cueMaterial == MaterialType.Wood
@@ -143,7 +173,7 @@ namespace Studio.Runtime.Collection
                 MeshRenderer renderer = _stackRoot.GetChild(i).GetComponent<MeshRenderer>();
                 if (renderer == null)
                     continue;
-                _tint.SetColor("_BaseColor", _cue > 0f
+                _tint.SetColor("_BaseColor", (_cue > 0f || _popTime > 0f)
                     ? Color.Lerp(CargoBaseColor(i), cueColor, ReducedEffects ? 0.2f : 0.35f)
                     : CargoBaseColor(i));
                 renderer.SetPropertyBlock(_tint);

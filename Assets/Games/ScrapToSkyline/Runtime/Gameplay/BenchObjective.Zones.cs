@@ -1,3 +1,4 @@
+using Studio.Core.Inventory;
 using UnityEngine;
 
 namespace Games.ScrapToSkyline.Gameplay
@@ -43,9 +44,19 @@ namespace Games.ScrapToSkyline.Gameplay
                 int before = (previous?.zones?.wood[i] ?? 0) + (previous?.zones?.metal[i] ?? 0);
                 int after = (next.zones?.wood[i] ?? 0) + (next.zones?.metal[i] ?? 0);
                 if (after <= before) continue;
+                int diff = after - before;
+                int z = i / 5;
+                int siteInZone = i % 5;
+                Vector3 sitePos = _zoneBalance.zones[z].sites[siteInZone].padPosition;
+                MaterialType mat = (next.zones.metal[i] > (previous?.zones?.metal[i] ?? 0)) ? MaterialType.Metal : MaterialType.Wood;
+                Vector3 playerPos = _player != null ? _player.position : sitePos + Vector3.back * 2f;
+                _buildFeedback?.FlyDeliveryParts(playerPos, sitePos + Vector3.up * 0.4f, mat, diff);
+
                 if (ZoneEconomy.Complete(next.zones, _zoneBalance, i))
                 {
                     _audioCoordinator?.OnMilestoneCompleted();
+                    _buildFeedback?.PlaySiteCompleteFeedback(sitePos, _zones?.GetRestoredSite(i));
+                    _uiManager?.PlayCoinsFlyToHud(sitePos, 6);
                     _idleService?.SetRestoredSiteCount(GetRestoredSiteCount());
                 }
                 else _audioCoordinator?.OnDepositCommitted();

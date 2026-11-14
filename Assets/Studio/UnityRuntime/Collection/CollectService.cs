@@ -57,8 +57,9 @@ namespace Studio.Runtime.Collection
                 return result;
             }
 
+            Vector3 pickupPos = pickup.transform.position;
             pickup.Consume();
-            _pickupFeedback?.ReportAccepted(pickup.Material);
+            _pickupFeedback?.ReportAccepted(pickup.Material, pickupPos);
             OnMaterialCollected?.Invoke(pickup.Material);
             return result;
         }

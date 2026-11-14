@@ -771,6 +771,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 ? _objective.IdleService.ClaimOffline(1f)
                 : _pendingOfflineCoins;
             AwardCoins(claimed);
+            PlayCoinsFlyToHud(_offlineCollectBtn != null ? (Vector3)_offlineCollectBtn.transform.position : (Vector3)Screen.safeArea.center, 6);
             ShowOfflineEarnings(false);
 
             if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
@@ -786,6 +787,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 ? _objective.IdleService.ClaimDailyGift()
                 : _pendingDailyGift;
             AwardCoins(claimed);
+            PlayCoinsFlyToHud(_dailyClaimBtn != null ? (Vector3)_dailyClaimBtn.transform.position : (Vector3)Screen.safeArea.center, 6);
             ShowDailyGift(false);
         }
 
@@ -796,6 +798,166 @@ namespace Games.ScrapToSkyline.Gameplay
             SetCoins(_objective.Coins);
         }
 
+        // --- Flying Coin Pool (24 UI Images) ---
+        private const int CoinPoolSize = 24;
+        private struct CoinFlight
+        {
+            public GameObject GameObject;
+            public RectTransform Rect;
+            public Vector2 StartScreen;
+            public Vector2 TargetScreen;
+            public Vector2 BurstOffset;
+            public float LaunchTime;
+            public float Duration;
+            public bool Active;
+        }
+        private readonly CoinFlight[] _coinFlights = new CoinFlight[CoinPoolSize];
+        private Transform _coinPoolRoot;
+        private bool _coinPoolInitialized;
+        private Sprite _coinSprite;
+        private AudioSource _uiAudioSource;
+        private AudioClip _coinChimeClip;
+        private float _coinPunchTimer;
+        private Vector3 _coinTextBaseScale = Vector3.one;
+        private bool _hasCapturedCoinBaseScale;
+
+        public void PlayCoinsFlyToHud(Vector3 worldOrScreenPos, int count = 5, Action onComplete = null)
+        {
+            EnsureCoinPool();
+            Vector2 startScreen;
+            if (worldOrScreenPos.z != 0f && Camera.main != null)
+            {
+                Vector3 sp = Camera.main.WorldToScreenPoint(worldOrScreenPos);
+                if (sp.z < 0) sp = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0);
+                startScreen = new Vector2(sp.x, sp.y);
+            }
+            else
+            {
+                startScreen = new Vector2(worldOrScreenPos.x, worldOrScreenPos.y);
+            }
+
+            Vector2 targetScreen;
+            if (_coinText != null)
+            {
+                targetScreen = _coinText.transform.position;
+                if (!_hasCapturedCoinBaseScale)
+                {
+                    _hasCapturedCoinBaseScale = true;
+                    _coinTextBaseScale = _coinText.transform.localScale;
+                }
+            }
+            else
+            {
+                targetScreen = new Vector2(Screen.width * 0.2f, Screen.height * 0.9f);
+            }
+
+            var feel = GameFeelSettings.Default;
+            float duration = feel != null ? feel.coinFlightDuration : 0.45f;
+            float radius = feel != null ? feel.coinBurstRadius : 40f;
+
+            int toSpawn = Mathf.Clamp(count, 1, 8);
+            int scheduled = 0;
+            for (int i = 0; i < CoinPoolSize && scheduled < toSpawn; i++)
+            {
+                if (!_coinFlights[i].Active)
+                {
+                    _coinFlights[i].Active = true;
+                    _coinFlights[i].StartScreen = startScreen;
+                    _coinFlights[i].TargetScreen = targetScreen;
+                    _coinFlights[i].BurstOffset = UnityEngine.Random.insideUnitCircle * radius;
+                    _coinFlights[i].LaunchTime = Time.time + scheduled * 0.04f;
+                    _coinFlights[i].Duration = duration;
+                    _coinFlights[i].Rect.position = startScreen;
+                    scheduled++;
+                }
+            }
+        }
+
+        private void EnsureCoinPool()
+        {
+            if (_coinPoolInitialized) return;
+            _coinPoolInitialized = true;
+
+            if (_uiAudioSource == null)
+            {
+                _uiAudioSource = gameObject.GetComponent<AudioSource>();
+                if (_uiAudioSource == null) _uiAudioSource = gameObject.AddComponent<AudioSource>();
+                _uiAudioSource.playOnAwake = false;
+                _uiAudioSource.spatialBlend = 0f;
+            }
+            _coinChimeClip ??= CreateTone("CoinChime", 1280f, 0.045f);
+
+            var parentCanvas = _hudGo != null ? _hudGo.transform : transform;
+            var poolObj = new GameObject("CoinFlightPool", typeof(RectTransform));
+            _coinPoolRoot = poolObj.transform;
+            _coinPoolRoot.SetParent(parentCanvas, false);
+            var rootRect = (RectTransform)_coinPoolRoot;
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = rootRect.offsetMax = Vector2.zero;
+
+            if (_coinSprite == null && _hudGo != null)
+            {
+                var iconImg = _hudGo.transform.Find("SafeArea/CoinCounter/CoinIcon")?.GetComponent<Image>();
+                if (iconImg != null) _coinSprite = iconImg.sprite;
+            }
+            if (_coinSprite == null)
+            {
+                _coinSprite = Resources.Load<Sprite>("UI/Textures/Sprite_Coin");
+            }
+            if (_coinSprite == null)
+            {
+                // Create circular procedural coin texture as fallback
+                var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+                Color gold = new Color(1f, 0.85f, 0.15f);
+                for (int y = 0; y < 32; y++)
+                {
+                    for (int x = 0; x < 32; x++)
+                    {
+                        float dist = Vector2.Distance(new Vector2(x, y), new Vector2(15.5f, 15.5f));
+                        tex.SetPixel(x, y, dist <= 14.5f ? gold : Color.clear);
+                    }
+                }
+                tex.Apply();
+                _coinSprite = Sprite.Create(tex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f));
+            }
+
+            for (int i = 0; i < CoinPoolSize; i++)
+            {
+                var coinGo = new GameObject("FlyingCoin_" + i, typeof(RectTransform), typeof(Image));
+                coinGo.transform.SetParent(_coinPoolRoot, false);
+                var rect = (RectTransform)coinGo.transform;
+                rect.sizeDelta = new Vector2(32f, 32f);
+
+                var img = coinGo.GetComponent<Image>();
+                img.sprite = _coinSprite;
+                img.raycastTarget = false;
+
+                coinGo.SetActive(false);
+                _coinFlights[i] = new CoinFlight
+                {
+                    GameObject = coinGo,
+                    Rect = rect,
+                    Active = false
+                };
+            }
+        }
+
+        private static AudioClip CreateTone(string name, float frequency, float duration)
+        {
+            const int sampleRate = 22050;
+            int sampleCount = Mathf.CeilToInt(sampleRate * duration);
+            var clip = AudioClip.Create(name, sampleCount, 1, sampleRate, false);
+            var samples = new float[sampleCount];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float envelope = 1f - (float)i / samples.Length;
+                samples[i] = Mathf.Sin(2f * Mathf.PI * frequency * i / sampleRate) * envelope * 0.25f;
+            }
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         // =====================================================================
         // SAFE AREA & UPDATE
         // =====================================================================
@@ -803,6 +965,59 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (_lastSafe != Screen.safeArea) ApplySafeArea();
             if (IsUpgradePanelOpen) RefreshUpgradePanel();
+
+            // Coin counter scale punch
+            if (_coinPunchTimer > 0f && _coinText != null)
+            {
+                _coinPunchTimer = Mathf.Max(0f, _coinPunchTimer - Time.unscaledDeltaTime);
+                float t = 1f - (_coinPunchTimer / 0.15f);
+                float punch = 1f + Mathf.Sin(t * Mathf.PI) * 0.28f;
+                _coinText.transform.localScale = _coinTextBaseScale * punch;
+                if (_coinPunchTimer <= 0f) _coinText.transform.localScale = _coinTextBaseScale;
+            }
+
+            // Flying coins update
+            if (_coinPoolInitialized)
+            {
+                float now = Time.time;
+                for (int i = 0; i < CoinPoolSize; i++)
+                {
+                    if (!_coinFlights[i].Active) continue;
+
+                    if (now < _coinFlights[i].LaunchTime)
+                    {
+                        if (_coinFlights[i].GameObject.activeSelf)
+                            _coinFlights[i].GameObject.SetActive(false);
+                        continue;
+                    }
+
+                    if (!_coinFlights[i].GameObject.activeSelf)
+                    {
+                        _coinFlights[i].GameObject.SetActive(true);
+                    }
+
+                    float elapsed = now - _coinFlights[i].LaunchTime;
+                    float t = Mathf.Clamp01(elapsed / _coinFlights[i].Duration);
+
+                    Vector2 burst = _coinFlights[i].StartScreen + _coinFlights[i].BurstOffset * Mathf.Sin(Mathf.Clamp01(t / 0.25f) * Mathf.PI * 0.5f);
+                    float flyT = Mathf.Clamp01((t - 0.20f) / 0.80f);
+                    float easeT = flyT * flyT; // ease in quad
+                    Vector2 current = Vector2.Lerp(burst, _coinFlights[i].TargetScreen, easeT);
+                    _coinFlights[i].Rect.position = current;
+
+                    if (t >= 1f)
+                    {
+                        _coinFlights[i].Active = false;
+                        _coinFlights[i].GameObject.SetActive(false);
+                        _coinPunchTimer = 0.15f;
+                        if (_settings != null ? _settings.sfxEnabled : true)
+                        {
+                            if (_uiAudioSource != null && _coinChimeClip != null)
+                                _uiAudioSource.PlayOneShot(_coinChimeClip, 0.35f * (_settings != null ? _settings.sfxVolume : 1f));
+                        }
+                    }
+                }
+            }
         }
 
         private void ApplySafeArea()

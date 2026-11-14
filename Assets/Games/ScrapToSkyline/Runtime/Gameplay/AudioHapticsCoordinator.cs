@@ -106,7 +106,19 @@ namespace Games.ScrapToSkyline.Gameplay
         public void OnMaterialCollected(MaterialType material)
         {
             EnsureSubsystems();
-            _haptics?.TriggerPickup(material);
+            _haptics?.TriggerLightHaptic();
+        }
+
+        public void TriggerLightHaptic()
+        {
+            EnsureSubsystems();
+            _haptics?.TriggerLightHaptic();
+        }
+
+        public void TriggerMediumHaptic()
+        {
+            EnsureSubsystems();
+            _haptics?.TriggerMediumHaptic();
         }
 
         public void OnCartFull()
@@ -124,7 +136,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void OnMilestoneCompleted()
         {
             EnsureSubsystems();
-            _haptics?.TriggerMilestoneCompleted();
+            _haptics?.TriggerMediumHaptic();
         }
 
         private void OnDestroy()

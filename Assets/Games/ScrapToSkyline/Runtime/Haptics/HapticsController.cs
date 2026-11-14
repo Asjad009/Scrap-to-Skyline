@@ -111,11 +111,23 @@ namespace Games.ScrapToSkyline.Haptics
             return true;
         }
 
+        public bool TriggerLightHaptic()
+        {
+            var feel = GameFeelSettings.Default;
+            return TriggerVibration(feel != null ? feel.lightHapticDuration : 0.035f,
+                                    feel != null ? feel.lightHapticIntensity : 0.30f);
+        }
+
+        public bool TriggerMediumHaptic()
+        {
+            var feel = GameFeelSettings.Default;
+            return TriggerVibration(feel != null ? feel.mediumHapticDuration : 0.12f,
+                                    feel != null ? feel.mediumHapticIntensity : 0.65f);
+        }
+
         public bool TriggerPickup(MaterialType material)
         {
-            float duration = material == MaterialType.Wood ? 0.04f : 0.05f;
-            float intensity = material == MaterialType.Wood ? 0.35f : 0.55f;
-            return TriggerVibration(duration, intensity);
+            return TriggerLightHaptic();
         }
 
         public bool TriggerCartFull()
@@ -130,7 +142,7 @@ namespace Games.ScrapToSkyline.Haptics
 
         public bool TriggerMilestoneCompleted()
         {
-            return TriggerVibration(0.20f, 0.90f);
+            return TriggerMediumHaptic();
         }
 
         private void OnDisable()

@@ -60,3 +60,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - First site calibrated to 6 wood (~20 seconds completion) with instant starting supply replenishment.
 - Tutorial completion persisted to BenchSnapshot and PlayerPrefs so it never displays on subsequent runs.
 - 5 unit tests in TutorialTests verify initial prompt, sequential step transitions, persistence, and suppression.
+
+## Google Play store assets (2026-11-14)
+- Generated 512x512 app icon and adaptive foreground/background layers with cart and restored skyline.
+- Created 1024x500 RGB feature graphic showing scrap yard, upgraded cart, and restored landmark.
+- Authored 76-char short description and accurate full description with no superlatives or fake claims.
+- Authored privacy policy covering AdMob, Firebase Analytics, and In-App Purchases for webclientkit.com.
+- All assets isolated in StoreAssets/ at repository root without touching gameplay or Assets/ folder.

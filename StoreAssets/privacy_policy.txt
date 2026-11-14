@@ -1,0 +1,59 @@
+# Privacy Policy for Scrap to Skyline
+
+Last Updated: November 14, 2026
+
+This Privacy Policy describes how Scrap to Skyline ("we", "us", or "our") collects, uses, and shares information when you download, install, and play our mobile application. This policy applies to Scrap to Skyline and is hosted at https://webclientkit.com/privacy/scraptoskyline.
+
+## 1. Information We Collect
+
+Scrap to Skyline is designed to respect your privacy. We do not require you to create an account, register, or provide personal identity information (such as your name, home address, or phone number) to play the game.
+
+### A. Information Stored Locally on Your Device
+- Game progress, unlocked districts, restored structures, cart levels, and coin balance.
+- Player preferences (music volume, sound effects toggle, haptics setting, reduced effects option).
+This data is stored locally in your device's persistent application storage and is not transmitted to our personal servers.
+
+### B. Third-Party Analytics (Firebase Analytics)
+We use Google Firebase Analytics to understand game performance, stability, and player engagement. Firebase Analytics may automatically collect:
+- Device information (device model, operating system version, screen resolution, locale/language).
+- Gameplay telemetry (game sessions, milestone completions, crash reports, and anonymized app instance IDs).
+This information helps us optimize performance, fix bugs, and improve the gameplay experience.
+
+### C. Advertising (Google AdMob)
+We use Google AdMob to display optional rewarded video advertisements (for example, optional offline reward multipliers). Google AdMob may collect and process:
+- Device advertising identifiers (such as the Google Advertising ID / GAID).
+- IP address, network carrier, and general location data.
+- Ad interaction data (views, clicks, impressions).
+For information on how Google uses data from partner apps, please review Google's Privacy Policy at:
+https://policies.google.com/technologies/partner-sites
+
+### D. In-App Purchases (Google Play Billing)
+If you make an in-app purchase, all monetary transactions and payment processing are handled directly and securely by Google Play Billing. We do not collect, process, or store your credit card, bank account, or financial details. We only receive purchase confirmation tokens and receipts from Google Play to unlock the purchased digital content or upgrades within your game.
+
+## 2. How We Use Information
+We use the collected information solely to:
+- Operate, maintain, and improve the game features and balance.
+- Monitor stability, diagnose crashes, and resolve technical issues.
+- Provide optional rewarded advertisements and verify reward delivery.
+- Validate and fulfill in-app purchases through Google Play Billing.
+
+## 3. Third-Party Service Providers
+Our game incorporates services from trusted third-party providers who process data in accordance with their respective privacy policies:
+- Google Play Services: https://policies.google.com/privacy
+- Google AdMob: https://support.google.com/admob/answer/6128543
+- Firebase Analytics: https://firebase.google.com/support/privacy
+
+## 4. Children's Privacy
+Scrap to Skyline does not knowingly collect personally identifiable information from children under the age of 13. If you believe that a child has provided us with personal information, please contact us immediately and we will promptly take steps to delete such information.
+
+## 5. Data Retention and Control
+- You can delete your locally stored game save data at any time by clearing the application storage/cache in your Android device settings or by uninstalling the application.
+- You can reset your device's Advertising ID or opt out of personalized ads at any time via Android Settings > Google > Ads.
+
+## 6. Changes to This Privacy Policy
+We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated "Last Updated" date.
+
+## 7. Contact Us
+If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at:
+- Website: https://webclientkit.com
+- Email: support@webclientkit.com

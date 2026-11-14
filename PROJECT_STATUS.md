@@ -88,3 +88,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Fixed Copilot's AnalyticsService.cs parameter constructor and verified 0 compile errors across Runtime and EditorTests.
 - Configured Assets/google-services.json and local m2repository packages without conflicts with Google Mobile Ads.
 - Android development build confirmed (49.7 MB APK / 47.4 MB base), ready for Play Console release.
+
+## Visual polish of all three zones (2026-11-14)
+- Decorated empty areas across The Yard, Workshop Street, and Riverside Park with 55 small props from existing kits (crates, plants, signs, scrap piles).
+- Tuned warm directional sunlight (1.2 intensity, 0.72 soft shadow strength, low bias) with mobile URP soft shadow cascades.
+- Gave each zone a unique colour accent (Yard: Skyline Teal, Workshop: Guild Amber, Park: Emerald & Flora) while maintaining shared world style.
+- Verified all player roadways, site delivery paths, and worker cart visibility from the 50-degree orthographic portrait camera.
+- Preserved zero gameplay or script modifications; saved 3 full-resolution portrait screenshots in StoreAssets/polish/.

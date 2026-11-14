@@ -101,3 +101,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Queued cargo checkpoint on Android pause when a save write is in flight, executing immediately once write finishes.
 - Added unit tests in AdMobTests covering bonus ad unreadiness gating and pause-during-write checkpoint queuing.
 - Verified 0 compile errors across ScrapToSkyline Runtime, Editor, EditorTests, and PlayModeTests projects.
+
+## In-App Purchases verification and boot synchronization (2026-11-14)
+- Verified IapService with local atomic IapSave entitlement store and IapSettings ScriptableObject.
+- Gated Remove Ads ("remove_ads") non-consumable to disable interstitials with optional rewarded ads.
+- Gated Starter Pack ("starter_pack") to grant +500 coins and +1 helper exactly once, with Settings restore wired.
+- Added boot-time SyncIapStateWithSystems in BenchObjective.Start and verified 0 compile errors.

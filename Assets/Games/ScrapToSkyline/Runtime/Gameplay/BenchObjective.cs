@@ -357,6 +357,7 @@ namespace Games.ScrapToSkyline.Gameplay
             _audioCoordinator = AudioHapticsCoordinator.EnsureInstance();
             ApplySettingsToFeedback();
             Refresh();
+            SyncIapStateWithSystems();
             InitIdleSystem();
             BuildYardCoinPiles();
             if (!TutorialCompleted)

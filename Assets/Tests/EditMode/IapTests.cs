@@ -253,5 +253,36 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(loaded.hasStarterPack, Is.True);
             Assert.That(loaded.lastPurchaseTimestamp, Is.Not.Null);
         }
+
+        [Test]
+        public void SyncIapStateWithSystems_AppliesEntitlementsToServices()
+        {
+            var go = new GameObject("TestBenchObjective");
+            try
+            {
+                var objective = go.AddComponent<BenchObjective>();
+                var adService = new AdMobService(_adSettings);
+                adService.SetSimulatedMode(true);
+                objective.AdsService = adService;
+
+                var iapService = new IapService(_iapSettings, _iapSave);
+                iapService.SetSimulatedMode(true);
+                objective.IapService = iapService;
+
+                // Purchase Remove Ads
+                iapService.Purchase("remove_ads");
+                Assert.That(objective.IsRemoveAdsPurchased, Is.True);
+
+                // Call internal sync
+                var syncMethod = typeof(BenchObjective).GetMethod("SyncIapStateWithSystems", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                syncMethod.Invoke(objective, null);
+
+                Assert.That(adService.IsRemoveAdsActive, Is.True, "Sync must set IsRemoveAdsActive on AdMobService.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
     }
 }

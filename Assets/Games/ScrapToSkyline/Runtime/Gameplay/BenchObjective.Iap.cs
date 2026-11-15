@@ -45,15 +45,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 }
             }
 
-            if (IsStarterPackPurchased && _state != null)
-            {
-                // Ensure starter helper is hired if player owns starter pack
-                int totalHires = HelperHires(0) + HelperHires(1);
-                if (totalHires == 0)
-                {
-                    TryGrantStarterPackHelper();
-                }
-            }
+            if (IsStarterPackPurchased && _state != null && !_state.starterPackGranted)
+                GrantStarterPack();
         }
 
         public void PurchaseProduct(string productId, Action<bool, string> onComplete = null)
@@ -92,9 +85,7 @@ namespace Games.ScrapToSkyline.Gameplay
             }
             else if (productId == settings.StarterPackProductId)
             {
-                AwardCoins(settings.starterPackCoins);
-                TryGrantStarterPackHelper();
-                Debug.Log($"[BenchObjective] Starter Pack purchased: +{settings.starterPackCoins} coins, +1 helper granted.");
+                GrantStarterPack();
             }
 
             _uiManager?.RefreshSettingsStore();
@@ -110,39 +101,28 @@ namespace Games.ScrapToSkyline.Gameplay
         }
 
         /// <summary>
-        /// Grants +1 extra helper worker to the player's workforce from the Starter Pack.
+        /// Grants the Starter Pack contents exactly once per save. The grant flag is written in the
+        /// same durable snapshot as the coins and helper, so restore/reboot never duplicates it.
         /// </summary>
-        public bool TryGrantStarterPackHelper()
+        public bool GrantStarterPack()
         {
-            if (_state == null) return false;
-
-            int targetZone = -1;
-            if (HelperHires(0) < HelperBalance.MaxPerZone)
+            if (_state == null || _state.starterPackGranted) return false;
+            int coins = IapSettings != null ? IapSettings.starterPackCoins : 0;
+            _pendingCoinDisplay += coins;
+            QueueMutation(s =>
             {
-                targetZone = 0;
-            }
-            else if (HelperHires(1) < HelperBalance.MaxPerZone)
-            {
-                targetZone = 1;
-            }
-
-            if (targetZone < 0) return false;
-
-            var candidate = HelperCandidate();
-            candidate.helperHires ??= new int[2];
-            candidate.helperHires[targetZone] = Math.Min(HelperBalance.MaxPerZone, candidate.helperHires[targetZone] + 1);
-
-            BeginHelperWrite(candidate, success =>
-            {
-                if (success)
-                {
-                    AnalyticsService.HelperHire();
-                }
-                _helpers?.Refresh();
+                if (s.starterPackGranted) return false;
+                s.starterPackGranted = true;
+                ProgressionRules.AddCoins(s, coins);
+                s.helperHires ??= new int[2];
+                for (int z = 0; z < s.helperHires.Length; z++)
+                    if (s.helperHires[z] < HelperBalance.MaxPerZone) { s.helperHires[z]++; break; }
+                return true;
             });
-
-            _helpers?.Refresh();
             return true;
         }
+
+        /// <summary>Legacy entry point kept for callers; the helper is part of <see cref="GrantStarterPack"/>.</summary>
+        public bool TryGrantStarterPackHelper() => GrantStarterPack();
     }
 }

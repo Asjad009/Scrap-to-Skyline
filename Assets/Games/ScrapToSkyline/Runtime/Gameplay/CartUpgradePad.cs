@@ -141,7 +141,7 @@ namespace Games.ScrapToSkyline.Gameplay
             for (int i = 0; i < 3; i++)
             {
                 var kind = (CartUpgrade)i; int level = _objective.UpgradeLevel(kind);
-                bool max = level >= CartUpgradeBalance.MaxLevel;
+                bool max = level >= _objective.UpgradeBalance.MaxLevelOf(kind);
                 int cost = _objective.UpgradeBalance.Cost(kind, level);
                 _buttons[i].interactable = !_objective.IsSaving && !max && _objective.Coins >= cost;
                 string now = DisplayValue(kind, level);
@@ -152,9 +152,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             if (_freeUpgradeButton != null)
             {
-                bool anyUnmaxed = _objective != null && (_objective.UpgradeLevel(CartUpgrade.Capacity) < CartUpgradeBalance.MaxLevel ||
-                                                         _objective.UpgradeLevel(CartUpgrade.MoveSpeed) < CartUpgradeBalance.MaxLevel ||
-                                                         _objective.UpgradeLevel(CartUpgrade.CollectSpeed) < CartUpgradeBalance.MaxLevel);
+                bool anyUnmaxed = _objective != null && _objective.NextFreeUpgradeTrack().HasValue;
                 bool canClaim = _objective != null && _objective.CanClaimFreeUpgrade;
                 float cooldownLeft = _objective != null ? _objective.FreeUpgradeCooldownRemaining : 0f;
 
@@ -166,7 +164,9 @@ namespace Games.ScrapToSkyline.Gameplay
                 {
                     _freeUpgradeButton.gameObject.SetActive(true);
                     _freeUpgradeButton.interactable = !_objective.IsSaving;
-                    _freeUpgradeLabel.text = "FREE UPGRADE: WATCH AD (+1 LEVEL)";
+                    bool adReady = _objective.IsRewardedAvailable("reward_free_upgrade");
+                    _freeUpgradeButton.gameObject.SetActive(adReady);
+                    _freeUpgradeLabel.text = "WATCH AD: FREE +1 " + _objective.UpgradeBalance.Label(_objective.NextFreeUpgradeTrack().Value).ToUpperInvariant();
                 }
                 else
                 {
@@ -182,15 +182,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private void OnFreeUpgradeOfferClicked()
         {
             if (_objective == null || !_objective.CanClaimFreeUpgrade) return;
-            for (int i = 0; i < 3; i++)
-            {
-                var kind = (CartUpgrade)i;
-                if (_objective.UpgradeLevel(kind) < CartUpgradeBalance.MaxLevel)
-                {
-                    _objective.RequestFreeUpgradeAd(kind, success => RefreshPanel());
-                    break;
-                }
-            }
+            var next = _objective.NextFreeUpgradeTrack();
+            if (next.HasValue) _objective.RequestFreeUpgradeAd(next.Value, success => RefreshPanel());
         }
         private string DisplayValue(CartUpgrade kind, int level)
         {

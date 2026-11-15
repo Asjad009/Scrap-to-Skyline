@@ -1191,6 +1191,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.BenchObjective
   _adSettings: {fileID: 0}
   _iapSettings: {fileID: 0}
+  _progressionBalance: {fileID: 0}
   _zoneBalance: {fileID: 11400000, guid: 4f997cce9f1cf2a40946840ec9b71821, type: 2}
   _collector: {fileID: 979043528}
   _player: {fileID: 1535164294}

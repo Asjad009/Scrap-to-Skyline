@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c685fddb3e3bf84488a704e349480fe5, type: 3}
+  m_Name: ProgressionBalance
+  m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.ProgressionBalance
+  coinsPerDeliveredItem: 01000000020000000300000004000000i
+  marketCoinsPerItem: 02000000010000000200000003000000i
+  marketInterval: 0.1
+  xpPerItem: 1
+  xpPerSite: 25
+  xpPerSiteGrowth: 10
+  xpPerUpgrade: 6
+  xpPerHelper: 20
+  xpPerSoldItem: 0
+  levelXpBase: 40
+  levelXpGrowth: 1.16
+  levelXpLinear: 20
+  maxLevel: 60
+  levelCoinRewardBase: 20
+  levelCoinRewardPerLevel: 15
+  levelRewards:
+  - level: 5
+    accentId: Milestone
+    bonusCoins: 50
+  - level: 10
+    accentId: 
+    bonusCoins: 250
+  - level: 20
+    accentId: 
+    bonusCoins: 1000
+  dailyTaskCount: 3
+  dailyTaskPool:
+  - kind: 0
+    target: 50
+    rewardCoins: 120
+    minLevel: 1
+  - kind: 1
+    target: 30
+    rewardCoins: 120
+    minLevel: 1
+  - kind: 2
+    target: 2
+    rewardCoins: 150
+    minLevel: 1
+  - kind: 3
+    target: 1
+    rewardCoins: 80
+    minLevel: 1
+  - kind: 3
+    target: 5
+    rewardCoins: 200
+    minLevel: 4
+  - kind: 4
+    target: 40
+    rewardCoins: 100
+    minLevel: 1
+  - kind: 5
+    target: 500
+    rewardCoins: 150
+    minLevel: 3
+  - kind: 0
+    target: 200
+    rewardCoins: 400
+    minLevel: 10
+  dailyRewardPerLevel: 0.08
+  landmarkName: Skyline Tower
+  landmarkUnlockCost: 14000
+  landmarkCenter: {x: 54, y: 0, z: 0}
+  landmarkPadPosition: {x: 54, y: 0, z: -3.2}
+  landmarkUnlockPadPosition: {x: 43.3, y: 0, z: -4}
+  landmarkStages:
+  - wood: 480
+    metal: 240
+    reward: 3600
+  - wood: 600
+    metal: 300
+    reward: 4800
+  - wood: 720
+    metal: 360
+    reward: 6000
+  - wood: 840
+    metal: 420
+    reward: 7800
+  - wood: 960
+    metal: 480
+    reward: 12000

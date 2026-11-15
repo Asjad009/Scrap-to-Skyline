@@ -18,8 +18,11 @@ MonoBehaviour:
   _androidInterstitialAdUnitId: ca-app-pub-3940256099942544/1033173712
   _iosRewardedAdUnitId: ca-app-pub-3940256099942544/1712485313
   _iosInterstitialAdUnitId: ca-app-pub-3940256099942544/4411468910
-  initialSessionQuietPeriodSeconds: 180
-  interstitialCooldownSeconds: 120
+  firstSessionQuietPeriodSeconds: 300
+  initialSessionQuietPeriodSeconds: 120
+  interstitialCooldownSeconds: 180
+  starterPackOfferAfterZones: 1
+  starterPackOfferDelaySeconds: 4
   completedSitesPerInterstitial: 3
   showInterstitialOnZoneUnlock: 1
   freeUpgradeCooldownSeconds: 180

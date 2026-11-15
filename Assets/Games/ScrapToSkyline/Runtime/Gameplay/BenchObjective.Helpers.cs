@@ -33,6 +33,29 @@ namespace Games.ScrapToSkyline.Gameplay
             });
             return true;
         }
+        internal bool ZoneAllSitesComplete(int zone)
+        {
+            if (_zoneBalance == null || zone < 0 || zone >= 2) return false;
+            for (int i = zone * 5; i < zone * 5 + 5; i++) if (!ZoneSiteComplete(i)) return false;
+            return true;
+        }
+
+        /// <summary>A helper sold <paramref name="load"/> items at its hire pad (finished district).</summary>
+        internal void HelperSale(int zone, int load, Vector3 position)
+        {
+            if (load <= 0 || _state == null) return;
+            int price = Progression.MarketCoins(UnlockedRegions - 1);
+            int coins = load * price;
+            _pendingCoinDisplay += coins;
+            QueueMutation(s =>
+            {
+                ProgressionRules.AddCoins(s, coins);
+                ProgressionRules.Ensure(s).soldItems += load;
+                return true;
+            });
+            _progressHud?.FloatText(position + Vector3.up * 1.6f, "+" + coins);
+        }
+
         private BenchSnapshot HelperCandidate()
         {
             var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));

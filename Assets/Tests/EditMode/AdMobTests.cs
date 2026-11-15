@@ -41,8 +41,9 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(_settings.IosInterstitialAdUnitId, Is.EqualTo("ca-app-pub-3940256099942544/4411468910"));
 
             // Verify timing rules in ScriptableObject
-            Assert.That(_settings.initialSessionQuietPeriodSeconds, Is.EqualTo(180f), "Never in first 3 minutes (180s)");
-            Assert.That(_settings.interstitialCooldownSeconds, Is.EqualTo(120f), "At least 2 minutes apart (120s)");
+            Assert.That(_settings.firstSessionQuietPeriodSeconds, Is.EqualTo(300f), "Never in the first session's first 5 minutes (300s)");
+            Assert.That(_settings.initialSessionQuietPeriodSeconds, Is.EqualTo(120f), "Later sessions: not in the first 2 minutes (120s)");
+            Assert.That(_settings.interstitialCooldownSeconds, Is.EqualTo(180f), "At least 3 minutes apart (180s)");
             Assert.That(_settings.completedSitesPerInterstitial, Is.EqualTo(3), "Every 3rd completed site");
             Assert.That(_settings.showInterstitialOnZoneUnlock, Is.True, "Allowed after zone unlock");
             Assert.That(_settings.speedBoostDurationSeconds, Is.EqualTo(60f), "60-second speed boost");
@@ -61,17 +62,12 @@ namespace Games.ScrapToSkyline.EditorTests
             // T = 0s (start)
             Assert.That(service.CanShowInterstitial(), Is.False, "Interstitial must be suppressed at session start.");
 
-            // T = 120s (2 minutes into session)
-            simulatedTime = 120f;
-            Assert.That(service.CanShowInterstitial(), Is.False, "Interstitial must be suppressed before 3 minutes.");
-
-            // T = 179.9s (just before 3 minutes)
-            simulatedTime = 179.9f;
-            Assert.That(service.CanShowInterstitial(), Is.False, "Interstitial must be suppressed at 179.9s.");
-
-            // T = 180.1s (past 3 minutes)
-            simulatedTime = 180.1f;
-            Assert.That(service.CanShowInterstitial(), Is.True, "Interstitial must be allowed after 3 minutes.");
+            simulatedTime = 60f;
+            Assert.That(service.CanShowInterstitial(), Is.False, "Interstitial must be suppressed before the quiet period ends.");
+            simulatedTime = 119.9f;
+            Assert.That(service.CanShowInterstitial(), Is.False, "Interstitial must be suppressed at 119.9s.");
+            simulatedTime = 120.1f;
+            Assert.That(service.CanShowInterstitial(), Is.True, "Interstitial must be allowed after the quiet period.");
         }
 
         [Test]
@@ -97,13 +93,10 @@ namespace Games.ScrapToSkyline.EditorTests
             simulatedTime = 260f;
             Assert.That(service.CanShowInterstitial(), Is.False, "Must be suppressed 60s after previous ad.");
 
-            // T = 319.9s (just under 120s cooldown): still suppressed
-            simulatedTime = 319.9f;
-            Assert.That(service.CanShowInterstitial(), Is.False, "Must be suppressed at 119.9s after previous ad.");
-
-            // T = 320.1s (120.1s after previous ad): cooldown elapsed
-            simulatedTime = 320.1f;
-            Assert.That(service.CanShowInterstitial(), Is.True, "Must be allowed 2 minutes after previous ad.");
+            simulatedTime = 379.9f;
+            Assert.That(service.CanShowInterstitial(), Is.False, "Must be suppressed at 179.9s after previous ad.");
+            simulatedTime = 380.1f;
+            Assert.That(service.CanShowInterstitial(), Is.True, "Must be allowed 3 minutes after previous ad.");
         }
 
         [Test]
@@ -127,7 +120,7 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(site3Triggered, Is.True, "Site 3 must trigger interstitial.");
 
             // Site 4: no ad
-            simulatedTime = 350f; // advance past cooldown
+            simulatedTime = 390f; // advance past cooldown
             bool site4Triggered = service.NotifySiteCompleted();
             Assert.That(site4Triggered, Is.False, "Site 4 must not trigger interstitial.");
 
@@ -140,7 +133,7 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(site6Triggered, Is.True, "Site 6 must trigger interstitial.");
 
             // Zone Unlock: triggers interstitial when cooldown passes
-            simulatedTime = 500f;
+            simulatedTime = 600f;
             bool zoneTriggered = service.NotifyZoneUnlocked();
             Assert.That(zoneTriggered, Is.True, "Zone unlock must trigger interstitial.");
         }

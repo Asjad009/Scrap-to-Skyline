@@ -147,6 +147,8 @@ namespace Games.ScrapToSkyline.Ads
 
             try
             {
+                // Reward/close callbacks touch Unity objects and saves: deliver them on the main thread.
+                MobileAds.RaiseAdEventsOnUnityMainThread = true;
                 MobileAds.Initialize((InitializationStatus initStatus) =>
                 {
                     _isInitialized = true;

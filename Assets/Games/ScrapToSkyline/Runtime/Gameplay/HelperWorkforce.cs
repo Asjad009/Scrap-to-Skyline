@@ -11,6 +11,7 @@ namespace Games.ScrapToSkyline.Gameplay
     public sealed class HelperWorkforce : MonoBehaviour
     {
         private enum Phase { Idle, Supply, Delivery, Saving }
+        private const int SellSite = -2;
         private sealed class Worker
         {
             internal int zone, slot, load, site = -1, waypoint;
@@ -172,12 +173,20 @@ namespace Games.ScrapToSkyline.Gameplay
                     if (!Move(w, deltaTime)) continue;
                     if (w.phase == Phase.Supply)
                     {
-                        w.load = Supply(w.zone, w.material).TakeLoad(Mathf.Min(_balance.loadCapacity, _owner.HelperRemaining(w.site, w.material)));
+                        int want = w.site == SellSite ? _owner.HelperLoad : Mathf.Min(_owner.HelperLoad, _owner.HelperRemaining(w.site, w.material));
+                        w.load = Supply(w.zone, w.material).TakeLoad(want);
                         ShowLoad(w);
                         w.phase = Phase.Idle;
                     }
                     else
                     {
+                        if (w.site == SellSite)
+                        {
+                            // Finished districts keep their helpers busy: they sell scrap at the hire pad.
+                            if (w.load > 0) { _owner.HelperSale(w.zone, w.load, w.body.position); w.load = 0; ShowLoad(w); }
+                            w.phase = Phase.Idle;
+                            continue;
+                        }
                         if (_owner.TryHelperDelivery(w.zone, w.site, w.material, w.load, w.body.position, w.published)) { w.phase = Phase.Saving; break; }
                         w.phase = Phase.Idle;
                     }
@@ -186,6 +195,18 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (w.think > 0) continue;
                 w.think = _balance.decisionInterval;
                 w.site = _owner.NearestHelperSite(w.zone, w.body.position, w.load > 0 ? w.material : (MaterialType?)null);
+                if (w.site < 0 && _owner.ZoneAllSitesComplete(w.zone))
+                {
+                    w.site = SellSite;
+                    if (w.load > 0) { Route(w, HirePosition(w.zone)); w.phase = Phase.Delivery; }
+                    else
+                    {
+                        w.material = w.slot % 2 == 0 ? MaterialType.Wood : MaterialType.Metal;
+                        Route(w, Supply(w.zone, w.material).transform.position);
+                        w.phase = Phase.Supply;
+                    }
+                    continue;
+                }
                 if (w.site < 0)
                 {
                     // Another delivery can satisfy this material while we travel. Supplies replenish;
@@ -215,7 +236,8 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         private bool Move(Worker w, float deltaTime)
         {
-            float budget = _balance.walkSpeed * deltaTime;
+            float speed = _owner.HelperWalkSpeed;
+            float budget = speed * deltaTime;
             while (w.waypoint < w.route.Length && budget > 0)
             {
                 var direction = w.route[w.waypoint] - w.body.position;
@@ -227,7 +249,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 budget -= step;
             }
             bool arrived = w.waypoint >= w.route.Length;
-            if (w.animator != null) w.animator.SetFloat(Speed, arrived ? 0 : _balance.walkSpeed);
+            if (w.animator != null) w.animator.SetFloat(Speed, arrived ? 0 : speed);
             return arrived;
         }
         private static void ShowLoad(Worker w)

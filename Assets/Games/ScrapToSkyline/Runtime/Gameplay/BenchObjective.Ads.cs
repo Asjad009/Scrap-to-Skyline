@@ -30,18 +30,36 @@ namespace Games.ScrapToSkyline.Gameplay
                 var settings = AdSettings;
                 float cooldown = settings != null ? settings.freeUpgradeCooldownSeconds : 180f;
                 bool cooledDown = (Time.unscaledTime - _lastFreeUpgradeTime) >= cooldown;
-                bool hasUpgradableTrack = UpgradeLevel(CartUpgrade.Capacity) < CartUpgradeBalance.MaxLevel ||
-                                          UpgradeLevel(CartUpgrade.MoveSpeed) < CartUpgradeBalance.MaxLevel ||
-                                          UpgradeLevel(CartUpgrade.CollectSpeed) < CartUpgradeBalance.MaxLevel;
+                bool hasUpgradableTrack = false;
+                if (_upgradeBalance != null)
+                    foreach (CartUpgrade kind in CartUpgradeBalance.Tracks)
+                        hasUpgradableTrack |= UpgradeLevel(kind) < _upgradeBalance.MaxLevelOf(kind);
                 return cooledDown && hasUpgradableTrack && CanUseUpgrades && !IsSaving;
             }
         }
 
         public float FreeUpgradeCooldownRemaining => Mathf.Max(0f, (AdSettings?.freeUpgradeCooldownSeconds ?? 180f) - (Time.unscaledTime - _lastFreeUpgradeTime));
 
+        private static int _sessionIndex = -1;
+        /// <summary>True during the first app session ever (persisted session counter).</summary>
+        public static bool IsFirstSession
+        {
+            get
+            {
+                if (_sessionIndex < 0)
+                {
+                    _sessionIndex = PlayerPrefs.GetInt("STS_SessionCount", 0);
+                    PlayerPrefs.SetInt("STS_SessionCount", _sessionIndex + 1);
+                    PlayerPrefs.Save();
+                }
+                return _sessionIndex == 0;
+            }
+        }
+
         public void InitAds()
         {
             _sessionStartTime = Time.unscaledTime;
+            _ = IsFirstSession;
             _adsService ??= new AdMobService(AdSettings);
             InitIap();
             if (IsRemoveAdsPurchased && _adsService is AdMobService admob)
@@ -67,7 +85,8 @@ namespace Games.ScrapToSkyline.Gameplay
             if (settings == null) return false;
 
             float sessionDuration = Time.unscaledTime - _sessionStartTime;
-            if (sessionDuration < settings.initialSessionQuietPeriodSeconds)
+            float quiet = IsFirstSession ? Mathf.Max(settings.firstSessionQuietPeriodSeconds, settings.initialSessionQuietPeriodSeconds) : settings.initialSessionQuietPeriodSeconds;
+            if (sessionDuration < quiet)
             {
                 return false;
             }
@@ -157,8 +176,12 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
+        public bool IsRewardedAvailable(string placementId) => AdsService != null && AdsService.IsRewardedReady(placementId);
+
         public void RequestSpeedBoostAd(Action<bool> onCompleted = null)
         {
+            if (_isSpeedBoostActive || !IsRewardedAvailable("reward_speed_boost")) { onCompleted?.Invoke(false); return; }
+            AnalyticsService.AdRewardedOffer("reward_speed_boost");
             AdsService.ShowRewarded("reward_speed_boost", success =>
             {
                 if (success)
@@ -168,43 +191,35 @@ namespace Games.ScrapToSkyline.Gameplay
                 onCompleted?.Invoke(success);
             });
         }
-
         #endregion
 
         #region Rewarded Free Upgrade
 
+        /// <summary>Queues one free level for <paramref name="kind"/>; durable with the next save.</summary>
         public bool TryGrantFreeUpgrade(CartUpgrade kind)
         {
-            if (!CanUseUpgrades || IsSaving || Time.timeScale == 0f || _state == null) return false;
-            int level = UpgradeLevel(kind);
-            if (level >= CartUpgradeBalance.MaxLevel) return false;
-
-            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
-            candidate.revision++;
-            int newLevel = level + 1;
-            switch (kind)
-            {
-                case CartUpgrade.Capacity: candidate.capacityLevel++; break;
-                case CartUpgrade.MoveSpeed: candidate.moveSpeedLevel++; break;
-                case CartUpgrade.CollectSpeed: candidate.collectSpeedLevel++; break;
-            }
-            candidate.wood = _collector.Inventory.Wood;
-            candidate.metal = _collector.Inventory.Metal;
-            _checkpoint = false;
-            _isReplayCommitPending = _isResetCommitPending = false;
-            _candidate = candidate;
+            if (_state == null || _upgradeBalance == null) return false;
+            if (UpgradeLevel(kind) >= _upgradeBalance.MaxLevelOf(kind)) return false;
             _lastFreeUpgradeTime = Time.unscaledTime;
             UpgradeError = null;
-            BeginWrite(candidate);
-            Refresh();
-            AnalyticsService.Upgrade(kind.ToString().ToLowerInvariant(), newLevel);
+            QueueMutation(s =>
+            {
+                int level = CartUpgradeBalance.GetLevel(s, kind);
+                if (level >= _upgradeBalance.MaxLevelOf(kind)) return false;
+                CartUpgradeBalance.SetLevel(s, kind, level + 1);
+                return true;
+            });
+            AnalyticsService.Upgrade(kind.ToString().ToLowerInvariant(), UpgradeLevel(kind) + 1);
             return true;
         }
 
         public void RequestFreeUpgradeAd(CartUpgrade kind, Action<bool> onCompleted = null)
         {
+            if (!CanClaimFreeUpgrade || !IsRewardedAvailable("reward_free_upgrade")) { onCompleted?.Invoke(false); return; }
+            AnalyticsService.AdRewardedOffer("reward_free_upgrade");
             AdsService.ShowRewarded("reward_free_upgrade", success =>
             {
+                // The official reward callback is the only grant path; one callback queues one level.
                 if (success)
                 {
                     TryGrantFreeUpgrade(kind);

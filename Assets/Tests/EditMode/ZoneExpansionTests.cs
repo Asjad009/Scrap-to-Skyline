@@ -41,15 +41,16 @@ namespace Games.ScrapToSkyline.EditorTests
             while (ZoneEconomy.Fund(state, _balance, 0)) { }
             Assert.That(state.coins, Is.Zero); Assert.That(state.zones.paid[0], Is.EqualTo(23));
             var save = new BenchSave(_directory); save.Commit(state, 24);
-            state = new BenchSave(_directory).Load(24); state.coins = 100;
+            int topUp = _balance.zones[0].unlockCost + 77;
+            state = new BenchSave(_directory).Load(24); state.coins = topUp;
             while (ZoneEconomy.Fund(state, _balance, 0)) { }
             Assert.That(state.zones.paid[0], Is.EqualTo(_balance.zones[0].unlockCost));
-            Assert.That(state.coins, Is.EqualTo(100 - (_balance.zones[0].unlockCost - 23)));
+            Assert.That(state.coins, Is.EqualTo(topUp - (_balance.zones[0].unlockCost - 23)));
             Assert.That(ZoneEconomy.Fund(state, _balance, 0), Is.False);
         }
         [Test] public void AllTenSitesConsumeTheirRecipesRewardOnceAndSurviveReplay()
         {
-            var state = new BenchSnapshot { revision = 1, coins = 1000 };
+            var state = new BenchSnapshot { revision = 1, coins = 100000 };
             for (int z = 0; z < 2; z++) while (ZoneEconomy.Fund(state, _balance, z)) { }
             Assert.That(ZoneEconomy.Deliver(state, _balance, 1), Is.False, "Sites restore in order.");
             int expectedCoins = state.coins;
@@ -73,7 +74,7 @@ namespace Games.ScrapToSkyline.EditorTests
         }
         [Test] public void LockedSitesAndMissingMaterialsDoNotChangeWalletOrProgress()
         {
-            var state = new BenchSnapshot { coins = 100, wood = 12 };
+            var state = new BenchSnapshot { coins = _balance.zones[0].unlockCost + 20, wood = 12 };
             Assert.That(ZoneEconomy.Deliver(state, _balance, 0), Is.False); Assert.That(state.wood, Is.EqualTo(12));
             while (ZoneEconomy.Fund(state, _balance, 0)) { }
             state.wood = 0;

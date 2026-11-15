@@ -26,6 +26,7 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Legacy DefaultVolumeProfile has four missing-script references in the static checker.
 - Minor worker foot sliding remains; hand contact can have a small solver offset.
 - Physical-device lifecycle and performance are unmeasured, not gameplay blockers.
+- IAP receipt validation is scaffolded but off: generate GooglePlayTangle (IAP Receipt Validation Obfuscator, needs the Play license key) and add define STS_IAP_RECEIPT_VALIDATION.
 
 ## Helper workers (2026-11-13)
 - Workshop Street/Riverside Park each have a hire pad: 40/80 coins, at most two saved helpers; hires survive checkpoints and replay.
@@ -113,3 +114,30 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Enabled GPU instancing on materials, static batching on props, and verified zero-alloc object pooling.
 - Handled Android back button for pause/popups, saved cargo on application pause, and respected safe areas.
 - 205 EditMode and 83 PlayMode tests passed; built mobile development APK to Builds/Mobile_Ready_20261114/ (50,477,583 bytes).
+
+## Polish pass - Phase 1: solid (2026-11-15)
+- Reward race fixed: AwardCoins, free upgrade, tutorial and Starter Pack now queue into the next durable save (never overlap an in-flight write, re-queued on failure); pad saves/replay clone the full snapshot so tutorial/progress fields survive.
+- Bonus, free-upgrade and speed ads check IsRewardedReady first; ad callbacks run on the main thread; pause waits briefly for an in-flight write, then saves queued rewards and cargo; quit saves too.
+- Upgrade panel shows 6 compact tracks; coin piles/market sign no longer allocate per frame; save size cap raised to 32 KB.
+- 209 EditMode and 83 PlayMode tests pass.
+
+## Polish pass - Phase 2: security (2026-11-15)
+- IAP was simulated (free grants, hard-coded $ prices): now real Unity IAP 4.12; grants only from ProcessPurchase/restore, persisted, prices from store metadata ("..." until loaded).
+- Starter Pack granted once via a save flag; offline earnings capped at 120 min and a clock rollback credits nothing; saves stay dual-slot SHA-256 with fallback.
+- Repo has no keystores, secrets or real ad IDs (Google test IDs only); no cheat/debug menus exist in runtime code.
+
+## Polish pass - Phase 3: progression and economy (2026-11-15)
+- 6 curve tracks x 30 levels (CartUpgradeBalance), XP/levels + daily tasks + Skyline Tower landmark + scrap markets (ProgressionBalance), all authored by Editor/EconomySetup.
+- EconomySimulatorTests plays an average player against the real assets and asserts the pacing targets below.
+
+| Metric (simulated average player) | Target | Result |
+|---|---|---|
+| First coins / restoration / upgrade affordable | 10 s / 30 s / 60 s | 6 s / 6 s / 6 s |
+| Workshop Street / Riverside Park unlock | 8-12 / 30-45 min | 8.0 / 34.3 min |
+| Skyline Tower complete | 2-3 h | 2.2 h |
+| All upgrade tracks maxed | 3-4 h | 3.2 h |
+| Max gap between purchases (early / mid / late) | 90 s / 5 min / 15 min | 85 s / 3.6 min / 7.7 min |
+| Gates / landmark gate / helpers | - | 515, 1400 / 14000 / 120, 300 coins |
+| Item coins (yard, WS, RP, tower) / market | - | 1, 2, 3, 4 / 2, 1, 2, 3 per item |
+| Offline cap / idle base | 2 h | 2 coins/min/site, x1-x4 via Idle track |
+NEXT: Phase 4 step 1 - game feel: pickup/delivery juice, camera look-ahead, upgrade/unlock celebrations.

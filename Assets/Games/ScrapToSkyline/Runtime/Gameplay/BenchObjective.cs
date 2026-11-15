@@ -29,6 +29,8 @@ namespace Games.ScrapToSkyline.Gameplay
         [SerializeField] private CartUpgradeBalance _upgradeBalance;
         public CartUpgradeBalance UpgradeBalance => _upgradeBalance;
         public int Coins => _state?.coins ?? 0;
+        /// <summary>Committed coins plus rewards waiting for the next save (display only).</summary>
+        public int DisplayCoins => Coins + _pendingCoinDisplay + _inflightCoinDisplay;
         public bool CanUseUpgrades => _state != null && _upgradeBalance != null && !IsCompletionPhaseActive && !IsReplayDialogOpen && !IsResetDialogOpen;
         public string UpgradeError { get; private set; }
         private int SaveCapacity => _upgradeBalance != null ? _upgradeBalance.Capacity(CartUpgradeBalance.MaxLevel) : _collector.Inventory.Capacity;
@@ -43,27 +45,19 @@ namespace Games.ScrapToSkyline.Gameplay
             get => (_state != null && _state.tutorialCompleted) || PlayerPrefs.GetInt("STS_TutorialCompleted", 0) == 1;
             set
             {
+                // Committed state changes only through a durable write (see CompleteTutorial).
                 PlayerPrefs.SetInt("STS_TutorialCompleted", value ? 1 : 0);
                 PlayerPrefs.Save();
-                if (_state != null)
-                {
-                    _state.tutorialCompleted = value;
-                }
             }
         }
 
         public void CompleteTutorial()
         {
+            if (_state != null && _state.tutorialCompleted) return;
             TutorialCompleted = true;
             AnalyticsService.TutorialComplete();
             if (_state != null)
-            {
-                var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
-                candidate.tutorialCompleted = true;
-                candidate.revision++;
-                _candidate = candidate;
-                BeginWrite(candidate);
-            }
+                QueueMutation(s => { if (s.tutorialCompleted) return false; s.tutorialCompleted = true; return true; });
         }
 
         [SerializeField] private IdleIncomeSettings _idleSettings;
@@ -78,17 +72,63 @@ namespace Games.ScrapToSkyline.Gameplay
         private readonly Transform[] _yardCoinVisuals = new Transform[3];
         private readonly TextMesh[] _yardCoinLabels = new TextMesh[3];
 
+        // Rewards granted outside a pad transaction (idle piles, offline, gifts, ads, purchases).
+        // They are queued and folded into the next durable write, so an in-flight save never
+        // drops or duplicates them. A failed write re-queues them.
+        private readonly List<Func<BenchSnapshot, bool>> _pendingMutations = new List<Func<BenchSnapshot, bool>>();
+        private List<Func<BenchSnapshot, bool>> _inflightMutations;
+        private int _pendingCoinDisplay;
+        private int _inflightCoinDisplay;
+        private float _nextMutationAttempt;
+        public bool HasPendingRewards => _pendingMutations.Count > 0 || _inflightMutations != null;
+
         public bool AwardCoins(int amount)
         {
             if (amount <= 0 || _state == null) return false;
-            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
-            candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + amount);
-            candidate.revision++;
+            _pendingCoinDisplay += amount;
+            QueueMutation(s => { s.coins = (int)Math.Min(int.MaxValue, (long)s.coins + amount); return true; });
+            _uiManager?.SetCoins(DisplayCoins);
+            return true;
+        }
+
+        internal void QueueMutation(Func<BenchSnapshot, bool> mutation)
+        {
+            if (mutation != null) _pendingMutations.Add(mutation);
+        }
+
+        private bool TryFlushMutations(bool force = false)
+        {
+            if (_write != null || _state == null || _pendingMutations.Count == 0 || (!force && Time.unscaledTime < _nextMutationAttempt)) return false;
+            var candidate = CloneState();
+            var applied = new List<Func<BenchSnapshot, bool>>(_pendingMutations);
+            _pendingMutations.Clear();
+            bool changed = false;
+            foreach (var mutation in applied) changed |= mutation(candidate);
+            if (!changed) { _pendingCoinDisplay = 0; return false; }
+            _inflightCoinDisplay = _pendingCoinDisplay; _pendingCoinDisplay = 0;
+            _inflightMutations = applied;
+            _checkpoint = true;
+            _isReplayCommitPending = _isResetCommitPending = false;
             _candidate = candidate;
             BeginWrite(candidate);
-            Refresh();
-            _uiManager?.SetCoins(Coins);
             return true;
+        }
+
+        private void ResolveMutationWrite(bool success)
+        {
+            if (_inflightMutations == null) return;
+            if (!success) { _pendingMutations.InsertRange(0, _inflightMutations); _pendingCoinDisplay += _inflightCoinDisplay; _nextMutationAttempt = Time.unscaledTime + 2f; }
+            _inflightCoinDisplay = 0;
+            _inflightMutations = null;
+        }
+
+        /// <summary>Deep copy of the committed state with the next revision and live cargo.</summary>
+        private BenchSnapshot CloneState()
+        {
+            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
+            candidate.revision = _state.revision + 1;
+            if (_collector != null) { candidate.wood = _collector.Inventory.Wood; candidate.metal = _collector.Inventory.Metal; }
+            return candidate;
         }
 
         public int GetRestoredSiteCount()
@@ -107,31 +147,17 @@ namespace Games.ScrapToSkyline.Gameplay
             return count;
         }
 
-        public int UpgradeLevel(CartUpgrade kind) => _state == null ? 0 : kind switch
-        {
-            CartUpgrade.Capacity => _state.capacityLevel,
-            CartUpgrade.MoveSpeed => _state.moveSpeedLevel,
-            CartUpgrade.CollectSpeed => _state.collectSpeedLevel,
-            _ => throw new ArgumentOutOfRangeException(nameof(kind))
-        };
+        public int UpgradeLevel(CartUpgrade kind) => _state == null ? 0 : CartUpgradeBalance.GetLevel(_state, kind);
 
         public bool TryPurchaseUpgrade(CartUpgrade kind)
         {
             if (!CanUseUpgrades || IsSaving || Time.timeScale == 0f || _upgradePad == null || !_upgradePad.IsOpen) return false;
             int level = UpgradeLevel(kind);
-            if (level >= CartUpgradeBalance.MaxLevel || Coins < _upgradeBalance.Cost(kind, level)) return false;
-            var candidate = JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state));
-            candidate.revision++;
+            if (!IsTrackUnlocked(kind) || level >= _upgradeBalance.MaxLevelOf(kind) || Coins < _upgradeBalance.Cost(kind, level)) return false;
+            var candidate = CloneState();
             candidate.coins -= _upgradeBalance.Cost(kind, level);
             int newLevel = level + 1;
-            switch (kind)
-            {
-                case CartUpgrade.Capacity: candidate.capacityLevel++; break;
-                case CartUpgrade.MoveSpeed: candidate.moveSpeedLevel++; break;
-                case CartUpgrade.CollectSpeed: candidate.collectSpeedLevel++; break;
-            }
-            candidate.wood = _collector.Inventory.Wood;
-            candidate.metal = _collector.Inventory.Metal;
+            CartUpgradeBalance.SetLevel(candidate, kind, newLevel);
             _checkpoint = false;
             _isReplayCommitPending = _isResetCommitPending = false;
             _candidate = candidate;
@@ -330,6 +356,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 }
             }
 
+            InstallProgression();
             try
             {
                 _state = _save.Load(SaveCapacity);
@@ -459,6 +486,7 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             UpdateSpeedBoost(Time.deltaTime);
             UpdateAudioPause();
+            UpdateProgression();
             UpdateDeliveryFeedback();
             UpdateYardCoinPiles();
             if (_fullCartFeedback != null && _fullCartFeedback.ReportCount != _lastFullReport)
@@ -494,7 +522,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 {
                     Debug.LogWarning(_write.Exception.GetBaseException().Message, this);
                     _zones?.ReportSaveFailure();
-                    if (_state != null && _candidate != null && (_candidate.capacityLevel != _state.capacityLevel || _candidate.moveSpeedLevel != _state.moveSpeedLevel || _candidate.collectSpeedLevel != _state.collectSpeedLevel))
+                    if (_state != null && _candidate != null && _inflightMutations == null && UpgradeLevelsChanged(_state, _candidate))
                         UpgradeError = "Save failed. Coins were not spent. Try again.";
                     _activeRunId = _state?.runId ?? _activeRunId;
                     _eventWriter?.TryWrite(
@@ -630,6 +658,9 @@ namespace Games.ScrapToSkyline.Gameplay
 
                         _isResetCommitPending = false;
                         PublishZoneFeedback(_state, _candidate);
+                        PublishProgressionFeedback(_state, _candidate);
+                        PublishLandmarkFeedback(_state, _candidate);
+                        if (_state != null && UpgradeLevelsChanged(_state, _candidate)) _upgradeFeedback = true;
                         _state = _candidate;
                         _collector.CargoLocked = false;
                         RestoreCargo(_state);
@@ -649,15 +680,23 @@ namespace Games.ScrapToSkyline.Gameplay
                         Debug.LogWarning($"Rejected stale write result from run '{_candidate?.runId}' (active run is '{_activeRunId}').");
                     }
                 }
-                ResolveHelperWrite(!_write.IsFaulted && !_write.IsCanceled && _state == _candidate);
+                bool published = !_write.IsFaulted && !_write.IsCanceled && _state == _candidate;
+                ResolveMutationWrite(published);
+                ResolveHelperWrite(published);
                 _write = null;
                 _nextWrite = Time.time + 0.12f;
                 _nextCheckpoint = Time.unscaledTime + 2f;
                 if (_queuedPauseCheckpoint)
                 {
                     _queuedPauseCheckpoint = false;
-                    CheckpointCargo();
+                    SaveForBackground();
                 }
+                Refresh();
+                return;
+            }
+
+            if (TryFlushMutations())
+            {
                 Refresh();
                 return;
             }
@@ -1098,11 +1137,28 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (_state != null)
                 {
                     if (_write == null)
-                        CheckpointCargo();
+                        SaveForBackground();
                     else
+                    {
                         _queuedPauseCheckpoint = true;
+                        // Android may kill a paused app: give the in-flight write a moment, publish it,
+                        // then persist queued rewards/cargo before the OS freezes us.
+                        try { if (_write.Wait(300)) Update(); } catch (AggregateException) { Update(); }
+                    }
                 }
             }
+        }
+
+        private void SaveForBackground()
+        {
+            if (!TryFlushMutations(force: true)) CheckpointCargo();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (_state == null) return;
+            if (_write != null) { try { if (_write.Wait(500)) Update(); } catch (AggregateException) { Update(); } }
+            if (_write == null) SaveForBackground();
         }
 
         private void CheckpointCargo()
@@ -1130,31 +1186,25 @@ namespace Games.ScrapToSkyline.Gameplay
             string unlocked = unlockedAccents ?? (_state != null ? _state.unlockedAccents : AccentRegistry.DefaultId);
             bool fc = firstClear ?? (_state != null && _state.firstClear);
 
-            var candidate = new BenchSnapshot
-            {
-                revision = (_state != null ? _state.revision : 0) + 1,
-                runId = _activeRunId,
-                delivered = delivered,
-                wood = wood,
-                metal = metal,
-                continued = continued,
-                awningWood = awningWood,
-                awningMetal = awningMetal,
-                awningContinued = awningContinued,
-                pavilionWood = pavilionWood,
-                pavilionMetal = pavilionMetal,
-                pavilionContinued = pavilionContinued,
-                firstClear = fc,
-                unlockedAccents = unlocked,
-                selectedAccent = accent,
-                completionPhase = completionPhase,
-                coins = _state?.coins ?? 0,
-                capacityLevel = _state?.capacityLevel ?? 0,
-                moveSpeedLevel = _state?.moveSpeedLevel ?? 0,
-                collectSpeedLevel = _state?.collectSpeedLevel ?? 0,
-                zones = _state?.zones?.Copy(),
-                helperHires = _state?.helperHires == null ? null : (int[])_state.helperHires.Clone()
-            };
+            // Clone committed state so every persisted field (tutorial, progression, purchases)
+            // survives pad transactions; only the yard fields below are replaced.
+            var candidate = _state != null ? JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(_state)) : new BenchSnapshot { helperHires = new int[2] };
+            candidate.revision = (_state != null ? _state.revision : 0) + 1;
+            candidate.runId = _activeRunId;
+            candidate.delivered = delivered;
+            candidate.wood = wood;
+            candidate.metal = metal;
+            candidate.continued = continued;
+            candidate.awningWood = awningWood;
+            candidate.awningMetal = awningMetal;
+            candidate.awningContinued = awningContinued;
+            candidate.pavilionWood = pavilionWood;
+            candidate.pavilionMetal = pavilionMetal;
+            candidate.pavilionContinued = pavilionContinued;
+            candidate.firstClear = fc;
+            candidate.unlockedAccents = unlocked;
+            candidate.selectedAccent = accent;
+            candidate.completionPhase = completionPhase;
             if (_upgradeBalance != null && _state != null)
             {
                 if (!_state.IsBenchComplete && candidate.IsBenchComplete) candidate.coins = (int)Math.Min(int.MaxValue, (long)candidate.coins + _upgradeBalance.RestorationCoins(0));
@@ -1178,10 +1228,21 @@ namespace Games.ScrapToSkyline.Gameplay
             _collector.CargoLocked = true;
             try
             {
+                ApplyProgressionToCandidate(candidate);
                 var prepared = _save.Prepare(candidate, SaveCapacity);
                 _write = Task.Run(() => _save.Write(prepared));
             }
             catch (Exception ex) when (IsSaveError(ex)) { _write = Task.FromException(ex); }
+        }
+
+        private bool _upgradeFeedback;
+        public bool ConsumeUpgradeFeedback() { bool v = _upgradeFeedback; _upgradeFeedback = false; return v; }
+
+        private static bool UpgradeLevelsChanged(BenchSnapshot a, BenchSnapshot b)
+        {
+            foreach (var kind in CartUpgradeBalance.Tracks)
+                if (CartUpgradeBalance.GetLevel(a, kind) != CartUpgradeBalance.GetLevel(b, kind)) return true;
+            return false;
         }
 
         private void RestoreCargo(BenchSnapshot snapshot)
@@ -1209,6 +1270,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private void OnDestroy()
         {
             if (_helpers != null) Destroy(_helpers.gameObject);
+            if (_landmark != null) Destroy(_landmark.gameObject);
+            if (_progressHud != null) Destroy(_progressHud.gameObject);
             if (_zones != null) Destroy(_zones.gameObject);
             if (_upgradePad != null) Destroy(_upgradePad.gameObject);
             if (_hud != null) Destroy(_hud.gameObject);
@@ -1283,7 +1346,7 @@ namespace Games.ScrapToSkyline.Gameplay
             // Drive new UI Kit HUD
             if (_uiManager != null)
             {
-                _uiManager.SetCoins(Coins);
+                _uiManager.SetCoins(DisplayCoins);
                 if (_zones != null && _zones.RenderHud())
                 {
                     // Zone HUD was rendered — also render to UIManager via zone-aware path
@@ -1326,7 +1389,7 @@ namespace Games.ScrapToSkyline.Gameplay
             bool continued = _state != null && (legacyJob == 0 ? _state.continued : legacyJob == 1 ? _state.awningContinued : _state.pavilionContinued);
             _hud.Render(legacyJob, lw, lgw, lm, lgm, legacyInv.Wood, legacyInv.Metal, legacyInv.Capacity,
                 IsSaving, _error != null, _state == null, complete, continued);
-            _hud.SetCoins(Coins);
+            _hud.SetCoins(DisplayCoins);
         }
 
         private void CreatePresentation()
@@ -1776,21 +1839,26 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
+        private readonly bool[] _yardDone = new bool[3];
+        private readonly Vector3[] _yardPadPositions = new Vector3[3];
+        private float _nextYardPileRefresh;
+
         private void UpdateYardCoinPiles()
         {
             if (_idleService == null || _player == null) return;
-            bool[] completed = new[] { IsBenchComplete, IsAwningComplete, IsPavilionComplete };
-            Vector3[] padPositions = new[]
-            {
-                transform.position + PadOffset,
-                transform.position + AwningPadOffset,
-                transform.position + PavilionPadOffset
-            };
+            // Accrual touches disk periodically; a few refreshes per second are plenty for coin piles.
+            if (Time.unscaledTime < _nextYardPileRefresh) return;
+            _nextYardPileRefresh = Time.unscaledTime + .2f;
+            _yardDone[0] = IsBenchComplete; _yardDone[1] = IsAwningComplete; _yardDone[2] = IsPavilionComplete;
+            _yardPadPositions[0] = transform.position + PadOffset;
+            _yardPadPositions[1] = transform.position + AwningPadOffset;
+            _yardPadPositions[2] = transform.position + PavilionPadOffset;
+            _idleService.Multiplier = IdleMultiplier;
 
             for (int i = 0; i < 3; i++)
             {
                 if (_yardCoinPiles[i] == null) continue;
-                if (!completed[i])
+                if (!_yardDone[i])
                 {
                     if (_yardCoinPiles[i].activeSelf) _yardCoinPiles[i].SetActive(false);
                     continue;
@@ -1805,7 +1873,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     _yardCoinVisuals[i].localScale = new Vector3(s, s, s);
                     _yardCoinLabels[i].text = "+" + coins;
 
-                    var delta = _player.position - padPositions[i];
+                    var delta = _player.position - _yardPadPositions[i];
                     delta.y = 0;
                     if (delta.sqrMagnitude <= 1.4f * 1.4f)
                     {
@@ -1815,7 +1883,7 @@ namespace Games.ScrapToSkyline.Gameplay
                             AwardCoins(claimed);
                             _audioCoordinator?.OnDepositCommitted();
                             _audioCoordinator?.Haptics?.TriggerLightHaptic();
-                            _uiManager?.PlayCoinsFlyToHud(padPositions[i], 5);
+                            _uiManager?.PlayCoinsFlyToHud(_yardPadPositions[i], 5);
                             _yardCoinPiles[i].SetActive(false);
                         }
                     }

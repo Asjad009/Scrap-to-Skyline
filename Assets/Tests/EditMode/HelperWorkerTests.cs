@@ -18,7 +18,7 @@ namespace Games.ScrapToSkyline.EditorTests
             var zones = AssetDatabase.LoadAssetAtPath<ZoneExpansionBalance>(ZoneExpansionSetup.BalancePath);
             var b = zones.helpers;
             Assert.That(b, Is.Not.Null); Assert.That(b.IsValid(), Is.True);
-            Assert.That(b.loadCapacity, Is.EqualTo(3)); Assert.That(b.hireCosts, Is.EqualTo(new[] { 40, 80 }));
+            Assert.That(b.loadCapacity, Is.EqualTo(3)); Assert.That(b.hireCosts, Is.EqualTo(new[] { 120, 300 }));
             Assert.That(AssetDatabase.GetAssetPath(b.workerPrefab), Does.EndWith("Worker/Worker.prefab"));
             Assert.That(b.woodPrefab.Material, Is.EqualTo(Studio.Core.Inventory.MaterialType.Wood));
             Assert.That(b.metalPrefab.Material, Is.EqualTo(Studio.Core.Inventory.MaterialType.Metal));

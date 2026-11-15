@@ -93,6 +93,31 @@ namespace Games.ScrapToSkyline.Analytics
             LogEvent("purchase", StringParameter("product_id", productId));
         }
 
+        public static void TutorialStep(int step, string name)
+        {
+            LogEvent("tutorial_step", new AnalyticsParameter("step", step), StringParameter("step_name", name));
+        }
+
+        public static void LevelUp(int level)
+        {
+            LogEvent("level_up", new AnalyticsParameter("level", level));
+        }
+
+        public static void DailyTaskComplete(string task)
+        {
+            LogEvent("daily_task_complete", StringParameter("task", task));
+        }
+
+        public static void AdRewardedOffer(string placement)
+        {
+            LogEvent("ad_rewarded_offer", StringParameter("placement", placement));
+        }
+
+        public static void OfflineClaim(int coins, bool doubled)
+        {
+            LogEvent("offline_claim", new AnalyticsParameter("coins", coins), new AnalyticsParameter("doubled", doubled ? 1 : 0));
+        }
+
         private static AnalyticsParameter StringParameter(string name, string value)
         {
             return new AnalyticsParameter(name, value ?? string.Empty);

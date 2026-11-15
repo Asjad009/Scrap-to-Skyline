@@ -149,6 +149,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void AdvanceTo(TutorialStep nextStep)
         {
             _step = nextStep;
+            Games.ScrapToSkyline.Analytics.AnalyticsService.TutorialStep((int)nextStep, nextStep.ToString());
             UpdateStepState();
         }
 

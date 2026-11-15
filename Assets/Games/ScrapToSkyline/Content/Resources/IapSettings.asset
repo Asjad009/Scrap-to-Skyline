@@ -18,7 +18,5 @@ MonoBehaviour:
   starterPackExtraHelpers: 1
   _removeAdsTitle: Remove Ads
   _removeAdsDescription: Disables all interstitial ads permanently. Rewarded ads remain optional.
-  _removeAdsDefaultPrice: $1.99
   _starterPackTitle: Starter Pack
   _starterPackDescription: Get +500 Coins and +1 extra helper worker permanently!
-  _starterPackDefaultPrice: $2.99

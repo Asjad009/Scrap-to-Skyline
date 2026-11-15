@@ -23,8 +23,13 @@ namespace Games.ScrapToSkyline.Tests
         private CollectService Collector => Object.FindFirstObjectByType<CollectService>();
         private CartUpgradePad Pad => Object.FindFirstObjectByType<CartUpgradePad>();
         private Transform Player => GameObject.Find("WorkerCart").transform;
+        // Helper/idle tracks unlock with the first district; yard tests cover the three cart tracks.
+        private static readonly CartUpgrade[] PlayerTracks = { CartUpgrade.Capacity, CartUpgrade.MoveSpeed, CartUpgrade.CollectSpeed };
+        private CartUpgradeBalance B => Objective.UpgradeBalance;
+        private int FirstLevelCosts => B.Cost(CartUpgrade.Capacity, 0) + B.Cost(CartUpgrade.MoveSpeed, 0) + B.Cost(CartUpgrade.CollectSpeed, 0);
         [SetUp] public void SetUp()
         {
+            BenchObjective.ProgressionOverride = ProgressionBalance.CreateNeutral();
             _directory = Path.Combine(Path.GetTempPath(), "STSUpgradeYard-" + Guid.NewGuid().ToString("N"));
             SceneManager.sceneLoaded += ConfigureSave;
         }
@@ -36,6 +41,7 @@ namespace Games.ScrapToSkyline.Tests
         [UnityTearDown] public IEnumerator TearDown()
         {
             SceneManager.sceneLoaded -= ConfigureSave;
+            BenchObjective.ProgressionOverride = null;
             if (Objective != null) Object.DestroyImmediate(Objective);
             yield return null;
             if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
@@ -118,12 +124,12 @@ namespace Games.ScrapToSkyline.Tests
             yield return WaitFor(() => Objective.IsBenchComplete && !Objective.IsSaving);
             Assert.That(Objective.Coins, Is.EqualTo(Objective.UpgradeBalance.RestorationCoins(0)));
             yield return Load(); // Completion does not grant the same reward twice.
-            Assert.That(Objective.Coins, Is.EqualTo(60));
+            Assert.That(Objective.Coins, Is.EqualTo(B.RestorationCoins(0)));
             Capture("yard", false);
             yield return OpenPad();
             Capture("panel", true);
             string balanceBefore = JsonUtility.ToJson(Objective.UpgradeBalance);
-            foreach (CartUpgrade kind in Enum.GetValues(typeof(CartUpgrade)))
+            foreach (CartUpgrade kind in PlayerTracks)
             {
                 // Exercise the actual panel's purchase button.
                 string buttonName = kind == CartUpgrade.Capacity ? "CART CAPACITY" : kind == CartUpgrade.MoveSpeed ? "MOVE SPEED" : "COLLECT SPEED";
@@ -132,33 +138,36 @@ namespace Games.ScrapToSkyline.Tests
                 yield return WaitFor(() => !Objective.IsSaving && Objective.UpgradeLevel(kind) == 1);
                 Assert.That(Object.FindFirstObjectByType<PointerInputAdapter>().Suspended, Is.True, "Publishing a purchase must keep movement suspended while its panel is open.");
             }
-            Assert.That(Objective.Coins, Is.Zero);
-            Assert.That(Object.FindFirstObjectByType<YardHud>().CoinSummary, Is.EqualTo("COINS  0"));
+            int left = B.RestorationCoins(0) - FirstLevelCosts;
+            Assert.That(Objective.Coins, Is.EqualTo(left));
+            Assert.That(Object.FindFirstObjectByType<YardHud>().CoinSummary, Is.EqualTo("COINS  " + left));
             Assert.That(Objective.TryPurchaseUpgrade(CartUpgrade.Capacity), Is.False, "Insufficient funds cannot purchase.");
             Assert.That(JsonUtility.ToJson(Objective.UpgradeBalance), Is.EqualTo(balanceBefore));
-            Collector.Inventory.TryAdd(MaterialType.Wood, 15);
+            int cap1 = B.Capacity(1);
+            Collector.Inventory.TryAdd(MaterialType.Wood, cap1);
             Pad.Close();
             Assert.That(Object.FindFirstObjectByType<PointerInputAdapter>().Suspended, Is.False);
             Assert.That(Object.FindFirstObjectByType<PointerInputAdapter>().RequiresFreshPress, Is.True);
             Move(new Vector3(0, 0, 1));
-            yield return WaitFor(() => !Objective.IsSaving && new BenchSave(_directory).Load(24).wood == 15);
+            yield return WaitFor(() => !Objective.IsSaving && new BenchSave(_directory).Load(B.Capacity(B.MaxLevelOf(CartUpgrade.Capacity))).wood == cap1);
             yield return Load();
-            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(15));
-            Assert.That(Collector.Inventory.Wood, Is.EqualTo(15));
-            Assert.That(Player.GetComponent<MovementMotor>().MoveSpeed, Is.EqualTo(4.3f).Within(.001));
-            Assert.That(Player.GetComponent<PickupScanner>().CollectionInterval, Is.EqualTo(.1f).Within(.001));
-            foreach (CartUpgrade kind in Enum.GetValues(typeof(CartUpgrade))) Assert.That(Objective.UpgradeLevel(kind), Is.EqualTo(1));
+            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(cap1));
+            Assert.That(Collector.Inventory.Wood, Is.EqualTo(cap1));
+            Assert.That(Player.GetComponent<MovementMotor>().MoveSpeed, Is.EqualTo(B.Value(CartUpgrade.MoveSpeed, 1)).Within(.001));
+            Assert.That(Player.GetComponent<PickupScanner>().CollectionInterval, Is.EqualTo(B.Value(CartUpgrade.CollectSpeed, 1)).Within(.001));
+            foreach (CartUpgrade kind in PlayerTracks) Assert.That(Objective.UpgradeLevel(kind), Is.EqualTo(1));
         }
 
         [UnityTest]
         public IEnumerator FiveLevelsEachStopAtMaxAndDismissalAllowsExitAndReentry()
         {
-            new BenchSave(_directory).Commit(new BenchSnapshot { revision = 1, coins = 5000 }, 24);
+            const int bank = 10000000;
+            new BenchSave(_directory).Commit(new BenchSnapshot { revision = 1, coins = bank }, 24);
             yield return Load(); yield return OpenPad();
             int spent = 0;
-            foreach (CartUpgrade kind in Enum.GetValues(typeof(CartUpgrade)))
+            foreach (CartUpgrade kind in PlayerTracks)
             {
-                for (int level = 0; level < 5; level++)
+                for (int level = 0; level < B.MaxLevelOf(kind); level++)
                 {
                     spent += Objective.UpgradeBalance.Cost(kind, level);
                     Assert.That(Objective.TryPurchaseUpgrade(kind), Is.True);
@@ -167,8 +176,8 @@ namespace Games.ScrapToSkyline.Tests
                 }
                 Assert.That(Objective.TryPurchaseUpgrade(kind), Is.False);
             }
-            Assert.That(Objective.Coins, Is.EqualTo(5000 - spent));
-            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(24));
+            Assert.That(Objective.Coins, Is.EqualTo(bank - spent));
+            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(B.Capacity(B.MaxLevelOf(CartUpgrade.Capacity))));
             Pad.Close(); yield return new WaitForSeconds(.5f);
             Assert.That(Pad.IsOpen, Is.False, "Closing must allow leaving rather than immediately reopening.");
             Move(new Vector3(0, 0, 1)); yield return null; yield return OpenPad();
@@ -177,11 +186,11 @@ namespace Games.ScrapToSkyline.Tests
             Assert.That(Object.FindFirstObjectByType<PointerInputAdapter>().Suspended, Is.True);
             controls.SetPaused(false);
             yield return Load();
-            Assert.That(Objective.Coins, Is.EqualTo(5000 - spent));
-            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(24));
-            Assert.That(Player.GetComponent<MovementMotor>().MoveSpeed, Is.EqualTo(5.5f).Within(.001));
-            Assert.That(Player.GetComponent<PickupScanner>().CollectionInterval, Is.EqualTo(.04f).Within(.001));
-            foreach (CartUpgrade kind in Enum.GetValues(typeof(CartUpgrade))) Assert.That(Objective.UpgradeLevel(kind), Is.EqualTo(5));
+            Assert.That(Objective.Coins, Is.EqualTo(bank - spent));
+            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(B.Capacity(B.MaxLevelOf(CartUpgrade.Capacity))));
+            Assert.That(Player.GetComponent<MovementMotor>().MoveSpeed, Is.EqualTo(B.Value(CartUpgrade.MoveSpeed, B.MaxLevelOf(CartUpgrade.MoveSpeed))).Within(.001));
+            Assert.That(Player.GetComponent<PickupScanner>().CollectionInterval, Is.EqualTo(B.Value(CartUpgrade.CollectSpeed, B.MaxLevelOf(CartUpgrade.CollectSpeed))).Within(.001));
+            foreach (CartUpgrade kind in PlayerTracks) Assert.That(Objective.UpgradeLevel(kind), Is.EqualTo(B.MaxLevelOf(kind)));
         }
 
         [UnityTest]
@@ -200,8 +209,8 @@ namespace Games.ScrapToSkyline.Tests
             Directory.Delete(blocked);
             Assert.That(Objective.TryPurchaseUpgrade(CartUpgrade.Capacity), Is.True);
             yield return WaitFor(() => !Objective.IsSaving);
-            Assert.That(Objective.Coins, Is.EqualTo(20));
-            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(15));
+            Assert.That(Objective.Coins, Is.EqualTo(40 - B.Cost(CartUpgrade.Capacity, 0)));
+            Assert.That(Collector.Inventory.Capacity, Is.EqualTo(B.Capacity(1)));
         }
 
         [UnityTest]
@@ -211,19 +220,20 @@ namespace Games.ScrapToSkyline.Tests
             yield return Load();
             Move(GameObject.Find("Awning delivery pad").transform.position);
             yield return WaitFor(() => Objective.IsAwningComplete && !Objective.IsSaving);
-            Assert.That(Objective.Coins, Is.EqualTo(160));
+            int afterAwning = 60 + B.RestorationCoins(1);
+            Assert.That(Objective.Coins, Is.EqualTo(afterAwning));
             Objective.ContinueAwning(); yield return WaitFor(() => !Objective.IsSaving);
             Collector.Inventory.TryAdd(MaterialType.Wood, 8); Collector.Inventory.TryAdd(MaterialType.Metal, 4);
             Move(Objective.PavilionPadPosition);
             yield return WaitFor(() => !Objective.IsSaving && Objective.PavilionWoodDelivered == 8 && Objective.PavilionMetalDelivered == 4);
             Collector.Inventory.TryAdd(MaterialType.Metal, 8);
             yield return WaitFor(() => Objective.IsPavilionComplete && !Objective.IsSaving);
-            Assert.That(Objective.Coins, Is.EqualTo(320));
+            Assert.That(Objective.Coins, Is.EqualTo(afterAwning + B.RestorationCoins(2)));
             Objective.ContinuePavilion(); yield return WaitFor(() => !Objective.IsSaving);
-            Assert.That(Objective.Coins, Is.EqualTo(320));
-            yield return Load(); Assert.That(Objective.Coins, Is.EqualTo(320));
+            Assert.That(Objective.Coins, Is.EqualTo(afterAwning + B.RestorationCoins(2)));
+            yield return Load(); Assert.That(Objective.Coins, Is.EqualTo(afterAwning + B.RestorationCoins(2)));
             Objective.ConfirmReplay(); yield return WaitFor(() => !Objective.IsSaving && !Objective.IsBenchComplete);
-            Assert.That(Objective.Coins, Is.EqualTo(320), "Replaying retains the wallet.");
+            Assert.That(Objective.Coins, Is.EqualTo(afterAwning + B.RestorationCoins(2)), "Replaying retains the wallet.");
         }
 
         [UnityTest]

@@ -12,33 +12,61 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50dc7e92d7cf3ab44951af722d384b22, type: 3}
   m_Name: CartUpgradeBalance
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.CartUpgradeBalance
-  _capacity:
-    costs: 140000002300000037000000500000006e000000i
-    values:
-    - 12
-    - 15
-    - 18
-    - 20
-    - 22
-    - 24
-  _moveSpeed:
-    costs: 140000002300000037000000500000006e000000i
-    values:
-    - 4
-    - 4.3
-    - 4.6
-    - 4.9
-    - 5.2
-    - 5.5
-  _collectSpeed:
-    costs: 140000002300000037000000500000006e000000i
-    values:
-    - 0.12
-    - 0.1
-    - 0.085
-    - 0.07
-    - 0.055
-    - 0.04
-  _restorationCoins: 3c00000064000000a0000000i
+  _tracks:
+  - label: Cart Size
+    levels: 30
+    baseCost: 6
+    costGrowth: 1.215
+    linearCost: 8
+    startValue: 12
+    endValue: 42
+    valueCurve: 1
+    requiredZones: 0
+  - label: Speed
+    levels: 30
+    baseCost: 6
+    costGrowth: 1.215
+    linearCost: 8
+    startValue: 4
+    endValue: 6.5
+    valueCurve: 1
+    requiredZones: 0
+  - label: Collect
+    levels: 30
+    baseCost: 6
+    costGrowth: 1.215
+    linearCost: 8
+    startValue: 0.12
+    endValue: 0.04
+    valueCurve: 1
+    requiredZones: 0
+  - label: Helper Speed
+    levels: 30
+    baseCost: 176
+    costGrowth: 1.17
+    linearCost: 20
+    startValue: 2.4
+    endValue: 5
+    valueCurve: 1
+    requiredZones: 1
+  - label: Helper Load
+    levels: 30
+    baseCost: 176
+    costGrowth: 1.17
+    linearCost: 20
+    startValue: 3
+    endValue: 12
+    valueCurve: 1
+    requiredZones: 1
+  - label: Idle Income
+    levels: 30
+    baseCost: 132
+    costGrowth: 1.17
+    linearCost: 20
+    startValue: 1
+    endValue: 4
+    valueCurve: 1
+    requiredZones: 1
+  _restorationCoins: 190000002d00000046000000i
   _padRadius: 1.5
   _standStillSeconds: 0.35

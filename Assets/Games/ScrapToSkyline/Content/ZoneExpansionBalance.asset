@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.ZoneExpansionBalance
   zones:
   - name: Workshop Street
-    unlockCost: 80
+    unlockCost: 515
     center: {x: 18, y: 0, z: 0}
     gatePosition: {x: 8.75, y: 0, z: 0}
     unlockPadPosition: {x: 6.1, y: 0, z: 0}
     sites:
     - name: Street kiosk
-      wood: 8
-      metal: 4
-      reward: 60
+      wood: 66
+      metal: 33
+      reward: 165
       position: {x: 14, y: 0, z: -6}
       padPosition: {x: 14, y: 0, z: -8.4}
       broken: {fileID: 4497920073637788241, guid: d46dc730c422df645bfffa5ea0553b7a, type: 3}
@@ -33,9 +33,9 @@ MonoBehaviour:
       - {fileID: 7231754113509494773, guid: 66e7bd5a2fe0bc2448043a30babe2fec, type: 3}
       - {fileID: 7860303367985272066, guid: 0696e814c56752441a329f67b0b15641, type: 3}
     - name: Street lamp
-      wood: 12
-      metal: 6
-      reward: 90
+      wood: 88
+      metal: 44
+      reward: 220
       position: {x: 22, y: 0, z: -6}
       padPosition: {x: 22, y: 0, z: -8.4}
       broken: {fileID: 9202993306319220092, guid: f1c9666ef128d9d458e0d667748b6a6d, type: 3}
@@ -45,9 +45,9 @@ MonoBehaviour:
       - {fileID: 1743222787197816552, guid: 6bcc14f2c7171fe49b3044b43e56d249, type: 3}
       - {fileID: 4886542213444632914, guid: 5f9137aadf5548049ab71aa269491cb1, type: 3}
     - name: Workshop shed
-      wood: 16
-      metal: 8
-      reward: 120
+      wood: 110
+      metal: 55
+      reward: 286
       position: {x: 14, y: 0, z: 6}
       padPosition: {x: 14, y: 0, z: 3.6}
       broken: {fileID: 2112067068970886329, guid: b23226e187fcab745be2a3f53a5ea5d2, type: 3}
@@ -58,9 +58,9 @@ MonoBehaviour:
       - {fileID: 139426126143032827, guid: f2d0930587205c341b2f2e10fcbcbf5a, type: 3}
       - {fileID: 8827690783618463532, guid: b8d27fb42aa1c4348aa5695a20d1b854, type: 3}
     - name: Notice board
-      wood: 20
-      metal: 10
-      reward: 150
+      wood: 132
+      metal: 66
+      reward: 352
       position: {x: 22, y: 0, z: 6}
       padPosition: {x: 22, y: 0, z: 3.6}
       broken: {fileID: 972533407133492149, guid: 75f22848c79e3d6428550baac19063dc, type: 3}
@@ -70,9 +70,9 @@ MonoBehaviour:
       - {fileID: 1706562937671316299, guid: 424c83221e5f96049ab4662a524893ea, type: 3}
       - {fileID: 2926037725292796561, guid: 4cca7df8e9b5e5b4c85e03a12cf98eee, type: 3}
     - name: Street fence
-      wood: 24
-      metal: 12
-      reward: 180
+      wood: 154
+      metal: 77
+      reward: 440
       position: {x: 18, y: 0, z: 8.5}
       padPosition: {x: 18, y: 0, z: 6.1}
       broken: {fileID: 2664975604621715959, guid: 44a3f428b75b3ad489736126a621ef7f, type: 3}
@@ -82,15 +82,15 @@ MonoBehaviour:
       - {fileID: 1423033378969553537, guid: 9d65cde58c548844a9807d4f44c3becb, type: 3}
       - {fileID: 2109524336441582933, guid: dac273abdb24eda42806a33882684f2b, type: 3}
   - name: Riverside Park
-    unlockCost: 240
+    unlockCost: 1400
     center: {x: 36, y: 0, z: 0}
     gatePosition: {x: 27, y: 0, z: 0}
     unlockPadPosition: {x: 24.35, y: 0, z: 0}
     sites:
     - name: Riverside bridge
-      wood: 28
-      metal: 14
-      reward: 210
+      wood: 340
+      metal: 170
+      reward: 1190
       position: {x: 32, y: 0, z: -6}
       padPosition: {x: 32, y: 0, z: -8.4}
       broken: {fileID: 141917069963535458, guid: 22abe9602e6f97e408399d27af03eeb3, type: 3}
@@ -101,9 +101,9 @@ MonoBehaviour:
       - {fileID: 5369077811519236175, guid: 9841b8fa6e7bf6c4fad5e2e2cd63467d, type: 3}
       - {fileID: 2313758611316704728, guid: e3bd74f83b9ed634db0bd595c6c0386c, type: 3}
     - name: Park fountain
-      wood: 32
-      metal: 16
-      reward: 240
+      wood: 408
+      metal: 204
+      reward: 1445
       position: {x: 40, y: 0, z: -6}
       padPosition: {x: 40, y: 0, z: -8.4}
       broken: {fileID: 4029760919367023467, guid: fff0451147c8f154c9a578215c6c9cac, type: 3}
@@ -114,9 +114,9 @@ MonoBehaviour:
       - {fileID: 5174008594464439240, guid: 95325285677834649a1ec7ac5b51f12e, type: 3}
       - {fileID: 379190231082454542, guid: c32b68efeff6fc647b87b427be51635c, type: 3}
     - name: Flower garden
-      wood: 36
-      metal: 18
-      reward: 270
+      wood: 476
+      metal: 238
+      reward: 1700
       position: {x: 32, y: 0, z: 6}
       padPosition: {x: 32, y: 0, z: 3.6}
       broken: {fileID: 2006550808283019984, guid: 4c8db97f9a747fd489fcc4bf37cc2490, type: 3}
@@ -127,9 +127,9 @@ MonoBehaviour:
       - {fileID: 2542841371996302977, guid: 199b9548edc45f743ae1698865f1bcdf, type: 3}
       - {fileID: 2417556740595718614, guid: 17fb02ff9c91a8144be4d21929dab126, type: 3}
     - name: Riverside gazebo
-      wood: 40
-      metal: 20
-      reward: 300
+      wood: 544
+      metal: 272
+      reward: 2040
       position: {x: 40, y: 0, z: 6}
       padPosition: {x: 40, y: 0, z: 3.6}
       broken: {fileID: 5593778509706160140, guid: 819ed59e9aee5aa48934d6358477101b, type: 3}
@@ -140,9 +140,9 @@ MonoBehaviour:
       - {fileID: 6220483434485074559, guid: 68dbcdf6a3e0cdf4ba917a8837c26d72, type: 3}
       - {fileID: 1477309856081874808, guid: 25d1467f2efcb2e448410e0b2eb2835b, type: 3}
     - name: Park bench
-      wood: 44
-      metal: 22
-      reward: 330
+      wood: 612
+      metal: 306
+      reward: 2550
       position: {x: 36, y: 0, z: 8.5}
       padPosition: {x: 36, y: 0, z: 6.1}
       broken: {fileID: 749188016564927795, guid: 01909c2150122014185703d7abfe0aa3, type: 3}
@@ -152,8 +152,8 @@ MonoBehaviour:
       - {fileID: 6006582057934247460, guid: 983774642ebe9b44fadd0f03b0b2fda5, type: 3}
       - {fileID: 3257181211655213872, guid: 44515f82847963d449dfc738359848b2, type: 3}
   fence: {fileID: 5518469268711108728, guid: 4cbfe900274e4264d8c3e379b9cbeb8b, type: 3}
-  coinsPerTick: 5
+  helpers: {fileID: 11400000, guid: 6bae6799327a46c1a5bea4d676e49236, type: 2}
+  coinsPerTick: 10
   transactionInterval: 0.12
   standStillSeconds: 0.3
   padRadius: 1.4
-  helpers: {fileID: 11400000, guid: 6bae6799327a46c1a5bea4d676e49236, type: 2}

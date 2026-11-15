@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Idle.IdleIncomeSettings
   coinsPerMinutePerRestoredSite: 2
   capPerSite: 60
-  dailyGiftAmount: 50
+  dailyGiftAmount: 60
   offlineCapMinutes: 120
   show2xAdButton: 0

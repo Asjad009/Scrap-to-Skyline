@@ -43,11 +43,13 @@ namespace Games.ScrapToSkyline.Gameplay
         // --- Upgrade Panel cache ---
         private TextMeshProUGUI _upgradeCoins;
         private Button _upgradeCloseBtn;
-        private readonly Button[] _upgradeCostBtns = new Button[3];
-        private readonly TextMeshProUGUI[] _upgradeTitles = new TextMeshProUGUI[3];
-        private readonly TextMeshProUGUI[] _upgradeDescs = new TextMeshProUGUI[3];
-        private readonly TextMeshProUGUI[] _upgradeCosts = new TextMeshProUGUI[3];
-        private readonly Transform[] _upgradeDots = new Transform[3];
+        private const int RowCount = 6;
+        private readonly RectTransform[] _upgradeRows = new RectTransform[RowCount];
+        private readonly Button[] _upgradeCostBtns = new Button[RowCount];
+        private readonly TextMeshProUGUI[] _upgradeTitles = new TextMeshProUGUI[RowCount];
+        private readonly TextMeshProUGUI[] _upgradeDescs = new TextMeshProUGUI[RowCount];
+        private readonly TextMeshProUGUI[] _upgradeCosts = new TextMeshProUGUI[RowCount];
+        private readonly Transform[] _upgradeDots = new Transform[RowCount];
 
         // --- Settings cache ---
         private Button _settingsCloseBtn;
@@ -262,24 +264,40 @@ namespace Games.ScrapToSkyline.Gameplay
             _upgradeCloseBtn = card.Find("CloseButton")?.GetComponent<Button>();
             _upgradeCloseBtn?.onClick.AddListener(OnUpgradeCloseClicked);
 
-            string[] rowNames = { "Row_Capacity", "Row_Speed", "Row_Magnet" };
-            string[] testAliases = { "CART CAPACITY", "MOVE SPEED", "COLLECT SPEED" };
+            string[] rowNames = { "Row_Capacity", "Row_Speed", "Row_Magnet", "Row_HelperSpeed", "Row_HelperLoad", "Row_IdleIncome" };
+            string[] testAliases = { "CART CAPACITY", "MOVE SPEED", "COLLECT SPEED", "HELPER SPEED", "HELPER LOAD", "IDLE INCOME" };
+            var template = card.Find("Row_Magnet") as RectTransform;
+            // Six compact rows: the prefab authors three; extra tracks clone the last row.
+            const float rowTop = -96f, rowStep = 84f, rowHeight = 78f;
+            var cardRect = card as RectTransform;
+            if (cardRect != null) cardRect.sizeDelta = new Vector2(cardRect.sizeDelta.x, -rowTop + rowStep * RowCount + 84f);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < RowCount; i++)
             {
                 int index = i;
-                var row = card.Find(rowNames[i]);
+                var row = card.Find(rowNames[i]) as RectTransform;
+                if (row == null && template != null)
+                {
+                    row = Instantiate(template, card);
+                    row.name = rowNames[i];
+                    foreach (Transform child in row) if (child.GetComponent<Button>() != null && child.name != "CostButton") Destroy(child.gameObject);
+                }
                 if (row == null) continue;
+                _upgradeRows[i] = row;
+                row.offsetMin = new Vector2(row.offsetMin.x, rowTop - rowStep * i - rowHeight);
+                row.offsetMax = new Vector2(row.offsetMax.x, rowTop - rowStep * i);
 
                 _upgradeTitles[i] = row.Find("Title")?.GetComponent<TextMeshProUGUI>();
                 _upgradeDescs[i] = row.Find("Desc")?.GetComponent<TextMeshProUGUI>();
                 _upgradeDots[i] = row.Find("LevelDots");
+                if (_upgradeDots[i] != null) _upgradeDots[i].gameObject.SetActive(false);
 
                 var costBtn = row.Find("CostButton")?.GetComponent<Button>();
                 if (costBtn != null)
                 {
                     _upgradeCostBtns[i] = costBtn;
                     _upgradeCosts[i] = costBtn.transform.Find("Text")?.GetComponent<TextMeshProUGUI>();
+                    costBtn.onClick.RemoveAllListeners();
                     costBtn.onClick.AddListener(() => OnUpgradeRowClicked(index));
                 }
 
@@ -326,9 +344,31 @@ namespace Games.ScrapToSkyline.Gameplay
             _restorePurchasesBtn?.onClick.AddListener(OnRestorePurchasesClicked);
 
             InitSettingsStore(card);
+            InitPrivacyLink(card);
             RefreshSettingsToggles();
             RefreshSettingsStore();
             _settingsGo.SetActive(false);
+        }
+
+        // Placeholder until the final privacy policy URL is published (tunable in one place).
+        public const string PrivacyPolicyUrl = "https://example.com/privacy";
+
+        private void InitPrivacyLink(Transform card)
+        {
+            var template = _restorePurchasesBtn;
+            if (template == null || card.Find("PrivacyPolicyButton") != null) return;
+            var go = Instantiate(template.gameObject, template.transform.parent);
+            go.name = "PrivacyPolicyButton";
+            // Restore and Privacy share the restore row side by side (no overlap with the footer).
+            var rt = (RectTransform)go.transform; var src = (RectTransform)template.transform;
+            Vector2 min = src.offsetMin, max = src.offsetMax; float mid = (min.x + max.x) * .5f;
+            src.offsetMax = new Vector2(mid - 5f, max.y);
+            rt.offsetMin = new Vector2(mid + 5f, min.y); rt.offsetMax = max;
+            var button = go.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(() => Application.OpenURL(PrivacyPolicyUrl));
+            var label = go.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null) label.text = "Privacy Policy";
         }
 
         private void InitSettingsQuality(Transform card)
@@ -615,12 +655,45 @@ namespace Games.ScrapToSkyline.Gameplay
         // =====================================================================
         // PUBLIC HUD API
         // =====================================================================
+        // HUD coin counter rolls up toward the wallet so every reward is felt; spending snaps down.
+        private int _coinTarget = -1;
+        private float _coinShown;
+        private int _coinShownInt = -1;
+        private float _coinPunch;
+
         public void SetCoins(int coins)
         {
-            if (_coinText != null)
-                _coinText.text = coins.ToString("N0");
+            if (_coinTarget < 0 || coins < _coinShown) { _coinShown = coins; }
+            else if (coins > _coinTarget) _coinPunch = 1f;
+            _coinTarget = coins;
+            RenderCoins();
             if (_menuCoinText != null)
                 _menuCoinText.text = coins.ToString("N0");
+        }
+
+        private void UpdateCoinRoll(float dt)
+        {
+            if (_coinTarget < 0) return;
+            if (_coinShown < _coinTarget)
+            {
+                float speed = Mathf.Max(25f, (_coinTarget - _coinShown) * 5f);
+                _coinShown = Mathf.Min(_coinTarget, _coinShown + speed * dt);
+                RenderCoins();
+            }
+            if (_coinPunch > 0f && _coinText != null)
+            {
+                _coinPunch = Mathf.Max(0f, _coinPunch - dt * 4f);
+                float s = 1f + .18f * Mathf.Sin(_coinPunch * Mathf.PI);
+                _coinText.rectTransform.localScale = new Vector3(s, s, 1f);
+            }
+        }
+
+        private void RenderCoins()
+        {
+            int shown = Mathf.FloorToInt(_coinShown + .0001f);
+            if (shown == _coinShownInt || _coinText == null) return;
+            _coinShownInt = shown;
+            _coinText.text = shown.ToString("N0");
         }
 
         public void RenderHud(int job, int totalJobs, string title, string progress,
@@ -706,36 +779,29 @@ namespace Games.ScrapToSkyline.Gameplay
             var balance = _objective.UpgradeBalance;
             if (balance == null) return;
 
-            string[] titles = { "Max Capacity", "Movement Speed", "Magnet Radius" };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < RowCount; i++)
             {
                 var kind = (CartUpgrade)i;
                 int level = _objective.UpgradeLevel(kind);
-                bool max = level >= CartUpgradeBalance.MaxLevel;
+                int maxLevel = balance.MaxLevelOf(kind);
+                bool max = level >= maxLevel;
+                bool locked = !_objective.IsTrackUnlocked(kind);
                 int cost = balance.Cost(kind, level);
+                bool affordable = !locked && !max && _objective.DisplayCoins >= cost;
 
                 if (_upgradeTitles[i] != null)
-                    _upgradeTitles[i].text = titles[i];
+                    _upgradeTitles[i].text = $"{balance.Label(kind)}  <size=70%>Lv {level}/{maxLevel}</size>";
                 if (_upgradeDescs[i] != null)
-                    _upgradeDescs[i].text = max ? "Maximum level reached" : DescribeUpgrade(kind, level, balance);
+                    _upgradeDescs[i].text = locked ? "Unlocks with the next district" : max ? "Maximum level reached" : DescribeUpgrade(kind, level, balance);
 
-                // Update level dots
-                if (_upgradeDots[i] != null)
-                {
-                    for (int d = 0; d < _upgradeDots[i].childCount; d++)
-                    {
-                        var dotImg = _upgradeDots[i].GetChild(d).GetComponent<Image>();
-                        if (dotImg != null)
-                            dotImg.color = d < level ? TealColor : BorderColor;
-                    }
-                }
-
-                // Update cost button
                 if (_upgradeCostBtns[i] != null)
                 {
-                    _upgradeCostBtns[i].interactable = !_objective.IsSaving && !max && _objective.Coins >= cost;
+                    _upgradeCostBtns[i].interactable = !_objective.IsSaving && affordable;
                     if (_upgradeCosts[i] != null)
-                        _upgradeCosts[i].text = max ? "MAX" : cost.ToString();
+                        _upgradeCosts[i].text = locked ? "LOCKED" : max ? "MAX" : cost.ToString("N0");
+                    // Affordable buttons pulse gently so the next purchase is obvious.
+                    float pulse = affordable ? 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
+                    _upgradeCostBtns[i].transform.localScale = new Vector3(pulse, pulse, 1f);
                 }
             }
         }
@@ -749,6 +815,9 @@ namespace Games.ScrapToSkyline.Gameplay
                 CartUpgrade.Capacity => $"Carry {next - cur:0} more materials",
                 CartUpgrade.MoveSpeed => $"Push the cart {((next - cur) / cur * 100f):0}% faster",
                 CartUpgrade.CollectSpeed => $"Collect {((1f / next - 1f / cur) / (1f / cur) * 100f):0}% faster",
+                CartUpgrade.HelperSpeed => $"Helpers walk {((next - cur) / cur * 100f):0}% faster",
+                CartUpgrade.HelperCapacity => Mathf.RoundToInt(next) > Mathf.RoundToInt(cur) ? $"Helpers carry {Mathf.RoundToInt(next)} items" : $"Helpers carry {Mathf.RoundToInt(cur)} items (next level soon +1)",
+                CartUpgrade.IdleIncome => $"Restored sites earn x{next:0.00} coins",
                 _ => ""
             };
         }
@@ -779,13 +848,9 @@ namespace Games.ScrapToSkyline.Gameplay
             bool hasRemoveAds = _objective.IsRemoveAdsPurchased;
             bool hasStarterPack = _objective.IsStarterPackPurchased;
 
-            string removeAdsPrice = _objective.IapService != null
-                ? _objective.IapService.GetProductPriceString(removeAdsId, _objective.IapSettings?.RemoveAdsDefaultPrice ?? "$1.99")
-                : "$1.99";
-
-            string starterPackPrice = _objective.IapService != null
-                ? _objective.IapService.GetProductPriceString(starterPackId, _objective.IapSettings?.StarterPackDefaultPrice ?? "$2.99")
-                : "$2.99";
+            // Localized store price only (Google Play converts to the player's currency); "..." until loaded.
+            string removeAdsPrice = _objective.IapService != null ? _objective.IapService.GetProductPriceString(removeAdsId, "...") : "...";
+            string starterPackPrice = _objective.IapService != null ? _objective.IapService.GetProductPriceString(starterPackId, "...") : "...";
 
             if (_removeAdsBtn != null)
             {
@@ -1032,6 +1097,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void OnOfflineWatchAdClicked()
         {
             if (_objective == null) return;
+            Games.ScrapToSkyline.Analytics.AnalyticsService.AdRewardedOffer("reward_job_bonus");
             if (!_objective.RequestBonusAd(success =>
             {
                 if (success)
@@ -1040,6 +1106,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         ? _objective.IdleService.ClaimOffline(2f)
                         : _pendingOfflineCoins * 2;
                     AwardCoins(bonus);
+                    Games.ScrapToSkyline.Analytics.AnalyticsService.OfflineClaim(bonus, true);
                 }
                 else
                 {
@@ -1048,6 +1115,7 @@ namespace Games.ScrapToSkyline.Gameplay
                         ? _objective.IdleService.ClaimOffline(1f)
                         : _pendingOfflineCoins;
                     AwardCoins(standard);
+                    Games.ScrapToSkyline.Analytics.AnalyticsService.OfflineClaim(standard, false);
                 }
                 ShowOfflineEarnings(false);
                 if (_objective?.IdleService != null && _objective.IdleService.CanClaimDailyGift())
@@ -1091,6 +1159,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 ? _objective.IdleService.ClaimOffline(1f)
                 : _pendingOfflineCoins;
             AwardCoins(claimed);
+            Games.ScrapToSkyline.Analytics.AnalyticsService.OfflineClaim(claimed, false);
             PlayCoinsFlyToHud(_offlineCollectBtn != null ? (Vector3)_offlineCollectBtn.transform.position : (Vector3)Screen.safeArea.center, 6);
             ShowOfflineEarnings(false);
 
@@ -1115,7 +1184,7 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (_objective == null || amount <= 0) return;
             _objective.AwardCoins(amount);
-            SetCoins(_objective.Coins);
+            SetCoins(_objective.DisplayCoins);
         }
 
         // --- Flying Coin Pool (24 UI Images) ---
@@ -1284,6 +1353,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void Update()
         {
             if (_lastSafe != Screen.safeArea) ApplySafeArea();
+            UpdateCoinRoll(Time.unscaledDeltaTime);
             if (IsUpgradePanelOpen) RefreshUpgradePanel();
 
             bool backPressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
@@ -1348,6 +1418,8 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void HandleBackButtonPressed()
         {
+            if (_objective != null && _objective.ProgressHud != null && _objective.ProgressHud.CloseTopPopup())
+                return;
             if (IsSettingsOpen)
             {
                 ShowSettings(false);

@@ -58,8 +58,6 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.That(_iapSettings.starterPackExtraHelpers, Is.EqualTo(1));
 
             // Requirement 4: Real prices without fake discounts or countdowns
-            Assert.That(_iapSettings.RemoveAdsDefaultPrice, Is.EqualTo("$1.99"));
-            Assert.That(_iapSettings.StarterPackDefaultPrice, Is.EqualTo("$2.99"));
 
             Assert.That(_iapSettings.IsValid(), Is.True);
         }
@@ -174,6 +172,19 @@ namespace Games.ScrapToSkyline.EditorTests
         }
 
         [Test]
+        public void PurchaseWithoutStoreNeverGrantsEntitlement()
+        {
+            // Security: only a store-confirmed purchase may grant. No store (EditMode) => nothing granted.
+            var service = new IapService(_iapSettings, _iapSave);
+            service.ResetPurchasesForTesting();
+            IapPurchaseResult result = IapPurchaseResult.Success;
+            service.Purchase(_iapSettings.RemoveAdsProductId, (r, _) => result = r);
+            Assert.That(result, Is.EqualTo(IapPurchaseResult.Unavailable));
+            Assert.That(service.HasRemovedAds, Is.False);
+            Assert.That(new IapService(_iapSettings, _iapSave).HasRemovedAds, Is.False);
+        }
+
+        [Test]
         public void RestorePurchases_RestoresNonConsumables()
         {
             // Requirement 3: Restore Purchases
@@ -188,6 +199,7 @@ namespace Games.ScrapToSkyline.EditorTests
 
             // Simulate fresh game session with new service instance loading from same storage
             var restoredService = new IapService(_iapSettings, _iapSave);
+            restoredService.SetSimulatedMode(true);
             bool restoreCallbackInvoked = false;
             bool restoreSuccess = false;
 
@@ -214,9 +226,9 @@ namespace Games.ScrapToSkyline.EditorTests
             string removeAdsPrice = iapService.GetProductPriceString("remove_ads");
             string starterPackPrice = iapService.GetProductPriceString("starter_pack");
 
-            // Verify clean prices
-            Assert.That(removeAdsPrice, Is.EqualTo("$1.99"));
-            Assert.That(starterPackPrice, Is.EqualTo("$2.99"));
+            // Before the store answers there is no price at all: never a hard-coded currency.
+            Assert.That(removeAdsPrice, Is.Empty);
+            Assert.That(starterPackPrice, Is.Empty);
 
             // Check that neither string contains fake strikethrough, percent discounts, or timer keywords
             Assert.That(removeAdsPrice.Contains("%"), Is.False, "Price must not contain fake percent discount.");

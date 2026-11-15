@@ -62,9 +62,9 @@ namespace Games.ScrapToSkyline.EditorTests
 
         [TestCase(-1, 0, 0, 0)]
         [TestCase(0, -1, 0, 0)]
-        [TestCase(0, 6, 0, 0)]
-        [TestCase(0, 0, 6, 0)]
-        [TestCase(0, 0, 0, 6)]
+        [TestCase(0, 31, 0, 0)]
+        [TestCase(0, 0, 31, 0)]
+        [TestCase(0, 0, 0, 31)]
         public void InvalidEconomyCannotReplaceDurableSave(int coins, int capacity, int move, int collect)
         {
             var save = new BenchSave(_directory);

@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3e613950afc4c16ae4899b5d4142de1, type: 3}
   m_Name: HelperBalance
   m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.HelperBalance
-  hireCosts: 2800000050000000
+  hireCosts: 780000002c010000i
   loadCapacity: 3
   walkSpeed: 2.4
   decisionInterval: 0.25
   arrivalDistance: 0.08
-  supplyCount: 6
-  supplyRespawnSeconds: 2
+  supplyCount: 8
+  supplyRespawnSeconds: 1.2
   hireOffset: {x: 0, y: 0, z: -2.6}
   woodOffset: {x: -6, y: 0, z: 0}
   metalOffset: {x: 6, y: 0, z: 0}

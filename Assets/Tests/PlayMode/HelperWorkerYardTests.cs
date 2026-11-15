@@ -20,11 +20,15 @@ namespace Games.ScrapToSkyline.Tests
         private HelperWorkforce Helpers => Object.FindAnyObjectByType<HelperWorkforce>();
         private CollectService Collector => Object.FindAnyObjectByType<CollectService>();
         private CharacterController Player => GameObject.Find("WorkerCart").GetComponent<CharacterController>();
-        [SetUp] public void SetUp() { _directory = Path.Combine(Path.GetTempPath(), "STSHelperYard-" + Guid.NewGuid().ToString("N")); SceneManager.sceneLoaded += Configure; }
+        private static ZoneExpansionBalance Balance => UnityEditor.AssetDatabase.LoadAssetAtPath<ZoneExpansionBalance>("Assets/Games/ScrapToSkyline/Content/ZoneExpansionBalance.asset");
+        private static int Hire(int i) => Balance.helpers.hireCosts[i];
+        private const int Start = 2000;
+        [SetUp] public void SetUp() { BenchObjective.ProgressionOverride = ProgressionBalance.CreateNeutral(); _directory = Path.Combine(Path.GetTempPath(), "STSHelperYard-" + Guid.NewGuid().ToString("N")); SceneManager.sceneLoaded += Configure; }
         private void Configure(Scene scene, LoadSceneMode mode) { if (Owner != null) Owner.SaveDirectory = _directory; }
         [UnityTearDown] public IEnumerator TearDown()
         {
             SceneManager.sceneLoaded -= Configure;
+            BenchObjective.ProgressionOverride = null;
             if (Owner != null) Object.DestroyImmediate(Owner);
             yield return null;
             if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
@@ -37,9 +41,9 @@ namespace Games.ScrapToSkyline.Tests
             while (!ready() && Time.realtimeSinceStartup < end) yield return null;
             Assert.That(ready(), Is.True, "Helper transaction did not reach its expected state.");
         }
-        private static BenchSnapshot Seed(int coins = 500, int hires = 0) => new BenchSnapshot
+        private static BenchSnapshot Seed(int coins = Start, int hires = 0) => new BenchSnapshot
         {
-            revision = 1, coins = coins, helperHires = new[] { hires, 0 }, zones = new ZoneProgress { paid = new[] { 80, 240 } }
+            revision = 1, coins = coins, helperHires = new[] { hires, 0 }, zones = new ZoneProgress { paid = new[] { Balance.zones[0].unlockCost, Balance.zones[1].unlockCost } }
         };
         private IEnumerator AdvanceUntil(Func<bool> ready)
         {
@@ -54,13 +58,13 @@ namespace Games.ScrapToSkyline.Tests
             Assert.That(Owner.TryHireHelper(0), Is.False, "Cannot hire remotely.");
             Move(Helpers.HirePosition(0));
             yield return WaitFor(() => Owner.HelperHires(0) == 1 && !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(460));
+            Assert.That(Owner.Coins, Is.EqualTo(Start - Hire(0)));
             yield return new WaitForSeconds(.4f);
             Assert.That(Owner.HelperHires(0), Is.EqualTo(1), "Standing still must not buy the second helper accidentally.");
             Move(new Vector3(18, 0, -5)); yield return null;
             Move(Helpers.HirePosition(0));
             yield return WaitFor(() => Owner.HelperHires(0) == 2 && !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(380));
+            Assert.That(Owner.Coins, Is.EqualTo(Start - Hire(0) - Hire(1)));
             Assert.That(Owner.TryHireHelper(0), Is.False);
             Move(Helpers.HirePosition(1));
             yield return WaitFor(() => Owner.HelperHires(1) == 1 && !Owner.IsSaving);
@@ -68,14 +72,14 @@ namespace Games.ScrapToSkyline.Tests
             Move(Helpers.HirePosition(1));
             yield return WaitFor(() => Owner.HelperHires(1) == 2 && !Owner.IsSaving);
             Assert.That(Owner.TryHireHelper(1), Is.False);
-            Assert.That(Owner.Coins, Is.EqualTo(260));
+            Assert.That(Owner.Coins, Is.EqualTo(Start - 2 * (Hire(0) + Hire(1))));
             Move(new Vector3(0, 0, 1));
             Collector.Inventory.TryAdd(MaterialType.Wood, 4);
             yield return WaitFor(() => !Owner.IsSaving && new BenchSave(_directory).Load(24).wood == 4);
             yield return Load();
             Assert.That(Owner.HelperHires(0), Is.EqualTo(2)); Assert.That(Owner.HelperHires(1), Is.EqualTo(2));
             Assert.That(Helpers.ActiveCount, Is.EqualTo(4)); Assert.That(Helpers.PoolCount, Is.EqualTo(4));
-            Assert.That(Owner.Coins, Is.EqualTo(260));
+            Assert.That(Owner.Coins, Is.EqualTo(Start - 2 * (Hire(0) + Hire(1))));
         }
         [UnityTest] public IEnumerator LockedZoneNoCoinsAndPausePreventHiring()
         {
@@ -95,7 +99,7 @@ namespace Games.ScrapToSkyline.Tests
             var supply = Helpers.Supply(0, MaterialType.Wood);
             Assert.That(supply.Material, Is.EqualTo(MaterialType.Wood));
             var pickups = supply.GetComponentsInChildren<MaterialPickup>(); int initial = supply.ActiveCount;
-            Assert.That(initial, Is.EqualTo(6)); Assert.That(pickups[0].TryReserve(), Is.True);
+            Assert.That(initial, Is.EqualTo(Balance.helpers.supplyCount)); Assert.That(pickups[0].TryReserve(), Is.True);
             Assert.That(supply.TakeLoad(99), Is.EqualTo(initial - 1)); Assert.That(supply.ActiveCount, Is.EqualTo(1));
             pickups[0].ReleaseReservation(); Assert.That(supply.TakeLoad(1), Is.EqualTo(1));
             yield return WaitFor(() => supply.ActiveCount == initial);
@@ -103,7 +107,7 @@ namespace Games.ScrapToSkyline.Tests
         }
         [UnityTest] public IEnumerator WaypointCycleTargetsNearestInZoneAndKeepsPlayerCargo()
         {
-            new BenchSave(_directory).Commit(Seed(500, 1), 24); yield return Load();
+            new BenchSave(_directory).Commit(Seed(Start, 1), 24); yield return Load();
             Collector.Inventory.TryAdd(MaterialType.Wood, 5); Collector.Inventory.TryAdd(MaterialType.Metal, 2);
             var controls = Object.FindAnyObjectByType<YardControls>();
             var helper = Helpers.transform.Find("Helper 0:0");
@@ -125,15 +129,16 @@ namespace Games.ScrapToSkyline.Tests
         {
             yield return Load(); var balance = Owner.ZoneBalance;
             Object.DestroyImmediate(Owner); yield return null;
-            var state = Seed(500, 2);
+            var state = Seed(Start, 2);
             for (int i = 0; i < 5; i++) { state.zones.wood[i] = balance.zones[0].sites[i].wood; state.zones.metal[i] = balance.zones[0].sites[i].metal; }
             state.zones.wood[2] -= 3; state.zones.metal[2] -= 2;
             new BenchSave(_directory).Commit(state, 24); yield return Load();
             yield return AdvanceUntil(() => Owner.ZoneSiteComplete(2) && !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(500 + balance.zones[0].sites[2].reward));
+            Assert.That(Owner.Coins, Is.EqualTo(Start + balance.zones[0].sites[2].reward));
             for (int i = 0; i < 20; i++) { Helpers.Step(10); yield return null; }
-            Assert.That(Owner.Coins, Is.EqualTo(500 + balance.zones[0].sites[2].reward));
-            Assert.That(Helpers.CarriedCount, Is.Zero); Assert.That(Helpers.PoolCount, Is.EqualTo(4));
+            Assert.That(Owner.Coins, Is.EqualTo(Start + balance.zones[0].sites[2].reward));
+            // Finished districts keep helpers busy selling scrap (neutral test prices pay nothing).
+            Assert.That(Helpers.PoolCount, Is.EqualTo(4));
             yield return Load(); Assert.That(Owner.ZoneSiteComplete(2), Is.True);
         }
         [UnityTest] public IEnumerator FailedHireKeepsWalletAndExplicitRetryHiresOnce()
@@ -141,15 +146,15 @@ namespace Games.ScrapToSkyline.Tests
             new BenchSave(_directory).Commit(Seed(), 24); yield return Load();
             string blocked = Path.Combine(_directory, "bench-0.json.tmp"); Directory.CreateDirectory(blocked);
             Move(Helpers.HirePosition(0)); yield return WaitFor(() => Owner.IsSaving); yield return WaitFor(() => !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(500)); Assert.That(Owner.HelperHires(0), Is.Zero); Assert.That(Helpers.ActiveCount, Is.Zero);
+            Assert.That(Owner.Coins, Is.EqualTo(Start)); Assert.That(Owner.HelperHires(0), Is.Zero); Assert.That(Helpers.ActiveCount, Is.Zero);
             Directory.Delete(blocked); Owner.RetrySave();
             Move(new Vector3(18, 0, -5)); yield return null; Move(Helpers.HirePosition(0));
             yield return WaitFor(() => Owner.HelperHires(0) == 1 && !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(460));
+            Assert.That(Owner.Coins, Is.EqualTo(Start - Hire(0)));
         }
         [UnityTest] public IEnumerator FailedDeliveryRetainsHelperLoadAndRetryNeverDebitsPlayer()
         {
-            new BenchSave(_directory).Commit(Seed(500, 1), 24); yield return Load();
+            new BenchSave(_directory).Commit(Seed(Start, 1), 24); yield return Load();
             Collector.Inventory.TryAdd(MaterialType.Metal, 2);
             string blocked = Path.Combine(_directory, "bench-0.json.tmp"); Directory.CreateDirectory(blocked);
             yield return AdvanceUntil(() => Helpers.DeliveryFailed && !Owner.IsSaving);

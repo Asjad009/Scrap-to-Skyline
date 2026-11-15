@@ -8,6 +8,7 @@ namespace Games.ScrapToSkyline.Gameplay
     {
         [SerializeField] private ZoneExpansionBalance _zoneBalance;
         private ZoneExpansion _zones;
+        internal ZoneExpansion Zones => _zones;
         public ZoneExpansionBalance ZoneBalance => _zoneBalance;
         public bool ZoneSaveReady => _state != null && !IsSaving && Time.timeScale > 0 && !IsCompletionPhaseActive && !IsReplayDialogOpen && !IsResetDialogOpen && (_upgradePad == null || !_upgradePad.IsOpen);
         public int ZonePaid(int zone) => _state?.zones?.paid[zone] ?? 0;

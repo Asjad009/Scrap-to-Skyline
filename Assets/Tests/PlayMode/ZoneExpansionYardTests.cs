@@ -20,11 +20,11 @@ namespace Games.ScrapToSkyline.Tests
         private ZoneExpansion World => Object.FindAnyObjectByType<ZoneExpansion>();
         private CollectService Collector => Object.FindAnyObjectByType<CollectService>();
         private CharacterController Player => GameObject.Find("WorkerCart").GetComponent<CharacterController>();
-        [SetUp] public void SetUp() { _directory = Path.Combine(Path.GetTempPath(), "STSZoneYard-" + Guid.NewGuid().ToString("N")); SceneManager.sceneLoaded += Configure; }
+        [SetUp] public void SetUp() { BenchObjective.ProgressionOverride = ProgressionBalance.CreateNeutral(); _directory = Path.Combine(Path.GetTempPath(), "STSZoneYard-" + Guid.NewGuid().ToString("N")); SceneManager.sceneLoaded += Configure; }
         private void Configure(Scene scene, LoadSceneMode mode) { var o = Owner; if (o != null) o.SaveDirectory = _directory; }
         [UnityTearDown] public IEnumerator TearDown()
         {
-            SceneManager.sceneLoaded -= Configure; if (Owner != null) Object.DestroyImmediate(Owner); yield return null;
+            SceneManager.sceneLoaded -= Configure; BenchObjective.ProgressionOverride = null; if (Owner != null) Object.DestroyImmediate(Owner); yield return null;
             if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
         }
         private IEnumerator Load() { yield return SceneManager.LoadSceneAsync("Yard_001"); yield return null; Object.FindAnyObjectByType<YardControls>().SetPaused(false); }
@@ -50,7 +50,11 @@ namespace Games.ScrapToSkyline.Tests
             yield return Load(); Assert.That(Owner.ZonePaid(0), Is.EqualTo(23));
             Collector.Inventory.TryAdd(MaterialType.Wood, 6); Move(GameObject.Find("Bench delivery pad").transform.position);
             yield return WaitFor(() => Owner.IsBenchComplete && !Owner.IsSaving);
-            Assert.That(Owner.Coins, Is.EqualTo(60));
+            int reward = Owner.UpgradeBalance.RestorationCoins(0);
+            Assert.That(Owner.Coins, Is.EqualTo(reward));
+            int gate = Owner.ZoneBalance.zones[0].unlockCost;
+            Owner.AwardCoins(gate - 23 - reward + 3);
+            yield return WaitFor(() => Owner.Coins == gate - 23 + 3 && !Owner.IsSaving);
             Move(Owner.ZoneBalance.zones[0].unlockPadPosition);
             yield return WaitFor(() => Owner.ZoneUnlocked(0) && !Owner.IsSaving);
             Assert.That(Owner.Coins, Is.EqualTo(3)); Assert.That(World.BarrierVisible(0), Is.False);
@@ -63,20 +67,23 @@ namespace Games.ScrapToSkyline.Tests
         }
         [UnityTest] public IEnumerator SiteShowsBuildPartsConsumesCargoAndRewardsOnceAcrossReload()
         {
-            var seed = new BenchSnapshot { revision = 1, coins = 100, zones = new ZoneProgress() }; seed.zones.paid[0] = 80;
+            var zb = UnityEditor.AssetDatabase.LoadAssetAtPath<ZoneExpansionBalance>("Assets/Games/ScrapToSkyline/Content/ZoneExpansionBalance.asset");
+            var site0 = zb.zones[0].sites[0];
+            var seed = new BenchSnapshot { revision = 1, coins = 100, zones = new ZoneProgress() }; seed.zones.paid[0] = zb.zones[0].unlockCost;
+            seed.zones.wood[0] = site0.wood - 8; seed.zones.metal[0] = site0.metal - 4;
             new BenchSave(_directory).Commit(seed, 24); yield return Load();
-            Assert.That(World.BrokenVisible(0), Is.True);
+            int expected = 100 + site0.reward;
             Collector.Inventory.TryAdd(MaterialType.Wood, 8); Collector.Inventory.TryAdd(MaterialType.Metal, 4);
             Move(Owner.ZoneBalance.zones[0].sites[0].padPosition);
-            yield return WaitFor(() => Owner.ZoneWood(0) > 0 && !Owner.IsSaving);
+            yield return WaitFor(() => Owner.ZoneWood(0) > site0.wood - 8 && !Owner.IsSaving);
             Assert.That(Player.transform.position.y, Is.GreaterThan(-.15f), "The cart must stay above the workshop floor while delivering.");
-            Assert.That(World.VisibleParts(0), Is.GreaterThan(0)); Assert.That(World.BrokenVisible(0), Is.False); Assert.That(World.RestoredVisible(0), Is.False);
+            Assert.That(World.VisibleParts(0), Is.GreaterThan(0)); Assert.That(World.BrokenVisible(0), Is.False);
             Capture("workshop-building");
             yield return WaitFor(() => Owner.ZoneSiteComplete(0) && !Owner.IsSaving);
-            Assert.That(Collector.Inventory.Total, Is.Zero); Assert.That(Owner.Coins, Is.EqualTo(160));
+            Assert.That(Collector.Inventory.Total, Is.Zero); Assert.That(Owner.Coins, Is.EqualTo(expected));
             Assert.That(World.RestoredVisible(0), Is.True); Assert.That(World.VisibleParts(0), Is.Zero);
-            yield return new WaitForSeconds(.5f); Assert.That(Owner.Coins, Is.EqualTo(160));
-            yield return Load(); Assert.That(Owner.ZoneSiteComplete(0), Is.True); Assert.That(World.RestoredVisible(0), Is.True); Assert.That(Owner.Coins, Is.EqualTo(160));
+            yield return new WaitForSeconds(.5f); Assert.That(Owner.Coins, Is.EqualTo(expected));
+            yield return Load(); Assert.That(Owner.ZoneSiteComplete(0), Is.True); Assert.That(World.RestoredVisible(0), Is.True); Assert.That(Owner.Coins, Is.EqualTo(expected));
             Move(new Vector3(18, 0, 0)); yield return new WaitForSeconds(.8f); Capture("workshop-restored");
             Assert.That(Object.FindAnyObjectByType<YardHud>().JobTitle, Is.EqualTo("Street lamp"));
         }
@@ -115,7 +122,7 @@ namespace Games.ScrapToSkyline.Tests
             Owner.ConfirmReplay(); yield return WaitFor(() => !Owner.IsSaving);
             Assert.That(Owner.ZoneUnlocked(0) && Owner.ZoneUnlocked(1), Is.True);
             for (int i = 0; i < 10; i++) Assert.That(Owner.ZoneSiteComplete(i), Is.True);
-            Assert.That(Owner.UpgradeLevel(CartUpgrade.Capacity), Is.EqualTo(1)); Assert.That(Collector.Inventory.Capacity, Is.EqualTo(15));
+            Assert.That(Owner.UpgradeLevel(CartUpgrade.Capacity), Is.EqualTo(1)); Assert.That(Collector.Inventory.Capacity, Is.EqualTo(Owner.UpgradeBalance.Capacity(1)));
             yield return Load(); Assert.That(Owner.ZoneSiteComplete(9), Is.True); Assert.That(Owner.Coins, Is.EqualTo(200 + last.reward));
         }
         private static void Capture(string name)

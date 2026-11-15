@@ -96,8 +96,10 @@ namespace Games.ScrapToSkyline.Gameplay
                 }
             }
             float east = _balance.zones[1].center.x + 8.75f;
-            Boundary(new Vector3(east, .65f, 0), new Vector3(.4f, 1.3f, 22));
-            for (int z = -10; z <= 10; z += 2) Fence(new Vector3(east, 0, z), 90, transform);
+            // East edge of the last district; it becomes the Skyline Tower gate (see LandmarkSite).
+            _eastEdge = new GameObject("East district edge"); _eastEdge.transform.SetParent(transform, false);
+            Boundary(new Vector3(east, .65f, 0), new Vector3(.4f, 1.3f, 22)).transform.SetParent(_eastEdge.transform, true);
+            for (int z = -10; z <= 10; z += 2) Fence(new Vector3(east, 0, z), 90, _eastEdge.transform);
             Refresh(); Physics.SyncTransforms();
         }
         private GameObject Art(GameObject prefab, Vector3 position, Transform parent)
@@ -116,9 +118,18 @@ namespace Games.ScrapToSkyline.Gameplay
             if (solid) go.layer = LayerMask.NameToLayer("WorldObstacle");
             return go;
         }
-        private void Boundary(Vector3 position, Vector3 size)
+        private GameObject _eastEdge;
+        internal float EastEdgeX => _balance.zones[1].center.x + 8.75f;
+        /// <summary>Opens the far east edge once the final landmark is unlocked.</summary>
+        internal void SetEastEdgeOpen(bool open, float cameraMaxX)
+        {
+            if (_eastEdge != null && _eastEdge.activeSelf == open) _eastEdge.SetActive(!open);
+            if (_camera != null) _camera.SetExpansionLimit(open ? cameraMaxX : _balance.zones[1].center.x + 5f);
+        }
+        private GameObject Boundary(Vector3 position, Vector3 size)
         {
             var go = Box("Zone boundary", position, size, _grass, true); go.layer = LayerMask.NameToLayer("WorldObstacle"); go.GetComponent<Renderer>().enabled = false;
+            return go;
         }
         private void Pad(string name, Vector3 position, Material material)
         {

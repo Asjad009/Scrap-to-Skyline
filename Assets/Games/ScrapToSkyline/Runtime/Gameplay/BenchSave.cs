@@ -43,6 +43,12 @@ namespace Games.ScrapToSkyline.Gameplay
         public ZoneProgress zones;
         public int[] helperHires = new int[2];
         public bool tutorialCompleted;
+        // Schema-1 additive fields (v2 polish pass). Missing values load as zero/null.
+        public int helperSpeedLevel;
+        public int helperCapacityLevel;
+        public int idleIncomeLevel;
+        public bool starterPackGranted;
+        public ProgressionState progress;
 
         public bool IsBenchComplete => delivered >= BenchSave.BenchWoodGoal;
         public bool IsAwningComplete => awningWood >= BenchSave.AwningWoodGoal && awningMetal >= BenchSave.AwningMetalGoal;
@@ -59,7 +65,7 @@ namespace Games.ScrapToSkyline.Gameplay
         internal const int PavilionWoodGoal = 8;
         internal const int PavilionMetalGoal = 12;
         private const int Schema = 1;
-        private const int MaxFileBytes = 4096;
+        private const int MaxFileBytes = 32768;
         private readonly string _directory;
 
         private readonly object _gate = new object();
@@ -130,31 +136,26 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public static BenchSnapshot CreateReplaySnapshot(BenchSnapshot current)
         {
-            return new BenchSnapshot
-            {
-                revision = current != null ? current.revision + 1 : 1,
-                runId = Guid.NewGuid().ToString("N"),
-                delivered = 0,
-                wood = 0,
-                metal = 0,
-                continued = false,
-                awningWood = 0,
-                awningMetal = 0,
-                awningContinued = false,
-                pavilionWood = 0,
-                pavilionMetal = 0,
-                pavilionContinued = false,
-                firstClear = current != null && current.firstClear,
-                unlockedAccents = current != null && !string.IsNullOrEmpty(current.unlockedAccents) ? current.unlockedAccents : "Default",
-                selectedAccent = current != null && !string.IsNullOrEmpty(current.selectedAccent) ? current.selectedAccent : "Default",
-                completionPhase = false,
-                coins = current?.coins ?? 0,
-                capacityLevel = current?.capacityLevel ?? 0,
-                moveSpeedLevel = current?.moveSpeedLevel ?? 0,
-                collectSpeedLevel = current?.collectSpeedLevel ?? 0,
-                zones = current?.zones?.Copy(),
-                helperHires = current?.helperHires == null ? null : (int[])current.helperHires.Clone()
-            };
+            // Replay resets only the yard restoration run; wallet, upgrades, zones, helpers,
+            // tutorial, progression and purchase grants are carried over unchanged.
+            var next = current != null ? JsonUtility.FromJson<BenchSnapshot>(JsonUtility.ToJson(current)) : new BenchSnapshot();
+            next.revision = current != null ? current.revision + 1 : 1;
+            next.runId = Guid.NewGuid().ToString("N");
+            next.delivered = 0;
+            next.wood = 0;
+            next.metal = 0;
+            next.continued = false;
+            next.awningWood = 0;
+            next.awningMetal = 0;
+            next.awningContinued = false;
+            next.pavilionWood = 0;
+            next.pavilionMetal = 0;
+            next.pavilionContinued = false;
+            if (string.IsNullOrEmpty(next.unlockedAccents)) next.unlockedAccents = "Default";
+            if (string.IsNullOrEmpty(next.selectedAccent)) next.selectedAccent = "Default";
+            next.completionPhase = false;
+            next.helperHires ??= new int[2];
+            return next;
         }
 
         public void Commit(BenchSnapshot snapshot, int capacity)
@@ -257,9 +258,7 @@ namespace Games.ScrapToSkyline.Gameplay
         !(snapshot == null || snapshot.revision <= 0 || snapshot.revision == long.MaxValue ||
         (snapshot.zones != null && !snapshot.zones.IsValid()) ||
         (snapshot.helperHires != null && (snapshot.helperHires.Length != 2 || Array.Exists(snapshot.helperHires, n => n < 0 || n > HelperBalance.MaxPerZone))) ||
-        snapshot.coins < 0 || snapshot.capacityLevel < 0 || snapshot.capacityLevel > CartUpgradeBalance.MaxLevel ||
-        snapshot.moveSpeedLevel < 0 || snapshot.moveSpeedLevel > CartUpgradeBalance.MaxLevel ||
-        snapshot.collectSpeedLevel < 0 || snapshot.collectSpeedLevel > CartUpgradeBalance.MaxLevel ||
+        snapshot.coins < 0 || !LevelsValid(snapshot) || (snapshot.progress != null && !snapshot.progress.IsValid()) ||
         snapshot.delivered < 0 || snapshot.delivered > BenchWoodGoal ||
         snapshot.wood < 0 || snapshot.metal < 0 || (long)snapshot.wood + snapshot.metal > capacity ||
         (snapshot.continued && snapshot.delivered != BenchWoodGoal) ||
@@ -271,6 +270,18 @@ namespace Games.ScrapToSkyline.Gameplay
         snapshot.pavilionMetal < 0 || snapshot.pavilionMetal > PavilionMetalGoal ||
         ((snapshot.pavilionWood > 0 || snapshot.pavilionMetal > 0 || snapshot.pavilionContinued) && (!snapshot.awningContinued || !snapshot.IsAwningComplete || !snapshot.continued || snapshot.delivered != BenchWoodGoal)) ||
         (snapshot.pavilionContinued && (snapshot.pavilionWood != PavilionWoodGoal || snapshot.pavilionMetal != PavilionMetalGoal)));
+
+        internal static int MaxSavedLevel = CartUpgradeBalance.MaxLevel;
+
+        private static bool LevelsValid(BenchSnapshot s)
+        {
+            foreach (var kind in CartUpgradeBalance.Tracks)
+            {
+                int level = CartUpgradeBalance.GetLevel(s, kind);
+                if (level < 0 || level > MaxSavedLevel) return false;
+            }
+            return true;
+        }
 
         public void PreserveAndReset()
         {

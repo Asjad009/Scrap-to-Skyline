@@ -31,6 +31,9 @@ namespace Games.ScrapToSkyline.Idle
             SetRestoredSiteCount(restoredSiteCount);
         }
 
+        /// <summary>Idle income multiplier from the Idle Income upgrade track (1 = base rate).</summary>
+        public float Multiplier { get; set; } = 1f;
+
         public int RestoredSiteCount => _data.pendingCoinsPerSite.Length;
         public DateTime LastAccrualTime => new DateTime(_data.lastAccrualUtcTicks, DateTimeKind.Utc);
         public IdleIncomeSettings Settings => _settings;
@@ -77,7 +80,7 @@ namespace Games.ScrapToSkyline.Idle
             Accrue();
             if (siteIndex < 0 || siteIndex >= _data.pendingCoinsPerSite.Length || _settings.capPerSite <= 0)
                 return 0f;
-            return Mathf.Clamp01(_data.pendingCoinsPerSite[siteIndex] / _settings.capPerSite);
+            return Mathf.Clamp01(_data.pendingCoinsPerSite[siteIndex] / (_settings.capPerSite * Mathf.Max(1f, Multiplier)));
         }
 
         public int ClaimSiteCoins(int siteIndex)
@@ -129,6 +132,8 @@ namespace Games.ScrapToSkyline.Idle
         {
             DateTime now = _utcNow().ToUniversalTime();
             DateTime last = new DateTime(_data.lastAccrualUtcTicks, DateTimeKind.Utc);
+            // Clock moved backwards: credit nothing until real time passes the last accrual again,
+            // so moving the clock back and forward can never create income twice.
             if (now < last)
                 return;
 
@@ -138,8 +143,9 @@ namespace Games.ScrapToSkyline.Idle
 
             double capMinutes = _settings.offlineCapMinutes > 0 ? _settings.offlineCapMinutes : IdleIncomeSettings.OfflineCapMinutes;
             elapsedMinutes = Math.Min(elapsedMinutes, capMinutes);
-            float earned = Mathf.Max(0, _settings.coinsPerMinutePerRestoredSite) * (float)elapsedMinutes;
-            float cap = Mathf.Max(0, _settings.capPerSite);
+            float mult = float.IsNaN(Multiplier) || Multiplier <= 0f ? 1f : Multiplier;
+            float earned = Mathf.Max(0, _settings.coinsPerMinutePerRestoredSite) * mult * (float)elapsedMinutes;
+            float cap = Mathf.Max(0, _settings.capPerSite) * mult;
             for (int i = 0; i < _data.pendingCoinsPerSite.Length; i++)
                 _data.pendingCoinsPerSite[i] = Mathf.Min(cap, _data.pendingCoinsPerSite[i] + earned);
 

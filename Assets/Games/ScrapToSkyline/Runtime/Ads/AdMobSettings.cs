@@ -17,11 +17,20 @@ namespace Games.ScrapToSkyline.Ads
         [SerializeField] private string _iosInterstitialAdUnitId = "ca-app-pub-3940256099942544/4411468910";
 
         [Header("Interstitial Timing Rules")]
-        [Tooltip("Never in the first 3 minutes of a session (seconds).")]
-        [Min(0f)] public float initialSessionQuietPeriodSeconds = 180f;
+        [Tooltip("No interstitial during the player's very first session before this many seconds.")]
+        [Min(0f)] public float firstSessionQuietPeriodSeconds = 300f;
+
+        [Tooltip("No interstitial in later sessions before this many seconds.")]
+        [Min(0f)] public float initialSessionQuietPeriodSeconds = 120f;
 
         [Tooltip("Minimum time between consecutive interstitials (seconds).")]
-        [Min(0f)] public float interstitialCooldownSeconds = 120f;
+        [Min(0f)] public float interstitialCooldownSeconds = 180f;
+
+        [Header("Offers")]
+        [Tooltip("Starter Pack is offered only after this many districts are unlocked (never on first launch).")]
+        [Min(1)] public int starterPackOfferAfterZones = 1;
+        [Tooltip("Seconds after an eligible moment before the Starter Pack offer appears.")]
+        [Min(0f)] public float starterPackOfferDelaySeconds = 4f;
 
         [Tooltip("Trigger interstitial check every Nth completed site.")]
         [Min(1)] public int completedSitesPerInterstitial = 3;
@@ -97,8 +106,11 @@ namespace Games.ScrapToSkyline.Ads
             _androidInterstitialAdUnitId = "ca-app-pub-3940256099942544/1033173712";
             _iosRewardedAdUnitId = "ca-app-pub-3940256099942544/1712485313";
             _iosInterstitialAdUnitId = "ca-app-pub-3940256099942544/4411468910";
-            initialSessionQuietPeriodSeconds = 180f;
-            interstitialCooldownSeconds = 120f;
+            firstSessionQuietPeriodSeconds = 300f;
+            initialSessionQuietPeriodSeconds = 120f;
+            interstitialCooldownSeconds = 180f;
+            starterPackOfferAfterZones = 1;
+            starterPackOfferDelaySeconds = 4f;
             completedSitesPerInterstitial = 3;
             showInterstitialOnZoneUnlock = true;
             freeUpgradeCooldownSeconds = 180f;

@@ -1766,7 +1766,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             string saveDir = !string.IsNullOrEmpty(SaveDirectory) ? SaveDirectory : Application.persistentDataPath;
             string idlePath = Path.Combine(saveDir, "idle-income.json");
-            _idleService = new IdleIncomeService(_idleSettings, GetRestoredSiteCount(), idlePath);
+            _idleService = new IdleIncomeService(_idleSettings, GetRestoredSiteCount(), idlePath, null, IdleMultiplier);
             CheckIdlePopups();
         }
 
@@ -1777,7 +1777,9 @@ namespace Games.ScrapToSkyline.Gameplay
             int offlineCoins = _idleService.GetOfflineEarnings();
             if (offlineCoins > 0)
             {
-                TimeSpan elapsed = _idleService.GetElapsedOfflineTime();
+                TimeSpan elapsed = _idleService.OfflineDurationAtLoad;
+                double capMinutes = _idleSettings != null && _idleSettings.offlineCapMinutes > 0 ? _idleSettings.offlineCapMinutes : IdleIncomeSettings.OfflineCapMinutes;
+                if (elapsed.TotalMinutes > capMinutes) elapsed = TimeSpan.FromMinutes(capMinutes);
                 string durationStr = elapsed.TotalHours >= 1
                     ? $"{(int)elapsed.TotalHours}h {elapsed.Minutes}m"
                     : $"{Mathf.Max(1, (int)elapsed.TotalMinutes)}m";

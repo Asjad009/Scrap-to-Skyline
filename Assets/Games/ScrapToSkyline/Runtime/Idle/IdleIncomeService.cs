@@ -19,8 +19,9 @@ namespace Games.ScrapToSkyline.Idle
         public event Action<int> OfflineClaimed;
         public event Action<int> DailyGiftClaimed;
 
-        public IdleIncomeService(IdleIncomeSettings settings, int restoredSiteCount, string savePath = null, Func<DateTime> utcNow = null)
+        public IdleIncomeService(IdleIncomeSettings settings, int restoredSiteCount, string savePath = null, Func<DateTime> utcNow = null, float multiplier = 1f)
         {
+            Multiplier = multiplier;
             _settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             _savePath = string.IsNullOrEmpty(savePath)
                 ? Path.Combine(Application.persistentDataPath, SaveFileName)
@@ -28,8 +29,13 @@ namespace Games.ScrapToSkyline.Idle
             _utcNow = utcNow ?? (() => DateTime.UtcNow);
             _data = Load();
             _lastSavedTime = _utcNow().ToUniversalTime();
+            // Remember how long the player was away before the first accrual moves the anchor.
+            OfflineDurationAtLoad = GetElapsedOfflineTime();
             SetRestoredSiteCount(restoredSiteCount);
         }
+
+        /// <summary>Real time away when this session started (for the welcome-back popup).</summary>
+        public TimeSpan OfflineDurationAtLoad { get; private set; }
 
         /// <summary>Idle income multiplier from the Idle Income upgrade track (1 = base rate).</summary>
         public float Multiplier { get; set; } = 1f;

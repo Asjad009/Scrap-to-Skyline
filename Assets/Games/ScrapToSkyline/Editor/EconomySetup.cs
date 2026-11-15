@@ -65,7 +65,7 @@ namespace Games.ScrapToSkyline.Editor
             {
                 var idle = AssetDatabase.LoadAssetAtPath<IdleIncomeSettings>(path);
                 if (idle == null) continue;
-                idle.coinsPerMinutePerRestoredSite = 2; idle.capPerSite = 60; idle.offlineCapMinutes = 120; idle.dailyGiftAmount = 60;
+                idle.coinsPerMinutePerRestoredSite = 2; idle.capPerSite = 240; /* 2 h of income per site */ idle.offlineCapMinutes = 120; idle.dailyGiftAmount = 60;
                 EditorUtility.SetDirty(idle);
             }
             foreach (var path in new[] { "Assets/Games/ScrapToSkyline/Content/AdMobSettings.asset", "Assets/Games/ScrapToSkyline/Content/Resources/AdMobSettings.asset" })

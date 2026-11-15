@@ -173,6 +173,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _hudGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 0;
+            FitPortrait(canvas);
 
             var safe = _hudGo.transform.Find("SafeArea");
             if (safe == null) return;
@@ -256,6 +257,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _upgradePanelGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
+            FitPortrait(canvas);
 
             var card = _upgradePanelGo.transform.Find("SafeArea/UpgradeCard");
             if (card == null) return;
@@ -326,6 +328,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _settingsGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 20;
+            FitPortrait(canvas);
 
             var card = _settingsGo.transform.Find("SafeArea/SettingsCard");
             if (card == null) return;
@@ -528,6 +531,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _mainMenuGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 30;
+            FitPortrait(canvas);
 
             var safe = _mainMenuGo.transform.Find("SafeArea");
             if (safe != null)
@@ -559,6 +563,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _zoneUnlockGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 25;
+            FitPortrait(canvas);
 
             var card = _zoneUnlockGo.transform.Find("SafeArea/PopupCard");
             if (card != null)
@@ -593,6 +598,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _offlineEarningsGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 25;
+            FitPortrait(canvas);
 
             var card = _offlineEarningsGo.transform.Find("SafeArea/PopupCard");
             if (card != null)
@@ -636,6 +642,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var canvas = _dailyGiftGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 25;
+            FitPortrait(canvas);
 
             var card = _dailyGiftGo.transform.Find("SafeArea/PopupCard");
             if (card != null)
@@ -1468,6 +1475,17 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 OnPauseClicked();
             }
+        }
+
+        /// <summary>
+        /// Portrait phones taller than 16:9 (e.g. 1080x2400) would clip 540-unit-wide layouts when the
+        /// scaler blends width and height; match width there so cards always fit, height just grows.
+        /// </summary>
+        internal static void FitPortrait(Canvas canvas)
+        {
+            if (canvas == null || Screen.width <= 0 || Screen.height < Screen.width * 1.5f) return;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize) scaler.matchWidthOrHeight = 0f;
         }
 
         private void ApplySafeArea()

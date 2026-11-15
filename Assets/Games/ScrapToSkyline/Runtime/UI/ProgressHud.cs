@@ -57,6 +57,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var scaler = GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(540f, 960f); scaler.matchWidthOrHeight = .5f;
+            UIManager.FitPortrait(canvas);
             _safe = Rect("SafeArea", transform); Stretch(_safe);
             ApplySafeArea();
 

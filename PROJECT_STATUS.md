@@ -146,4 +146,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - Monetization: interstitials never in the first session's first 5 min, 3 min apart, never with Remove Ads; Starter Pack offered after the first district (localized price only); optional 2x restoration reward ad; ad buttons hidden when no ad is ready; ad_rewarded_offer/offline_claim/tutorial_step/level_up/daily_task_complete events added.
 - UX: always-on "NEXT:" goal line with ground arrow, daily tasks panel, Privacy Policy placeholder button, back button closes HUD popups first.
 - Performance: coin piles/HUD text rebuild only on change (no per-frame strings), runtime materials use GPU instancing; Android textures ETC2/ASTC unchanged.
-NEXT: Phase 8 step 1 - full suites, dated development APK, push origin/main.
+
+## Polish pass - Phase 8: verification (2026-11-15)
+- Fixed late finds: welcome-back popup always said "1m" (elapsed read after accrual), boot accrual ignored the Idle upgrade, per-site cap limited offline income to ~30 min (now 2 h); portrait canvases match width so tall phones (1080x2400) never clip.
+- FirstSessionTests (real balance): first coins and restoration within seconds, XP granted, upgrade affordable, daily tasks present, rewards durable and exactly-once across a mid-save reward.
+- Full suites: 209 EditMode and 85 PlayMode pass (1 skipped); development APK in Builds/Polish_<date>/.
+NEXT: phone test (purchases need Play Console products remove_ads/starter_pack), real privacy URL in UIManager.PrivacyPolicyUrl, then receipt validation (Known issues).

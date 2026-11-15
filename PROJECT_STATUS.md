@@ -140,4 +140,10 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 | Gates / landmark gate / helpers | - | 515, 1400 / 14000 / 120, 300 coins |
 | Item coins (yard, WS, RP, tower) / market | - | 1, 2, 3, 4 / 2, 1, 2, 3 per item |
 | Offline cap / idle base | 2 h | 2 coins/min/site, x1-x4 via Idle track |
-NEXT: Phase 4 step 1 - game feel: pickup/delivery juice, camera look-ahead, upgrade/unlock celebrations.
+
+## Polish pass - Phases 4-7: feel, monetization, UX, performance (2026-11-15)
+- Feel: cargo stack wobbles on a spring, delivery ticks rise in pitch, HUD coins roll up with punch and "+N", purchases pop the stack with haptic and "UPGRADED!", level-up/district/tower celebrations (1.6 s, tap to skip), camera look-ahead, helper stride matches speed.
+- Monetization: interstitials never in the first session's first 5 min, 3 min apart, never with Remove Ads; Starter Pack offered after the first district (localized price only); optional 2x restoration reward ad; ad buttons hidden when no ad is ready; ad_rewarded_offer/offline_claim/tutorial_step/level_up/daily_task_complete events added.
+- UX: always-on "NEXT:" goal line with ground arrow, daily tasks panel, Privacy Policy placeholder button, back button closes HUD popups first.
+- Performance: coin piles/HUD text rebuild only on change (no per-frame strings), runtime materials use GPU instancing; Android textures ETC2/ASTC unchanged.
+NEXT: Phase 8 step 1 - full suites, dated development APK, push origin/main.

@@ -688,6 +688,24 @@ namespace Games.ScrapToSkyline.Gameplay
             }
         }
 
+        // Rewarded ad buttons exist only while an ad can actually be shown (and Speed is not running).
+        private float _nextAdButtonCheck;
+        private void UpdateAdButtons()
+        {
+            if (_objective == null || Time.unscaledTime < _nextAdButtonCheck) return;
+            _nextAdButtonCheck = Time.unscaledTime + .5f;
+            if (_speedBoostBtn != null)
+            {
+                bool show = _objective.IsSpeedBoostActive || _objective.IsRewardedAvailable("reward_speed_boost");
+                if (_speedBoostBtn.gameObject.activeSelf != show) _speedBoostBtn.gameObject.SetActive(show);
+            }
+            if (_offlineWatchAdBtn != null && IsOfflineEarningsOpen)
+            {
+                bool ready = _objective.IsRewardedAvailable("reward_job_bonus");
+                if (_offlineWatchAdBtn.gameObject.activeSelf != ready) _offlineWatchAdBtn.gameObject.SetActive(ready);
+            }
+        }
+
         private void RenderCoins()
         {
             int shown = Mathf.FloorToInt(_coinShown + .0001f);
@@ -1354,6 +1372,7 @@ namespace Games.ScrapToSkyline.Gameplay
         {
             if (_lastSafe != Screen.safeArea) ApplySafeArea();
             UpdateCoinRoll(Time.unscaledDeltaTime);
+            UpdateAdButtons();
             if (IsUpgradePanelOpen) RefreshUpgradePanel();
 
             bool backPressed = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;

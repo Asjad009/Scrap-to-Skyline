@@ -1840,6 +1840,7 @@ namespace Games.ScrapToSkyline.Gameplay
         }
 
         private readonly bool[] _yardDone = new bool[3];
+        private readonly int[] _yardCoinShown = { -1, -1, -1 };
         private readonly Vector3[] _yardPadPositions = new Vector3[3];
         private float _nextYardPileRefresh;
 
@@ -1871,7 +1872,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     float progress = _idleService.GetSiteProgress(i);
                     float s = Mathf.Lerp(0.5f, 1.3f, progress);
                     _yardCoinVisuals[i].localScale = new Vector3(s, s, s);
-                    _yardCoinLabels[i].text = "+" + coins;
+                    if (_yardCoinShown[i] != coins) { _yardCoinShown[i] = coins; _yardCoinLabels[i].text = "+" + coins; }
 
                     var delta = _player.position - _yardPadPositions[i];
                     delta.y = 0;

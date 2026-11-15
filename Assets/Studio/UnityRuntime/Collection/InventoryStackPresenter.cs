@@ -116,6 +116,34 @@ namespace Studio.Runtime.Collection
         private float _popTime;
         private const float PopDuration = 0.18f;
 
+        // Stack wobble: a damped spring tilts the load against the cart's acceleration.
+        private Vector3 _lastCartPosition;
+        private Vector3 _lastCartVelocity;
+        private Vector2 _wobble, _wobbleVelocity;
+        private bool _hasCartSample;
+        private const float WobbleMaxDegrees = 5f;
+
+        private void UpdateWobble()
+        {
+            var cart = _stackRoot.parent;
+            float dt = Time.deltaTime;
+            if (cart == null || dt <= 0f) return;
+            Vector3 position = cart.position;
+            if (!_hasCartSample) { _lastCartPosition = position; _hasCartSample = true; return; }
+            Vector3 velocity = (position - _lastCartPosition) / dt;
+            if (velocity.sqrMagnitude > 400f) velocity = Vector3.zero; // teleport or reload
+            Vector3 accel = cart.InverseTransformDirection((velocity - _lastCartVelocity) / dt);
+            _lastCartPosition = position; _lastCartVelocity = velocity;
+            Vector2 target = ReducedEffects || _visible == 0 ? Vector2.zero
+                : Vector2.ClampMagnitude(new Vector2(accel.z, -accel.x) * -0.9f, WobbleMaxDegrees);
+            // Soft spring with a little overshoot so the load jiggles, then settles.
+            Vector2 force = (target - _wobble) * 140f - _wobbleVelocity * 14f;
+            _wobbleVelocity += force * dt;
+            _wobble += _wobbleVelocity * dt;
+            _wobble = Vector2.ClampMagnitude(_wobble, WobbleMaxDegrees);
+            _stackRoot.localRotation = Quaternion.Euler(_wobble.x, 0f, _wobble.y);
+        }
+
         public Vector3 StackWorldPosition => _stackRoot != null ? _stackRoot.position : transform.position;
 
         public void TriggerPickupCue(MaterialType material, float duration)
@@ -138,6 +166,7 @@ namespace Studio.Runtime.Collection
         {
             if (_stackRoot == null)
                 return;
+            UpdateWobble();
             _cue = Mathf.MoveTowards(_cue, 0f, Time.unscaledDeltaTime);
             float pulse = (_cue > 0f && !ReducedEffects) ? 1f + Mathf.Sin((_cue / 0.16f) * Mathf.PI) * 0.06f : 1f;
 

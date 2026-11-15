@@ -377,12 +377,19 @@ namespace Games.ScrapToSkyline.Gameplay
             if (finished) RestoreParts();
         }
 
+        private float _lastTickTime = -10f;
+        private int _tickStreak;
+
         private void PlayTick(MaterialType material)
         {
             if (!_sfxEnabled) return;
             EnsureAudio();
             if (_audioSource != null && _tickClip != null)
             {
+                // Consecutive deliveries climb in pitch so a full unload sounds like a rising scale.
+                _tickStreak = Time.unscaledTime - _lastTickTime < .7f ? Mathf.Min(_tickStreak + 1, 14) : 0;
+                _lastTickTime = Time.unscaledTime;
+                _audioSource.pitch = 1f + _tickStreak * .045f + (material == MaterialType.Metal ? .08f : 0f);
                 _audioSource.PlayOneShot(_tickClip, _tickVolume * _sfxVolume);
             }
         }

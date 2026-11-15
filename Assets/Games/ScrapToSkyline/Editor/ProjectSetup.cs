@@ -191,7 +191,8 @@ namespace Games.ScrapToSkyline.Editor
 
             BuildProfile.SetActiveBuildProfile(profile);
             EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
-            string folder = "Builds/Mobile_Ready_20261114";
+            // Every build lands in a new dated folder; older builds are kept.
+            string folder = "Builds/Polish_" + DateTime.Now.ToString("yyyyMMdd_HHmm");
             Directory.CreateDirectory(folder);
             BuildOptions options = BuildOptions.CompressWithLz4 | BuildOptions.Development | BuildOptions.ConnectWithProfiler;
             string outputPath = $"{folder}/ScrapToSkyline.apk";

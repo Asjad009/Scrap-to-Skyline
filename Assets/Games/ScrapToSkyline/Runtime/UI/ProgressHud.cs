@@ -32,7 +32,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private int _shownLevel = -1, _shownCoins = -1;
         private long _shownXp = -1;
         private string _shownGoal;
-        private float _nextGoalRefresh;
+        private float _nextGoalRefresh, _forceRefreshAt;
+        private long _hudVersion = long.MinValue;
         private Vector3 _goalPos;
         private bool _hasGoal;
         private Rect _lastSafe;
@@ -174,7 +175,17 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_lastSafe != Screen.safeArea) ApplySafeArea();
             float dt = Time.unscaledDeltaTime;
             RefreshXp(dt);
-            if (Time.unscaledTime >= _nextGoalRefresh) { _nextGoalRefresh = Time.unscaledTime + .25f; RefreshGoal(); RefreshDaily(); }
+            if (Time.unscaledTime >= _nextGoalRefresh)
+            {
+                _nextGoalRefresh = Time.unscaledTime + .25f;
+                long version = _owner.HudVersion;
+                // Rebuild text only when something changed (no per-tick string garbage).
+                if (version != _hudVersion || Time.unscaledTime >= _forceRefreshAt)
+                {
+                    _hudVersion = version; _forceRefreshAt = Time.unscaledTime + 5f;
+                    RefreshGoal(); RefreshDaily();
+                }
+            }
             UpdateArrow();
             UpdateFloats(dt);
             if (_toast.activeSelf && (_toastTimer -= dt) <= 0f) _toast.SetActive(false);

@@ -256,9 +256,15 @@ namespace Games.ScrapToSkyline.Gameplay
             pile.SetActive(false);
         }
 
+        private readonly int[] _coinPileShown = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+        private float _nextCoinPileRefresh;
+
         private void UpdateCoinPiles()
         {
             if (_owner == null) return;
+            // Idle accrual touches disk periodically; five refreshes per second are plenty.
+            if (Time.unscaledTime < _nextCoinPileRefresh) return;
+            _nextCoinPileRefresh = Time.unscaledTime + .2f;
             var idle = _owner.IdleService;
             for (int n = 0; n < 10; n++)
             {
@@ -278,7 +284,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     float progress = idle.GetSiteProgress(siteIndex);
                     float s = Mathf.Lerp(0.5f, 1.3f, progress);
                     _coinPileVisuals[n].localScale = new Vector3(s, s, s);
-                    _coinPileLabels[n].text = "+" + coins;
+                    if (_coinPileShown[n] != coins) { _coinPileShown[n] = coins; _coinPileLabels[n].text = "+" + coins; }
 
                     int z = n / 5;
                     int i = n % 5;

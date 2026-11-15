@@ -12,6 +12,7 @@ namespace Games.ScrapToSkyline.Gameplay
     {
         private enum Phase { Idle, Supply, Delivery, Saving }
         private const int SellSite = -2;
+        private const float LocomotionReferenceSpeed = 2.5f;
         private sealed class Worker
         {
             internal int zone, slot, load, site = -1, waypoint;
@@ -249,7 +250,12 @@ namespace Games.ScrapToSkyline.Gameplay
                 budget -= step;
             }
             bool arrived = w.waypoint >= w.route.Length;
-            if (w.animator != null) w.animator.SetFloat(Speed, arrived ? 0 : speed);
+            if (w.animator != null)
+            {
+                w.animator.SetFloat(Speed, arrived ? 0 : speed);
+                // Same cadence rule as the player motor: stride playback follows travel speed (no sliding).
+                w.animator.SetFloat(MotionSpeed, arrived ? 0 : speed / LocomotionReferenceSpeed);
+            }
             return arrived;
         }
         private static void ShowLoad(Worker w)

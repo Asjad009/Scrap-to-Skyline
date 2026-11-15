@@ -38,7 +38,10 @@ namespace Games.ScrapToSkyline.Gameplay
                 bool nowUnlocked = next.zones != null && next.zones.paid[z] >= _zoneBalance.zones[z].unlockCost;
                 if (!wasUnlocked && nowUnlocked)
                 {
-                    _uiManager?.ShowZoneUnlock(z, _zoneBalance.zones[z].name, "New craftsman kiosks, repair benches, and tool sheds await your restoration!");
+                    _uiManager?.ShowZoneUnlock(z, _zoneBalance.zones[z].name, z == 0
+                        ? "Kiosks, lamps and workshops are waiting. Hire helpers here to speed things up!"
+                        : "Bridges, fountains and gardens need you. Bigger jobs, bigger rewards!");
+                    _progressHud?.ShowCelebration(_zoneBalance.zones[z].name.ToUpperInvariant() + " OPEN!", "New district unlocked");
                     NotifyZoneUnlocked();
                     string zoneId = !string.IsNullOrEmpty(_zoneBalance.zones[z].name) ? _zoneBalance.zones[z].name : $"zone_{z}";
                     AnalyticsService.ZoneUnlock(zoneId);

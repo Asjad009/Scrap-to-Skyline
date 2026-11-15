@@ -26,6 +26,8 @@ namespace Games.ScrapToSkyline.Gameplay
 
         // --- read-only progression API for UI
         public Transform PlayerTransform => _player;
+        /// <summary>Changes whenever goal/daily text could change (cheap HUD dirty check).</summary>
+        public long HudVersion => (_state?.revision ?? 0) * 7919L + (_collector != null ? _collector.Inventory.Total : 0) * 131L + DisplayCoins;
         public ProgressHud ProgressHud => _progressHud;
         public int PlayerLevel => _state?.progress?.Level ?? 1;
         public long PlayerXp => _state?.progress?.xp ?? 0;
@@ -120,6 +122,13 @@ namespace Games.ScrapToSkyline.Gameplay
                         _progressHud?.ShowToast("Daily task done! +" + reward + " coins");
                     }
             if (_lastDelta.items > 0 || _lastDelta.xp > 0) _progressHud?.PulseXp();
+            if (_lastDelta.upgrades > 0)
+            {
+                // Make every purchase visible: stack pop, haptic and a floating label on the cart.
+                _upgradeCargo?.TriggerStackPop(MaterialType.Metal);
+                _audioCoordinator?.TriggerMediumHaptic();
+                if (_player != null) _progressHud?.FloatText(_player.position + Vector3.up * 2.2f, "UPGRADED!");
+            }
             if (_lastDelta.sitesCompleted > 0 && next.coins > (previous?.coins ?? 0))
                 OfferDoubleRestorationReward(next.coins - previous.coins);
             _landmark?.Refresh();
@@ -240,7 +249,14 @@ namespace Games.ScrapToSkyline.Gameplay
                 NotifyZoneUnlocked();
             }
             int itemsDelta = (int)((b.landmarkItems) - (a?.landmarkItems ?? 0));
-            if (itemsDelta > 0) { _landmark.PlayDelivery(_player != null ? _player.position : pb.landmarkPadPosition); _audioCoordinator?.OnDepositCommitted(); }
+            if (itemsDelta > 0)
+            {
+                Vector3 from = _player != null ? _player.position : pb.landmarkPadPosition;
+                bool metal = (b.landmarkMetal > (a?.landmarkMetal ?? 0)) && b.landmarkStage == (a?.landmarkStage ?? 0);
+                _buildFeedback?.FlyDeliveryParts(from, pb.landmarkCenter + new Vector3(0f, .6f, 3.2f), metal ? MaterialType.Metal : MaterialType.Wood, itemsDelta);
+                _landmark.PlayDelivery(from);
+                _audioCoordinator?.OnDepositCommitted();
+            }
             if (b.landmarkStage > (a?.landmarkStage ?? 0))
             {
                 _landmark.PlayStageComplete();

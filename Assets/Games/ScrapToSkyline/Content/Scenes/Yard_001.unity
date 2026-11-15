@@ -399,6 +399,8 @@ MonoBehaviour:
   _offset: {x: 0, y: 16, z: -11}
   _centerLimits: {x: 5, y: 4}
   _followTime: 0.18
+  _lookAhead: 1.1
+  _lookAheadTime: 0.45
 --- !u!114 &292113466
 MonoBehaviour:
   m_ObjectHideFlags: 0

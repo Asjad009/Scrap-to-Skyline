@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eff459f7a4157b94f9b1d1f2b1b84b40, type: 3}
+  m_Name: WorldArt
+  m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.WorldArt
+  atlas: {fileID: 2100000, guid: 70d3e7c39d7e5b24d8b80b4012e6428e, type: 2}
+  grass: {fileID: 2100000, guid: f4ae7cb93cb61ef4ab9c16ae2f8977f8, type: 2}
+  path: {fileID: 2100000, guid: 7a145e1b9c7f58a42a103b81dc5eb3f4, type: 2}
+  gold: {fileID: 2100000, guid: 1cedf69d1f94baf408d647639e6a2694, type: 2}
+  grassTile: 4
+  pathTile: 3
+  padSquare: {fileID: 4300000, guid: 0ace6300c50b25e4fb203242dd5db584, type: 2}
+  padRound: {fileID: 4300000, guid: 8d6ba3348a83c314893ba9539f6f45cc, type: 2}
+  coinPile: {fileID: 4300000, guid: ce0f6cabc5739fc46b93aa2e7233ff62, type: 2}
+  gateBarrier: {fileID: 4300000, guid: 9d9e13f6ae55c5a4faa08d0796d9bdc1, type: 2}
+  surroundings: {fileID: 8593437953149561759, guid: 87418cf389ed9804f856446e2eb9a4e8, type: 3}

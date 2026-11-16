@@ -67,6 +67,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 pad.transform.localScale = new Vector3(_zones.padRadius * 2, .025f, _zones.padRadius * 2);
                 pad.GetComponent<Collider>().enabled = false;
                 pad.GetComponent<Renderer>().sharedMaterial = _padMaterial;
+                WorldDressing.Pad(pad, true);
                 var sign = new GameObject("Hire sign"); sign.transform.SetParent(pad.transform, false);
                 sign.transform.SetParent(transform, true); sign.transform.position = HirePosition(z) + new Vector3(0, .1f, -.4f);
                 sign.transform.rotation = Quaternion.Euler(90, 0, 0); sign.transform.localScale = Vector3.one;

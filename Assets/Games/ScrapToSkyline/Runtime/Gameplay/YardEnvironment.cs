@@ -26,7 +26,10 @@ namespace Games.ScrapToSkyline.Gameplay
         private void Awake()
         {
             var ground = GameObject.Find("GreyboxYardGround");
-            if (ground != null) ground.GetComponent<Renderer>().sharedMaterial = _ground;
+            if (ground != null) { ground.GetComponent<Renderer>().sharedMaterial = _ground; WorldDressing.Ground(ground, false); }
+            foreach (Transform child in transform)
+                if (child.name.EndsWith(" walk") || child.name.EndsWith(" court")) WorldDressing.Ground(child.gameObject, true, .012f);
+            WorldDressing.InstallSurroundings(gameObject.scene);
             foreach (string name in new[] { "North", "South", "East", "West", "WoodSupply", "MetalSupply" })
             {
                 var obj = GameObject.Find(name);

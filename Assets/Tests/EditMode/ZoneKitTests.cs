@@ -10,7 +10,7 @@ namespace Games.ScrapToSkyline.EditorTests
     public class ZoneKitTests
     {
         private const string RootDir = "Assets/Games/ScrapToSkyline/Content/Art/ZoneKit";
-        private const string PalettePath = RootDir + "/Textures/T_ZoneKit_Palette.png";
+        private const string PalettePath = "Assets/Games/ScrapToSkyline/Content/Art/WorldKit/Textures/T_World_Atlas.png"; // shared world atlas (WorldKitBuilder)
         private const string MaterialPath = RootDir + "/Materials/MAT_ZoneKit_Shared.mat";
 
         private static readonly string[] RestorableBaseNames = new[]
@@ -43,8 +43,41 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.IsTrue(File.Exists(PalettePath), $"Palette texture missing at {PalettePath}");
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(PalettePath);
             Assert.IsNotNull(tex, "Failed to load palette texture as Texture2D.");
-            Assert.AreEqual(256, tex.width, "Palette texture width should be 256.");
-            Assert.AreEqual(256, tex.height, "Palette texture height should be 256.");
+            Assert.AreEqual(1024, tex.width, "World atlas width should be 1024 (max prop texture size).");
+            Assert.AreEqual(1024, tex.height, "World atlas height should be 1024 (max prop texture size).");
+        }
+
+        // Original (pre-overhaul) union bounds of each restored site. ZoneExpansion builds the gameplay footprint
+        // collider from these renderer bounds, so the art must keep them exactly.
+        private static readonly Dictionary<string, Bounds> OriginalFootprints = new Dictionary<string, Bounds>
+        {
+            ["Kiosk"] = MinMax(-1.23f, 0f, -1.07f, 1.23f, 2.71f, 1.17f),
+            ["StreetLamp"] = MinMax(-.3f, 0f, -.3f, .3f, 3.25f, .3f),
+            ["WorkbenchShed"] = MinMax(-1.34f, 0f, -1.184786f, 1.34f, 2.624801f, 1.21f),
+            ["NoticeBoard"] = MinMax(-.8f, 0f, -.3357757f, .8f, 2.17f, .3357757f),
+            ["Fence"] = MinMax(-1.25f, 0f, -.15f, 1.25f, 1.15f, .15f),
+            ["Bridge"] = MinMax(-1.7f, 0f, -.8100001f, 1.7f, 1.07f, .8100001f),
+            ["Fountain"] = MinMax(-1.457216f, 0f, -1.457216f, 1.457216f, 2.44f, 1.457216f),
+            ["GardenBed"] = MinMax(-1.25f, 0f, -.85f, 1.25f, .85f, .85f),
+            ["Gazebo"] = MinMax(-1.5f, 0f, -1.5f, 1.5f, 3.52f, 1.58f),
+            ["ParkBench"] = MinMax(-.85f, 0f, -.2897114f, .85f, .8716139f, .27f),
+        };
+
+        private static Bounds MinMax(float x0, float y0, float z0, float x1, float y1, float z1)
+        {
+            var b = new Bounds(); b.SetMinMax(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); return b;
+        }
+
+        [Test]
+        public void ZoneKit_RestoredSites_KeepOriginalFootprintBounds()
+        {
+            foreach (var pair in OriginalFootprints)
+            {
+                var restored = AssetDatabase.LoadAssetAtPath<GameObject>($"{RootDir}/Prefabs/{pair.Key}_Restored.prefab");
+                Bounds b = ComputeBounds(restored);
+                Assert.That(Vector3.Distance(b.min, pair.Value.min), Is.LessThan(.0005f), $"{pair.Key} footprint min moved: {b.min:F4}");
+                Assert.That(Vector3.Distance(b.max, pair.Value.max), Is.LessThan(.0005f), $"{pair.Key} footprint max moved: {b.max:F4}");
+            }
         }
 
         [Test]

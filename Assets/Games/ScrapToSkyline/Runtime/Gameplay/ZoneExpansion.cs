@@ -47,7 +47,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private static Material Material(Color color) => new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
         private void Build()
         {
-            _grass = Material(new Color(.36f, .67f, .28f)); _road = Material(new Color(.79f, .75f, .56f)); _gold = Material(new Color(1f, .68f, .12f));
+            _grass = Material(new Color(.36f, .67f, .28f)); _road = Material(new Color(.97f, .93f, .83f)); _gold = Material(new Color(1f, .68f, .12f));
             _oldEast = GameObject.Find("East"); if (_oldEast != null) _oldEast.SetActive(false);
             var oldArt = FindAnyObjectByType<YardEnvironment>();
             if (oldArt != null) foreach (var child in oldArt.GetComponentsInChildren<Transform>())
@@ -58,9 +58,9 @@ namespace Games.ScrapToSkyline.Gameplay
             for (int z = 0; z < 2; z++)
             {
                 var zone = _balance.zones[z];
-                Box(zone.name + " ground", zone.center + Vector3.down * .08f, new Vector3(18, .1f, 22), _grass, true);
-                Box(zone.name + " main walk", zone.center + Vector3.down * .015f, new Vector3(18, .03f, 4), _road, false);
-                Box(zone.name + " site walk", zone.center + Vector3.down * .012f, new Vector3(3.4f, .03f, 19), _road, false);
+                WorldDressing.Ground(Box(zone.name + " ground", zone.center + Vector3.down * .08f, new Vector3(18, .1f, 22), _grass, true), false);
+                WorldDressing.Ground(Box(zone.name + " main walk", zone.center + Vector3.down * .015f, new Vector3(18, .03f, 4), _road, false), true);
+                WorldDressing.Ground(Box(zone.name + " site walk", zone.center + Vector3.down * .012f, new Vector3(3.4f, .03f, 19), _road, false), true);
                 Boundary(zone.center + new Vector3(0, .65f, 10.75f), new Vector3(18, 1.3f, .4f));
                 Boundary(zone.center + new Vector3(0, .65f, -10.75f), new Vector3(18, 1.3f, .4f));
                 for (int x = -8; x <= 8; x += 2) { Fence(zone.center + new Vector3(x, 0, 10.5f), 0, transform); Fence(zone.center + new Vector3(x, 0, -10.5f), 0, transform); }
@@ -74,6 +74,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 barrier.layer = LayerMask.NameToLayer("WorldObstacle");
                 var collider = barrier.AddComponent<BoxCollider>(); collider.center = Vector3.up * .7f; collider.size = new Vector3(.4f, 1.4f, 6);
                 for (int i = -2; i <= 2; i += 2) Fence(zone.gatePosition + Vector3.forward * i, 90, barrier.transform);
+                WorldDressing.GateBarrier(barrier.transform, Vector3.zero);
                 _barriers[z] = barrier;
                 Pad(zone.name + " unlock pad", zone.unlockPadPosition, _gold);
                 _gateLabels[z] = Label(zone.name + " unlock sign", zone.unlockPadPosition + new Vector3(0, .12f, -.5f));
@@ -100,6 +101,7 @@ namespace Games.ScrapToSkyline.Gameplay
             _eastEdge = new GameObject("East district edge"); _eastEdge.transform.SetParent(transform, false);
             Boundary(new Vector3(east, .65f, 0), new Vector3(.4f, 1.3f, 22)).transform.SetParent(_eastEdge.transform, true);
             for (int z = -10; z <= 10; z += 2) Fence(new Vector3(east, 0, z), 90, _eastEdge.transform);
+            WorldDressing.GateBarrier(_eastEdge.transform, new Vector3(east, 0, 0));
             Refresh(); Physics.SyncTransforms();
         }
         private GameObject Art(GameObject prefab, Vector3 position, Transform parent)
@@ -133,7 +135,8 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         private void Pad(string name, Vector3 position, Material material)
         {
-            Box(name, position + Vector3.up * .025f, new Vector3(2.6f, .035f, 2.6f), material, false);
+            // Visual only (collider disabled): rounded bevelled pad slab.
+            WorldDressing.Pad(Box(name, position + Vector3.up * .045f, new Vector3(2.6f, .09f, 2.6f), material, false), false);
         }
         private TextMesh Label(string name, Vector3 position)
         {
@@ -238,6 +241,7 @@ namespace Games.ScrapToSkyline.Gameplay
             cylinder.GetComponent<Renderer>().sharedMaterial = mat;
             var col = cylinder.GetComponent<Collider>();
             if (col != null) DestroyImmediate(col);
+            WorldDressing.CoinPile(cylinder);
 
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(pile.transform, false);

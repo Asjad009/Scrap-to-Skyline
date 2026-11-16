@@ -10,7 +10,7 @@ namespace Games.ScrapToSkyline.EditorTests
     public class YardKitTests
     {
         private const string RootDir = "Assets/Games/ScrapToSkyline/Content/Art/YardKit";
-        private const string PalettePath = RootDir + "/Textures/T_YardKit_Palette.png";
+        private const string PalettePath = "Assets/Games/ScrapToSkyline/Content/Art/WorldKit/Textures/T_World_Atlas.png"; // shared world atlas (WorldKitBuilder)
         private const string MaterialPath = RootDir + "/Materials/MAT_YardKit_Shared.mat";
         private const string ScenePath = RootDir + "/YardKitPreview.unity";
 
@@ -34,17 +34,18 @@ namespace Games.ScrapToSkyline.EditorTests
             var importer=(TextureImporter)AssetImporter.GetAtPath(PalettePath);
             Assert.That(importer.mipmapEnabled,Is.False);
             Assert.That(importer.isReadable,Is.False);
-            Assert.That(importer.filterMode,Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.filterMode,Is.EqualTo(FilterMode.Bilinear));
             var env=Resources.Load<GameObject>("YardEnvironment");Assert.That(env,Is.Not.Null);
             foreach(var c in env.GetComponentsInChildren<Collider>(true))Assert.That(c.enabled,Is.False);
             foreach(string name in PrefabNames)
             {
                 var prefab=AssetDatabase.LoadAssetAtPath<GameObject>($"{RootDir}/Prefabs/{name}.prefab");
-                Assert.That(prefab.GetComponent<Renderer>().shadowCastingMode,Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off));
+                Assert.That(prefab.GetComponent<Renderer>().shadowCastingMode,Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.On));
                 foreach(var uv in prefab.GetComponent<MeshFilter>().sharedMesh.uv)
                 {
-                    Assert.That(uv.x*4f%1f,Is.EqualTo(.5f).Within(.001f));
-                    Assert.That(uv.y*4f%1f,Is.EqualTo(.5f).Within(.001f));
+                    // Atlas UVs: always inside the texture so no tiling bleeds into a neighbouring pack colormap.
+                    Assert.That(uv.x,Is.InRange(0f,1f));
+                    Assert.That(uv.y,Is.InRange(0f,1f));
                 }
             }
         }

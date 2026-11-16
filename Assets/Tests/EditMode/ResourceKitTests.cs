@@ -9,7 +9,7 @@ namespace Games.ScrapToSkyline.EditorTests
     public class ResourceKitTests
     {
         private const string RootDir = "Assets/Games/ScrapToSkyline/Content/Art/ResourceKit";
-        private const string PalettePath = RootDir + "/Textures/T_ResourceKit_Palette.png";
+        private const string PalettePath = "Assets/Games/ScrapToSkyline/Content/Art/WorldKit/Textures/T_World_Atlas.png"; // shared world atlas (WorldKitBuilder)
         private const string SharedMaterialPath = RootDir + "/Materials/MAT_ResourceKit_Shared.mat";
         private const string WoodMeshPath = RootDir + "/Meshes/Mesh_WoodResource.asset";
         private const string MetalMeshPath = RootDir + "/Meshes/Mesh_MetalResource.asset";
@@ -25,7 +25,7 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.IsNotNull(tex, "Failed to load palette texture as Texture2D.");
             Assert.GreaterOrEqual(tex.width, 16, "Texture width should be at least 16.");
             Assert.GreaterOrEqual(tex.height, 16, "Texture height should be at least 16.");
-            Assert.AreEqual(FilterMode.Point, tex.filterMode, "Palette must use Point filtering to avoid color bleeding.");
+            Assert.That(tex.mipmapCount, Is.EqualTo(1), "Atlas has no mipmaps so pack colormaps never bleed into each other.");
             Assert.AreEqual(TextureWrapMode.Clamp, tex.wrapMode, "Palette must use Clamp wrap mode.");
         }
 
@@ -180,18 +180,20 @@ namespace Games.ScrapToSkyline.EditorTests
             var woodMesh = AssetDatabase.LoadAssetAtPath<Mesh>(WoodMeshPath);
             var metalMesh = AssetDatabase.LoadAssetAtPath<Mesh>(MetalMeshPath);
 
-            // Palette layout:
-            // Rows 0-1 (V < 0.50) are Wood swatches
-            // Rows 2-3 (V >= 0.50) are Metal swatches
-            foreach (Vector2 uv in woodMesh.uv)
+            // Sample the shared atlas at every vertex UV: wood must read warm, metal cool/neutral and clearly different.
+            var atlas = new Texture2D(2, 2);
+            atlas.LoadImage(File.ReadAllBytes(PalettePath));
+            Color Average(Mesh mesh)
             {
-                Assert.Less(uv.y, 0.50f, $"Wood mesh vertex UV ({uv.x:F2}, {uv.y:F2}) must point to warm wood palette rows 0-1.");
+                Color sum = Color.black;
+                foreach (Vector2 uv in mesh.uv) sum += atlas.GetPixelBilinear(uv.x, uv.y);
+                return sum / Mathf.Max(1, mesh.uv.Length);
             }
-
-            foreach (Vector2 uv in metalMesh.uv)
-            {
-                Assert.GreaterOrEqual(uv.y, 0.50f, $"Metal mesh vertex UV ({uv.x:F2}, {uv.y:F2}) must point to cool metal palette rows 2-3.");
-            }
+            Color wood = Average(woodMesh), metal = Average(metalMesh);
+            Object.DestroyImmediate(atlas);
+            Assert.Greater(wood.r - wood.b, 0.2f, $"Wood must read warm (avg {wood}).");
+            Assert.Less(metal.r - metal.b, 0.08f, $"Metal must read cool/neutral (avg {metal}).");
+            Assert.Greater(Mathf.Abs(wood.r - metal.r) + Mathf.Abs(wood.b - metal.b), 0.25f, "Wood and metal must be clearly different colours.");
         }
 
         [Test]

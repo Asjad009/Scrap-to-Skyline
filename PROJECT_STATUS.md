@@ -158,3 +158,9 @@ NEXT: phone test (purchases need Play Console products remove_ads/starter_pack),
 - WorldLook/WorldLookSettings: warm sun, soft shadows, trilight ambient, fog; warm post Volume (bloom, grade, vignette) on High only.
 - Quality tiers: Low = RP_Mobile (hard 1024 shadows, no post), High = RP_Mobile_High (soft 2-cascade 2048, 4x MSAA, half-res SSAO); enabled colliders unchanged.
 NEXT: V2 world art from ArtImports packs (ground, sites, props, skyline), keep footprints.
+
+## Visual overhaul V2 - world art (2026-11-16)
+- WorldKitBuilder bakes CC0 Kenney/KayKit/Quaternius models (Assets/ThirdParty, see Docs/ASSET_REGISTER.md) into the existing kit meshes on one 1024 atlas: broken sites are debris, restored ones colourful (flags, flowers, water, lamps).
+- WorldDressing (runtime, visual only): textured grass/flagstone grounds, decals, rounded pads, gold coin piles, cones on locked gates, background ring (hedges, trees, street, cars, buildings, scrap yard).
+- Restored sites are fitted to their original bounds: enabled colliders identical to before (capture dump + ZoneKit footprint test); kit tests now check the shared atlas.
+NEXT: V3 worker/helper life (idle fidget, celebration), helper uniform variant, atlas cart.

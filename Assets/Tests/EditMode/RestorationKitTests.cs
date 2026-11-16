@@ -10,7 +10,7 @@ namespace Games.ScrapToSkyline.EditorTests
     public class RestorationKitTests
     {
         private const string RootDir = "Assets/Games/ScrapToSkyline/Content/Art/RestorationKit";
-        private const string PalettePath = RootDir + "/Textures/T_RestorationKit_Palette.png";
+        private const string PalettePath = "Assets/Games/ScrapToSkyline/Content/Art/WorldKit/Textures/T_World_Atlas.png"; // shared world atlas (WorldKitBuilder)
         private const string MaterialPath = RootDir + "/Materials/MAT_RestorationKit_Shared.mat";
         private const string ScenePath = RootDir + "/RestorationKitPreview.unity";
 

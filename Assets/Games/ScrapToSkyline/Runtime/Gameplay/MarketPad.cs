@@ -33,6 +33,7 @@ namespace Games.ScrapToSkyline.Gameplay
             pad._visual.transform.localScale = new Vector3(Radius * 2f, .025f, Radius * 2f);
             pad._material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(.25f, .78f, .55f) };
             pad._visual.GetComponent<Renderer>().sharedMaterial = pad._material;
+            WorldDressing.Pad(pad._visual, true);
             var sign = new GameObject("Market sign"); sign.transform.SetParent(root.transform, false);
             sign.transform.localPosition = new Vector3(0f, .1f, 0f); sign.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             pad._sign = sign.AddComponent<TextMesh>();

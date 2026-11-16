@@ -49,6 +49,7 @@ namespace Games.ScrapToSkyline.Gameplay
             disk.transform.localScale = new Vector3(diameter, .035f, diameter);
             Destroy(disk.GetComponent<Collider>());
             disk.GetComponent<Renderer>().sharedMaterial = _padMaterial;
+            WorldDressing.Pad(disk, true);
             var label = new GameObject("UPGRADES"); label.transform.SetParent(transform, false);
             label.transform.localPosition = new Vector3(0f, .08f, -.55f);
             label.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);

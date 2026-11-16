@@ -30,8 +30,8 @@ namespace Games.ScrapToSkyline.Gameplay
                 view._restored[j]=Instantiate(view._restoredPrefabs[j],structures[j]);
                 view._restored[j].name="Restored "+j;
                 view._restored[j].transform.position=pads[j].position;
-                foreach(var r in view._damaged[j].GetComponentsInChildren<Renderer>()) {r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;}
-                foreach(var r in view._restored[j].GetComponentsInChildren<Renderer>()) {r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;}
+                foreach(var r in view._damaged[j].GetComponentsInChildren<Renderer>()) {r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;}
+                foreach(var r in view._restored[j].GetComponentsInChildren<Renderer>()) {r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;}
             }
             return view;
         }

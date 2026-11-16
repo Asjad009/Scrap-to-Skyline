@@ -1388,6 +1388,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             // 1. Bench Delivery Pad & Bench Visual
             var pad = Box("Bench delivery pad", transform.position + PadOffset, new Vector3(2.4f, 0.12f, 2.4f), material, new Color(1f, 0.46f, 0.12f));
+            WorldDressing.Pad(pad, false);
             _bench = new GameObject("Completed bench");
             _bench.transform.SetParent(pad.transform.parent, false);
             var center = pad.transform.position;
@@ -1399,6 +1400,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             // 2. Awning Delivery Pad & Awning Visual
             var awningPad = Box("Awning delivery pad", transform.position + AwningPadOffset, new Vector3(2.4f, 0.12f, 2.4f), material, new Color(0.12f, 0.68f, 0.95f));
+            WorldDressing.Pad(awningPad, false);
             _awning = new GameObject("Completed awning");
             _awning.transform.SetParent(awningPad.transform.parent, false);
             var awningCenter = awningPad.transform.position;
@@ -1420,6 +1422,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             // 3. Pavilion Delivery Pad & Pavilion Visual
             var pavilionPad = Box("Pavilion delivery pad", transform.position + PavilionPadOffset, new Vector3(2.4f, 0.12f, 2.4f), material, new Color(0.15f, 0.75f, 0.35f));
+            WorldDressing.Pad(pavilionPad, false);
             _pavilion = new GameObject("Completed pavilion");
             _pavilion.transform.SetParent(pavilionPad.transform.parent, false);
             var pavilionCenter = pavilionPad.transform.position;
@@ -1812,6 +1815,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 if (goldMaterial != null) cylinder.GetComponent<Renderer>().sharedMaterial = goldMaterial;
                 var col = cylinder.GetComponent<Collider>();
                 if (col != null) DestroyImmediate(col);
+                WorldDressing.CoinPile(cylinder);
 
                 var labelGo = new GameObject("Label");
                 labelGo.transform.SetParent(pile.transform, false);

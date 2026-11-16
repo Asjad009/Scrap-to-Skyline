@@ -18,3 +18,19 @@ No paid source, downloaded art, AI-generated bitmap or Blender production asset 
 - Controls: native uGUI Images/Buttons plus Unity's bundled LegacyRuntime font for temporary Pause/Resume labels; no font download or final font choice. This minimal M1b overlay is a prototype; the approved themed uGUI/TMP production UI remains later scope. Joystick images are non-raycasting and the pause overlay owns UI input.
 
 All new content is **prototype**. Physical footprint traversal, touch readability, safe areas and device render/memory costs remain unverified.
+
+## 16 November 2026 — Visual overhaul: third-party CC0 packs
+
+Raw downloads stay in `ArtImports/` (git-ignored). Only the files the WorldKit builder actually uses are copied to `Assets/ThirdParty/<Pack>/` (each folder keeps the pack's own `License.txt`). Pack models are never referenced at runtime: `WorldKitBuilder` bakes them into single-material meshes whose UVs point into one shared 1024x1024 atlas (`Content/Art/WorldKit/Textures/T_World_Atlas.png`, built from the pack colormaps by `Tools/art/build_world_textures.py`).
+
+| Pack | Author / source | License | Used for |
+|---|---|---|---|
+| Fantasy Town Kit 2.0 | Kenney — https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 | Stalls, lantern, pillars, roofs, hedges, trees, banners, planks, wall; `cart`/`wheel` kept for the cart pass |
+| Survival Kit 2.0 | Kenney — https://kenney.nl/assets/survival-kit | CC0 1.0 | Resource planks, crates, workbench/anvil, frame structure, tools, rocks, grass tufts, autumn trees, barrels |
+| City Kit (Roads) | Kenney — https://kenney.nl/assets/city-kit-roads | CC0 1.0 | Construction barrier, cones and warning light on locked gates |
+| City Kit (Industrial) 2.0 | Kenney — https://kenney.nl/assets/city-kit-industrial | CC0 1.0 | Shipping containers, tank and water tower in the west scrap yard |
+| City Kit (Suburban) 2.0 | Kenney — https://kenney.nl/assets/city-kit-suburban | CC0 1.0 | Planter |
+| City Builder Bits 1.0 (free) | Kay Lousberg (KayKit) — https://kaylousberg.com | CC0 1.0 | Background buildings, cars, street lights, benches, bushes |
+| Fantasy Props MegaKit (Standard, free) | Quaternius — https://quaternius.com | CC0 1.0 | Coin pile (idle income piles) |
+
+Project-generated (no third-party source): `T_Grass`, `T_Path`, `T_Decal_Dirt`, `T_Decal_Cracks`, flat atlas swatches, pad meshes, and all swatch-box parts made by `WorldKitBuilder`.

@@ -39,13 +39,13 @@ namespace Games.ScrapToSkyline.Gameplay
 
         private void Build(HelperBalance helpers)
         {
-            _grass = Mat(new Color(.36f, .67f, .28f)); _road = Mat(new Color(.86f, .84f, .78f)); _gold = Mat(new Color(1f, .68f, .12f));
+            _grass = Mat(new Color(.36f, .67f, .28f)); _road = Mat(new Color(.97f, .93f, .83f)); _gold = Mat(new Color(1f, .68f, .12f));
             _stone = Mat(new Color(.82f, .80f, .74f)); _glass = Mat(new Color(.36f, .74f, .92f)); _accent = Mat(new Color(.10f, .65f, .60f));
             _scaffold = Mat(new Color(.95f, .62f, .18f));
             Vector3 c = _balance.landmarkCenter;
-            Box("Landmark ground", c + Vector3.down * .08f, new Vector3(18, .1f, 22), _grass, true);
-            Box("Landmark main walk", c + Vector3.down * .015f, new Vector3(18, .03f, 4), _road, false);
-            Box("Landmark plaza", c + new Vector3(0, -.012f, 1.5f), new Vector3(9, .03f, 9), _road, false);
+            WorldDressing.Ground(Box("Landmark ground", c + Vector3.down * .08f, new Vector3(18, .1f, 22), _grass, true), false);
+            WorldDressing.Ground(Box("Landmark main walk", c + Vector3.down * .015f, new Vector3(18, .03f, 4), _road, false), true);
+            WorldDressing.Ground(Box("Landmark plaza", c + new Vector3(0, -.012f, 1.5f), new Vector3(9, .03f, 9), _road, false), true);
             Wall(c + new Vector3(0, .65f, 10.75f), new Vector3(18, 1.3f, .4f));
             Wall(c + new Vector3(0, .65f, -10.75f), new Vector3(18, 1.3f, .4f));
             Wall(c + new Vector3(8.75f, .65f, 0), new Vector3(.4f, 1.3f, 22));
@@ -176,7 +176,7 @@ namespace Games.ScrapToSkyline.Gameplay
         }
 
         private void Wall(Vector3 position, Vector3 size) { Box("Landmark boundary", position, size, _grass, true).GetComponent<Renderer>().enabled = false; }
-        private void Pad(string name, Vector3 position, Material material) { Box(name, position + Vector3.up * .025f, new Vector3(2.6f, .035f, 2.6f), material, false); }
+        private void Pad(string name, Vector3 position, Material material) { WorldDressing.Pad(Box(name, position + Vector3.up * .045f, new Vector3(2.6f, .09f, 2.6f), material, false), false); }
         private void Fence(Vector3 position, float yaw)
         {
             var go = Instantiate(_zones.fence, transform); go.transform.position = position; go.transform.rotation = Quaternion.Euler(0, yaw, 0);

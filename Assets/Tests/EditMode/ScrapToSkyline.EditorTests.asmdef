@@ -7,7 +7,9 @@
     "GUID:f879f7f5dd624688ae3148ac236e71ca",
     "GUID:4606bad2f1134f66a98777810df69c47",
     "UnityEngine.UI",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

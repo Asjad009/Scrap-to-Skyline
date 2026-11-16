@@ -439,20 +439,10 @@ namespace Games.ScrapToSkyline.Gameplay
         public void ApplyQualitySettings()
         {
             if (_settings == null) return;
-            if (_settings.highQuality)
-            {
-                Application.targetFrameRate = 60;
-                QualitySettings.shadows = ShadowQuality.All;
-                QualitySettings.shadowDistance = 40f;
-                QualitySettings.particleRaycastBudget = 256;
-            }
-            else
-            {
-                Application.targetFrameRate = 30;
-                QualitySettings.shadows = ShadowQuality.Disable;
-                QualitySettings.shadowDistance = 0f;
-                QualitySettings.particleRaycastBudget = 16;
-            }
+            // Shadows, SSAO and post-processing live in the URP asset of each quality level (see WorldLook).
+            WorldLook.ApplyQuality(_settings.highQuality);
+            Application.targetFrameRate = _settings.highQuality ? 60 : 30;
+            QualitySettings.particleRaycastBudget = _settings.highQuality ? 256 : 16;
         }
 
         private void ApplyStaticBatching()

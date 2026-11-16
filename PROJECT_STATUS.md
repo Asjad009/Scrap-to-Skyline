@@ -152,3 +152,9 @@ Mode: two-week prototype; phone testing does not block gameplay work.
 - FirstSessionTests (real balance): first coins and restoration within seconds, XP granted, upgrade affordable, daily tasks present, rewards durable and exactly-once across a mid-save reward.
 - Full suites: 209 EditMode and 85 PlayMode pass (1 skipped); development APK in Builds/Polish_<date>/.
 NEXT: phone test (purchases need Play Console products remove_ads/starter_pack), real privacy URL in UIManager.PrivacyPolicyUrl, then receipt validation (Known issues).
+
+## Visual overhaul V1 - look and camera (2026-11-16)
+- Perspective gameplay camera (35 deg FOV, 50 deg pitch); FollowCameraRig keeps the old 6.5 m portrait half-width at any aspect, same follow/look-ahead.
+- WorldLook/WorldLookSettings: warm sun, soft shadows, trilight ambient, fog; warm post Volume (bloom, grade, vignette) on High only.
+- Quality tiers: Low = RP_Mobile (hard 1024 shadows, no post), High = RP_Mobile_High (soft 2-cascade 2048, 4x MSAA, half-res SSAO); enabled colliders unchanged.
+NEXT: V2 world art from ArtImports packs (ground, sites, props, skyline), keep footprints.

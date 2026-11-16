@@ -104,13 +104,13 @@ namespace Games.ScrapToSkyline.Tests
             var camera = Camera.main;
             Vector3 cameraPosition = camera.transform.position;
             Quaternion cameraRotation = camera.transform.rotation;
-            float size = camera.orthographicSize;
+            float size = camera.orthographicSize, fov = camera.fieldOfView;
             var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
             var enabled = Array.ConvertAll(canvases, c => c.enabled);
             try
             {
                 foreach (var canvas in canvases) canvas.enabled = false;
-                camera.orthographicSize = 1.65f;
+                camera.orthographicSize = 1.65f; camera.fieldOfView = 24f;
                 camera.transform.position = _player.position + new Vector3(2.7f, 3.2f, -4f);
                 camera.transform.LookAt(_player.position + Vector3.up * 0.55f);
                 Capture("00-cart-closeup");
@@ -118,7 +118,7 @@ namespace Games.ScrapToSkyline.Tests
             finally
             {
                 camera.transform.SetPositionAndRotation(cameraPosition, cameraRotation);
-                camera.orthographicSize = size;
+                camera.orthographicSize = size; camera.fieldOfView = fov;
                 for (int i = 0; i < canvases.Length; i++) canvases[i].enabled = enabled[i];
             }
             inventory.ReturnAll();

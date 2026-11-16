@@ -8,7 +8,8 @@
     "GUID:4606bad2f1134f66a98777810df69c47",
     "Unity.InputSystem",
     "UnityEngine.UI",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [
     "Editor"

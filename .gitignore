@@ -86,3 +86,6 @@ desktop.ini
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Raw third-party art packs (only used files are copied into Assets/ThirdParty)
+/ArtImports/

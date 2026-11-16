@@ -87,21 +87,9 @@ namespace Games.ScrapToSkyline.Editor
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
             if (pipeline == null)
                 throw new InvalidOperationException("Installed template's mobile URP asset is missing.");
-            pipeline.supportsHDR = false;
-            pipeline.renderScale = 1f;
-            pipeline.msaaSampleCount = 1;
-            var serializedPipeline = new SerializedObject(pipeline);
-            serializedPipeline.FindProperty("m_MainLightShadowsSupported").boolValue = false;
-            serializedPipeline.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
-            serializedPipeline.ApplyModifiedPropertiesWithoutUndo();
             GraphicsSettings.defaultRenderPipeline = pipeline;
-            for (int level = 0; level < QualitySettings.names.Length; level++)
-            {
-                QualitySettings.SetQualityLevel(level, false);
-                QualitySettings.renderPipeline = pipeline;
-                QualitySettings.vSyncCount = 0;
-                QualitySettings.shadows = UnityEngine.ShadowQuality.Disable;
-            }
+            // Low/High tiers (shadows, MSAA, SSAO renderer) and their quality levels come from the visual setup.
+            VisualLookSetup.ConfigureRenderingTiers();
             QualitySettings.SetQualityLevel(0, false);
             EditorUtility.SetDirty(pipeline);
         }

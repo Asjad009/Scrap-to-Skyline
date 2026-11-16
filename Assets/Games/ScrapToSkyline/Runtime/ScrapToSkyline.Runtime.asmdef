@@ -10,6 +10,8 @@
     "UnityEngine.Purchasing",
     "UnityEngine.Purchasing.Stores",
     "UnityEngine.Purchasing.Security",
-    "Unity.Services.Core"
+    "Unity.Services.Core",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ]
 }

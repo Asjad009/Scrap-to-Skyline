@@ -55,7 +55,8 @@ namespace Games.ScrapToSkyline.Tests
             yield return null; // Allow the portrait presentation to settle after an aspect change.
             float initialScreenY = camera.WorldToViewportPoint(start).y;
             Quaternion rotation = camera.transform.rotation;
-            float zoom = camera.orthographicSize;
+            float fov = camera.fieldOfView;
+            Assert.That(camera.orthographic, Is.False, "Gameplay camera is a narrow-FOV perspective camera.");
             yield return MouseAt(Origin, true);
             yield return MouseAt(Origin + Vector2.up * 200f, true);
             yield return new WaitForSeconds(0.3f);
@@ -80,7 +81,7 @@ namespace Games.ScrapToSkyline.Tests
             Assert.That(_motor.transform.position.x, Is.LessThan(7f));
             Assert.That(_motor.transform.position.z, Is.LessThan(9f), "Cart must leave the corner without getting stuck.");
             Assert.That(camera.transform.rotation, Is.EqualTo(rotation));
-            Assert.That(camera.orthographicSize, Is.EqualTo(zoom));
+            Assert.That(camera.fieldOfView, Is.EqualTo(fov));
             Assert.That(Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>().Length, Is.EqualTo(1));
         }
         [UnityTest]

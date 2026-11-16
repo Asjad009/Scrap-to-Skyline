@@ -1,5 +1,5 @@
+using Studio.Runtime.Camera;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Games.ScrapToSkyline.Gameplay
 {
@@ -8,17 +8,21 @@ namespace Games.ScrapToSkyline.Gameplay
     {
         [SerializeField] private Material _ground;
         private Camera _camera;
-        private void LateUpdate() => UpdateFraming();
+
+        /// <summary>Re-fits the gameplay camera to the current aspect immediately (used by portrait captures).</summary>
         private void UpdateFraming()
         {
-            if (_camera != null) _camera.orthographicSize = Mathf.Max(10.5f, 6.5f / _camera.aspect);
+            var rig = _camera != null ? _camera.GetComponent<FollowCameraRig>() : null;
+            if (rig != null) rig.SnapToTarget();
         }
+
         public static void Install()
         {
             if (Object.FindAnyObjectByType<YardEnvironment>() != null) return;
             var prefab = Resources.Load<GameObject>("YardEnvironment");
             if (prefab != null) Object.Instantiate(prefab).name = "Bright playable yard";
         }
+
         private void Awake()
         {
             var ground = GameObject.Find("GreyboxYardGround");
@@ -28,15 +32,9 @@ namespace Games.ScrapToSkyline.Gameplay
                 var obj = GameObject.Find(name);
                 if (obj != null && obj.TryGetComponent<Renderer>(out var renderer)) renderer.enabled = false;
             }
-            var sun = GameObject.Find("Sun").GetComponent<Light>();
-            sun.intensity = 1.15f;
-            sun.color = new Color(1f, 0.97f, 0.88f);
-            sun.shadows = LightShadows.None;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.55f, 0.59f, 0.64f);
-            var camera = Camera.main;
-            _camera = camera;
-            camera.backgroundColor = new Color(0.55f, 0.84f, 0.92f);
+            var sunObject = GameObject.Find("Sun");
+            _camera = Camera.main;
+            WorldLook.Apply(sunObject != null ? sunObject.GetComponent<Light>() : null, _camera);
             UpdateFraming();
         }
     }

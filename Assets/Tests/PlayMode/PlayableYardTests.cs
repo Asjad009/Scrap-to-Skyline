@@ -32,7 +32,8 @@ namespace Games.ScrapToSkyline.Tests
             var env=Object.FindAnyObjectByType<YardEnvironment>();Assert.That(env,Is.Not.Null);
             foreach(var c in env.GetComponentsInChildren<Collider>()) Assert.That(c.enabled,Is.False,"Decoration must never block a walking route");
             var mats=new HashSet<Material>();int tris=0;
-            foreach(var f in env.GetComponentsInChildren<MeshFilter>()) { tris+=f.sharedMesh.triangles.Length/3; mats.Add(f.GetComponent<Renderer>().sharedMaterial); }
+            // Static-batched decoration shares combined, non-readable meshes: those renderers are left out of this log count.
+            foreach(var f in env.GetComponentsInChildren<MeshFilter>()) { var r=f.GetComponent<MeshRenderer>(); tris+=r!=null&&r.isPartOfStaticBatch?0:(int)(f.sharedMesh.GetIndexCount(0)/3); mats.Add(f.GetComponent<Renderer>().sharedMaterial); }
             Debug.Log($"STS_YARD_PLACEMENT: renderers={env.GetComponentsInChildren<Renderer>().Length}, materials={mats.Count}, triangles={tris}");
             var player=GameObject.Find("WorkerCart").GetComponent<CharacterController>();
             player.GetComponent<MovementMotor>().enabled=false;

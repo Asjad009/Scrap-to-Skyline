@@ -27,6 +27,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private Material _grass, _road, _gold;
         private int _target = -1, _blockedTarget = -1, _context = -99;
         private readonly int[] _partsShown = new int[10];
+        private readonly List<GameObject> _static = new List<GameObject>();
         private bool _refreshedOnce;
         private float _still, _nextTick;
         public int CurrentTarget => _target;
@@ -104,6 +105,10 @@ namespace Games.ScrapToSkyline.Gameplay
             Boundary(new Vector3(east, .65f, 0), new Vector3(.4f, 1.3f, 22)).transform.SetParent(_eastEdge.transform, true);
             for (int z = -10; z <= 10; z += 2) Fence(new Vector3(east, 0, z), 90, _eastEdge.transform);
             WorldDressing.GateBarrier(_eastEdge.transform, new Vector3(east, 0, 0));
+            // Grounds, walks, pads, fences and gate dressing never move: static batches (site art animates, so it stays dynamic).
+            foreach (var root in _barriers) foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true)) _static.Add(r.gameObject);
+            foreach (var r in _eastEdge.GetComponentsInChildren<MeshRenderer>(true)) if (r.enabled) _static.Add(r.gameObject);
+            StaticBatchingUtility.Combine(_static.ToArray(), gameObject);
             Refresh(); Physics.SyncTransforms();
         }
         private GameObject Art(GameObject prefab, Vector3 position, Transform parent)
@@ -113,6 +118,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void Fence(Vector3 position, float yaw, Transform parent)
         {
             var go = Art(_balance.fence, position, parent); go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            if (parent == transform) _static.Add(go);
         }
         private GameObject Box(string name, Vector3 position, Vector3 size, Material material, bool solid)
         {
@@ -120,6 +126,7 @@ namespace Games.ScrapToSkyline.Gameplay
             go.transform.position = position; go.transform.localScale = size; go.GetComponent<Renderer>().sharedMaterial = material;
             go.GetComponent<Collider>().enabled = solid;
             if (solid) go.layer = LayerMask.NameToLayer("WorldObstacle");
+            _static.Add(go);
             return go;
         }
         private GameObject _eastEdge;
@@ -133,6 +140,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private GameObject Boundary(Vector3 position, Vector3 size)
         {
             var go = Box("Zone boundary", position, size, _grass, true); go.layer = LayerMask.NameToLayer("WorldObstacle"); go.GetComponent<Renderer>().enabled = false;
+            _static.Remove(go);
             return go;
         }
         private void Pad(string name, Vector3 position, Material material)

@@ -42,7 +42,7 @@ namespace Games.ScrapToSkyline.Editor
             PlayerSettings.Android.optimizedFramePacing = true;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             EditorUserBuildSettings.buildAppBundle = false;
 
             ConfigureLayers();
@@ -178,9 +178,10 @@ namespace Games.ScrapToSkyline.Editor
                 throw new InvalidOperationException("Create the Android build profiles before building an APK.");
 
             BuildProfile.SetActiveBuildProfile(profile);
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
+            // ASTC for every texture without its own override (all target GLES3 phones support it).
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             // Every build lands in a new dated folder; older builds are kept.
-            string folder = "Builds/Polish_" + DateTime.Now.ToString("yyyyMMdd_HHmm");
+            string folder = "Builds/Visual_" + DateTime.Now.ToString("yyyyMMdd_HHmm");
             Directory.CreateDirectory(folder);
             BuildOptions options = BuildOptions.CompressWithLz4 | BuildOptions.Development | BuildOptions.ConnectWithProfiler;
             string outputPath = $"{folder}/ScrapToSkyline.apk";
@@ -233,7 +234,7 @@ namespace Games.ScrapToSkyline.Editor
             EditorUserBuildSettings.development = development;
             EditorUserBuildSettings.connectProfiler = development;
             EditorUserBuildSettings.allowDebugging = false;
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -250,7 +251,7 @@ namespace Games.ScrapToSkyline.Editor
             if (profile == null)
                 throw new InvalidOperationException("Create the Android build profiles before building an APK.");
             BuildProfile.SetActiveBuildProfile(profile);
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             Directory.CreateDirectory("Builds/" + configuration);
             BuildOptions options = BuildOptions.CompressWithLz4;
             if (development)

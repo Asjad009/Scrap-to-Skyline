@@ -92,6 +92,10 @@ namespace Games.ScrapToSkyline.Tests
             };
             // Render into a phone-shaped target the whole time so aspect-driven framing settles exactly as on a 1080x2400 phone.
             var camera = Camera.main;
+            var stats = new StringBuilder();
+            var recorders = new Dictionary<string, Unity.Profiling.ProfilerRecorder>();
+            foreach (var counter in new[] { "Batches Count", "SetPass Calls Count", "Draw Calls Count", "Triangles Count", "Vertices Count", "Shadow Casters Count" })
+                recorders[counter.Replace(" Count", "")] = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, counter);
             var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             camera.targetTexture = target;
             try
@@ -103,6 +107,11 @@ namespace Games.ScrapToSkyline.Tests
                     Physics.SyncTransforms();
                     yield return new WaitForSeconds(1.6f);
                     foreach (var t in Object.FindObjectsByType<RectTransform>()) if (t.name == "Offer") t.gameObject.SetActive(false);
+                    yield return null;
+                    // Render statistics of the last gameplay-camera frame (editor only; perf budget review).
+                    stats.Append(view.name).Append(':');
+                    foreach (var r in recorders) stats.Append(' ').Append(r.Key).Append(' ').Append(r.Value.LastValue);
+                    stats.AppendLine();
                     Capture(camera, target, Path.Combine(shots, phase + "_" + view.name + ".jpg"));
                 }
                 // Close-up of the worker and cart mid-celebration (no HUD).
@@ -121,6 +130,8 @@ namespace Games.ScrapToSkyline.Tests
                 close.Render(); var prev = RenderTexture.active; RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0); image.Apply(); RenderTexture.active = prev;
                 File.WriteAllBytes(Path.Combine(shots, phase + "_5_worker_closeup.jpg"), image.EncodeToJPG(92));
+                File.WriteAllText(Path.Combine(logs, phase + "_stats.txt"), stats.ToString());
+                foreach (var r in recorders.Values) r.Dispose();
                 Object.Destroy(image); Object.Destroy(close.gameObject);
             }
             finally

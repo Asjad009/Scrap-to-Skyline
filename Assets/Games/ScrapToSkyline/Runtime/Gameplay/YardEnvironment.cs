@@ -39,6 +39,8 @@ namespace Games.ScrapToSkyline.Gameplay
             _camera = Camera.main;
             WorldLook.Apply(sunObject != null ? sunObject.GetComponent<Light>() : null, _camera);
             UpdateFraming();
+            // Decoration never moves: merge it into static batches (one per material; nearly all share the world atlas).
+            StaticBatchingUtility.Combine(gameObject);
         }
     }
 }

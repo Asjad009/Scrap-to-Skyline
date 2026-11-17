@@ -65,6 +65,8 @@ namespace Games.ScrapToSkyline.Editor
         private static void SetPipeline(UniversalRenderPipelineAsset asset, ScriptableRendererData renderer, int msaa, int shadowRes, float distance, int cascades, bool soft)
         {
             var so = new SerializedObject(asset);
+            // Low tier renders the 3D view at 85% (fill-rate headroom for 30 FPS phones); the overlay HUD stays native.
+            so.FindProperty("m_RenderScale").floatValue = soft ? 1f : .85f;
             var list = so.FindProperty("m_RendererDataList");
             list.arraySize = 1;
             list.GetArrayElementAtIndex(0).objectReferenceValue = renderer;

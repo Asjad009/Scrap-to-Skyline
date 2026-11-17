@@ -24,6 +24,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private TextMesh _gateLabel, _padLabel;
         private float _still, _nextTick, _punch;
         private int _floorsShown = -1;
+        private readonly System.Collections.Generic.List<GameObject> _static = new System.Collections.Generic.List<GameObject>();
 
         internal static LandmarkSite Create(BenchObjective owner, Transform player, ProgressionBalance balance, HelperBalance helpers)
         {
@@ -104,6 +105,7 @@ namespace Games.ScrapToSkyline.Gameplay
                     supply.Configure(kind == 0 ? MaterialType.Wood : MaterialType.Metal, 10, 1f, kind == 0 ? helpers.woodPrefab : helpers.metalPrefab);
                 }
             _supplies.SetActive(false);
+            StaticBatchingUtility.Combine(_static.ToArray(), gameObject);
             Refresh();
         }
 
@@ -168,6 +170,7 @@ namespace Games.ScrapToSkyline.Gameplay
             go.transform.position = position; go.transform.localScale = size; go.GetComponent<Renderer>().sharedMaterial = material;
             var collider = go.GetComponent<Collider>(); collider.enabled = solid;
             if (solid) go.layer = LayerMask.NameToLayer("WorldObstacle");
+            if (!name.StartsWith("Tower")) _static.Add(go);
             return go;
         }
 
@@ -178,11 +181,12 @@ namespace Games.ScrapToSkyline.Gameplay
             go.GetComponent<Renderer>().sharedMaterial = material;
         }
 
-        private void Wall(Vector3 position, Vector3 size) { Box("Landmark boundary", position, size, _grass, true).GetComponent<Renderer>().enabled = false; }
+        private void Wall(Vector3 position, Vector3 size) { var go = Box("Landmark boundary", position, size, _grass, true); go.GetComponent<Renderer>().enabled = false; _static.Remove(go); }
         private void Pad(string name, Vector3 position, Material material) { WorldDressing.Pad(Box(name, position + Vector3.up * .045f, new Vector3(2.6f, .09f, 2.6f), material, false), false); }
         private void Fence(Vector3 position, float yaw)
         {
             var go = Instantiate(_zones.fence, transform); go.transform.position = position; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            _static.Add(go);
         }
 
         private TextMesh Label(string name, Vector3 position)

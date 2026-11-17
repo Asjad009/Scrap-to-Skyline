@@ -176,3 +176,9 @@ NEXT: V4 particles (dust, sparkles, confetti, coin shine), restoration drop-in w
 - RestorationFx: new build stages and tower floors drop in with bounce/overshoot (transform restored exactly), restored sites get a shine sweep.
 - UI: kit sprites redrawn glossy with depth (same sizes/borders), runtime panels/buttons rounded via UiSkin, 3D-rendered coin/wood/metal/glass/cart icons + bolt/magnet in the HUD and upgrade rows; duplicate legacy YardHud card no longer drawn.
 NEXT: V5 performance pass (draw calls, ASTC, LOD/shadows on Low), full suites, dev APK, push.
+
+## Visual overhaul V5 - performance and check (2026-11-17)
+- Static batching for yard decor and district/landmark grounds, walks, pads, fences and gate dressing (site art stays dynamic for its animations): editor draw calls 234/197/152/85 -> 114/129/91/57 (yard/workshop/park/tower), 105-123k tris.
+- Textures: atlas 1024, all others <=512, Android ASTC (6x6 world, 4x4 UI) and build subtarget ASTC; Low tier: no post, hard 1024 single-cascade shadows, 85% render scale. No LODs (fixed camera distance).
+- Full suites: EditMode 216 (215 pass, 1 transient Windows file-lock failure passed on rerun), PlayMode 86 pass + 2 opt-in skipped; dev APK Builds/Visual_20261117_1046/ScrapToSkyline.apk (66.5 MB).
+NEXT: phone test (FPS on mid/low-end, cost of soft shadows + SSAO on High), then decide on Skyline Tower art and a dedicated worker model.

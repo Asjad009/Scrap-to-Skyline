@@ -27,10 +27,10 @@ namespace Games.ScrapToSkyline.Editor
             Cache.Clear(); Used.Clear(); Report.Clear();
             var atlas = AtlasMaterial();
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(AtlasPath);
-            foreach (var path in new[] { Art + "/ZoneKit/Materials/MAT_ZoneKit_Shared.mat", YardDir + "/Materials/MAT_YardKit_Shared.mat", Resto + "/Materials/MAT_RestorationKit_Shared.mat", Resto + "/Materials/MAT_Pavilion_Default.mat", ResDir + "/Materials/MAT_ResourceKit_Shared.mat" })
+            foreach (var path in new[] { Art + "/ZoneKit/Materials/MAT_ZoneKit_Shared.mat", YardDir + "/Materials/MAT_YardKit_Shared.mat", Resto + "/Materials/MAT_RestorationKit_Shared.mat", Resto + "/Materials/MAT_Pavilion_Default.mat", ResDir + "/Materials/MAT_ResourceKit_Shared.mat", Art + "/CartKit/Materials/MAT_CartKit_Shared.mat" })
                 StyleAtlas(Load<Material>(path), tex, Color.white);
             StyleAtlas(Load<Material>(Resto + "/Materials/MAT_Pavilion_Milestone.mat"), tex, new Color(1f, .9f, .62f));
-            BuildZoneKit(); BuildRestorationKit(); BuildYardKit(); BuildResourceKit();
+            BuildZoneKit(); BuildRestorationKit(); BuildYardKit(); BuildResourceKit(); BuildCartKit();
             AssetDatabase.SaveAssets();
             CastShadows(new[] { Art + "/ZoneKit/Prefabs", YardDir + "/Prefabs", Resto + "/Prefabs", ResDir + "/Prefabs", "Assets/Games/ScrapToSkyline/Content/Prefabs" });
             var art = BuildRuntimeArt(atlas);
@@ -184,6 +184,29 @@ namespace Games.ScrapToSkyline.Editor
                  .B(0, .055f, .2f, .32f, .17f, .05f, Sw.Teal).B(0, .055f, -.2f, .32f, .17f, .05f, Sw.Teal);
             var m = new List<MeshData> { metal.All() }; FitExact(m, Box(-.222f, -.124f, -.34f, .222f, .126f, .34f)); Write($"{ResDir}/Meshes/Mesh_MetalResource.asset", m[0]);
             Report.Add($"Resources: wood {w[0].Triangles}, metal {m[0].Triangles} tris");
+        }
+
+        // ---------- Cart (authored in place: grips at (+-0.17, 0.88, -0.40), bed floor 0.36, wheel axles at y 0.18) ----------
+
+        private static void BuildCartKit()
+        {
+            var c = new Comp();
+            foreach (float x in new[] { -.42f, .42f }) c.B(x, .24f, .27f, .06f, .08f, 1.22f, Sw.Charcoal);
+            foreach (float z in new[] { -.25f, .75f }) c.C(.57f, .18f, z, .025f, .025f, 1.14f, Sw.Metal, 8, 0, 90f);
+            c.B(0, .29f, .27f, 1.02f, .04f, 1.22f, Sw.DarkWood).MS("FT", "planks", new Vector3(0, .3f, .27f), Vector3.zero, new Vector3(1f, 1f, 1.2f));
+            foreach (float x in new[] { -.505f, .505f }) c.B(x, .47f, .27f, .04f, .24f, 1.22f, Sw.Teal).B(x, .6f, .27f, .06f, .03f, 1.24f, Sw.Gold);
+            c.B(0, .47f, .875f, 1.05f, .24f, .04f, Sw.Teal).B(0, .6f, .875f, 1.07f, .03f, .06f, Sw.Gold).B(0, .41f, -.335f, 1.05f, .12f, .04f, Sw.Teal);
+            c.B(0, .3f, .93f, .9f, .1f, .06f, Sw.Orange);
+            foreach (float x in new[] { -.36f, .36f }) c.B(x, .65f, -.37f, .045f, .5f, .045f, Sw.Charcoal, 0, -7f, 0);
+            c.C(.38f, .88f, -.4f, .028f, .028f, .76f, Sw.Charcoal, 8, 0, 90f).C(.24f, .88f, -.4f, .036f, .036f, .14f, Sw.Red, 8, 0, 90f).C(-.1f, .88f, -.4f, .036f, .036f, .14f, Sw.Red, 8, 0, 90f);
+            c.B(-.49f, .85f, .86f, .02f, .6f, .02f, Sw.Charcoal).B(-.42f, 1.07f, .86f, .14f, .1f, .01f, Sw.Orange);
+            var body = c.All();
+            Write(Art + "/CartKit/Meshes/Mesh_Cart_Body.asset", body);
+            var wheel = new Comp(); wheel.M("FT", "wheel", 0, 0, 0, 0, 1f);
+            var w = new List<MeshData> { wheel.All() };
+            FitExact(w, Box(-.075f, -.18f, -.18f, .078f, .18f, .18f));
+            Write(Art + "/CartKit/Meshes/Mesh_Cart_Wheel.asset", w[0]);
+            Report.Add($"Cart: body {body.Triangles}, wheel {w[0].Triangles} tris");
         }
 
         // ---------- Runtime art: pads, coins, gate dressing, ground materials ----------

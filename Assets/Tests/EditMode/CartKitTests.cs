@@ -9,7 +9,7 @@ namespace Games.ScrapToSkyline.EditorTests
     public class CartKitTests
     {
         private const string RootDir = "Assets/Games/ScrapToSkyline/Content/Art/CartKit";
-        private const string PalettePath = RootDir + "/Textures/T_CartKit_Palette.png";
+        private const string PalettePath = "Assets/Games/ScrapToSkyline/Content/Art/WorldKit/Textures/T_World_Atlas.png"; // shared world atlas (WorldKitBuilder)
         private const string SharedMaterialPath = RootDir + "/Materials/MAT_CartKit_Shared.mat";
         private const string BodyMeshPath = RootDir + "/Meshes/Mesh_Cart_Body.asset";
         private const string WheelMeshPath = RootDir + "/Meshes/Mesh_Cart_Wheel.asset";
@@ -24,7 +24,7 @@ namespace Games.ScrapToSkyline.EditorTests
             Assert.IsNotNull(tex, "Failed to load palette texture as Texture2D.");
             Assert.GreaterOrEqual(tex.width, 16, "Texture width should be at least 16.");
             Assert.GreaterOrEqual(tex.height, 16, "Texture height should be at least 16.");
-            Assert.AreEqual(FilterMode.Point, tex.filterMode, "Palette must use Point filtering to avoid color bleeding.");
+            Assert.That(tex.mipmapCount, Is.EqualTo(1), "Atlas has no mipmaps so pack colormaps never bleed into each other.");
         }
 
         [Test]

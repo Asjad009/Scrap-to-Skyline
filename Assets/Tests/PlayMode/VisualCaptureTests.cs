@@ -105,6 +105,20 @@ namespace Games.ScrapToSkyline.Tests
                     foreach (var t in Object.FindObjectsByType<RectTransform>()) if (t.name == "Offer") t.gameObject.SetActive(false);
                     Capture(camera, target, Path.Combine(shots, phase + "_" + view.name + ".jpg"));
                 }
+                // Close-up of the worker and cart mid-celebration (no HUD).
+                player.enabled = false; player.transform.position = new Vector3(30.5f, start.y, .5f); player.transform.rotation = Quaternion.Euler(0f, 35f, 0f); player.enabled = true;
+                yield return new WaitForSeconds(.5f);
+                Games.ScrapToSkyline.Gameplay.WorkerLife.CelebratePlayer();
+                yield return new WaitForSeconds(.55f);
+                var close = new GameObject("Capture close-up camera").AddComponent<Camera>();
+                close.CopyFrom(camera); close.targetTexture = target; close.fieldOfView = 34f;
+                Vector3 focus = player.transform.position + player.transform.forward * .1f + Vector3.up * .55f;
+                close.transform.position = focus + player.transform.forward * 3.1f + player.transform.right * 1.6f + Vector3.up * 2.2f; close.transform.LookAt(focus);
+                var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+                close.Render(); var prev = RenderTexture.active; RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0); image.Apply(); RenderTexture.active = prev;
+                File.WriteAllBytes(Path.Combine(shots, phase + "_5_worker_closeup.jpg"), image.EncodeToJPG(92));
+                Object.Destroy(image); Object.Destroy(close.gameObject);
             }
             finally
             {

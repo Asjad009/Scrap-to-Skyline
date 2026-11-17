@@ -93,6 +93,9 @@ namespace Games.ScrapToSkyline.Gameplay
                     foreach (var ik in art.GetComponentsInChildren<WorkerGripIK>()) ik.enabled = false;
                     var animator = art.GetComponentInChildren<Animator>();
                     if (animator != null) { animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms; animator.SetFloat(MotionSpeed, 1); }
+                    var helperLook = WorldArt.Default != null ? WorldArt.Default.helperMaterial : null;
+                    if (helperLook != null) foreach (var skin in art.GetComponentsInChildren<SkinnedMeshRenderer>(true)) skin.sharedMaterial = helperLook;
+                    WorkerLife.Attach(animator, false);
                     var w = new Worker { zone = z, slot = slot, body = body.transform, animator = animator, think = slot * _balance.decisionInterval };
                     w.published = (success, accepted) =>
                     {

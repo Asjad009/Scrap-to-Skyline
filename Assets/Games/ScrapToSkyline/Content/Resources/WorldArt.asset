@@ -23,3 +23,4 @@ MonoBehaviour:
   coinPile: {fileID: 4300000, guid: ce0f6cabc5739fc46b93aa2e7233ff62, type: 2}
   gateBarrier: {fileID: 4300000, guid: 9d9e13f6ae55c5a4faa08d0796d9bdc1, type: 2}
   surroundings: {fileID: 8593437953149561759, guid: 87418cf389ed9804f856446e2eb9a4e8, type: 3}
+  helperMaterial: {fileID: 2100000, guid: 44a49864df585e348b44b2594bed3566, type: 2}

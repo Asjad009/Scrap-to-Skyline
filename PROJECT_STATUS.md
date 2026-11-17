@@ -164,3 +164,9 @@ NEXT: V2 world art from ArtImports packs (ground, sites, props, skyline), keep f
 - WorldDressing (runtime, visual only): textured grass/flagstone grounds, decals, rounded pads, gold coin piles, cones on locked gates, background ring (hedges, trees, street, cars, buildings, scrap yard).
 - Restored sites are fitted to their original bounds: enabled colliders identical to before (capture dump + ZoneKit footprint test); kit tests now check the shared atlas.
 NEXT: V3 worker/helper life (idle fidget, celebration), helper uniform variant, atlas cart.
+
+## Visual overhaul V3 - characters and animation (2026-11-17)
+- Worker was already a rigged CC0 Quaternius humanoid (1.4 m) with UAL push clips and no new character/Mixamo files were in ArtImports, so it was extended: Fidget (Idle_Talking_Loop) after idle, Celebrate (Dance_Loop, grip IK eased off) on site completion/level-up; both yield to movement at once.
+- Helpers reuse the rig in a hi-vis yellow uniform (T_Worker_Helper) with the same fidgets; timings live in GameFeelSettings.
+- Cart rebuilt on the atlas (teal tray, plank bed, gold rims, flag, spoked Kenney wheels) at the exact grip/bed/axle points; CartWheelVisual still spins wheels.
+NEXT: V4 particles (dust, sparkles, confetti, coin shine), restoration drop-in with shine sweep, rounded UI skin and icons.

@@ -269,6 +269,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public void ShowCelebration(string title, string subtitle)
         {
+            WorkerLife.CelebratePlayer();
             _celebrateTitle.text = title; _celebrateSub.text = subtitle;
             _celebrateTimer = 1.6f; _celebration.SetActive(true);
         }

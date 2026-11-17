@@ -119,3 +119,21 @@ atlas(); grass(); pavers()
 blob_decal("T_Decal_Dirt", (150, 116, 78), 3)
 blob_decal("T_Decal_Cracks", (96, 78, 62), 9, cracks=True)
 print("ok")
+
+
+def helper_uniform():
+    """Helper variant of the worker texture: teal jacket becomes hi-vis yellow; skin, trousers and stripes stay."""
+    import colorsys
+    src = "Assets/Games/ScrapToSkyline/Content/Art/Worker/Materials/T_Worker_Workwear.png"
+    im = Image.open(src).convert("RGBA"); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if .42 < h < .58 and s > .3 and v > .38:
+                nr, ng, nb = colorsys.hsv_to_rgb(.115, min(1, s * 1.1), min(1, v * 1.75))
+                px[x, y] = (int(nr * 255), int(ng * 255), int(nb * 255), a)
+    im.save("Assets/Games/ScrapToSkyline/Content/Art/Worker/Materials/T_Worker_Helper.png")
+
+
+helper_uniform()

@@ -235,6 +235,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
         public void PlaySiteCompleteFeedback(Vector3 sitePosition, GameObject structureObj = null)
         {
+            WorkerLife.CelebratePlayer();
             SpawnBurst(sitePosition + Vector3.up * 0.5f);
             HapticsController.Instance?.TriggerMediumHaptic();
 

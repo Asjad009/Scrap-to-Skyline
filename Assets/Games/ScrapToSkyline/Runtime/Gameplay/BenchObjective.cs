@@ -340,6 +340,7 @@ namespace Games.ScrapToSkyline.Gameplay
             var inventory = _collector.Inventory;
             if (_upgradeBalance != null && !_upgradeBalance.IsValid()) throw new InvalidOperationException("Invalid cart upgrade balance.");
             _upgradeMotor = _player.GetComponent<MovementMotor>();
+            WorkerLife.Attach(_player.GetComponentInChildren<Animator>(), true);
             _upgradeScanner = _player.GetComponent<PickupScanner>();
             _upgradeCargo = _player.GetComponent<InventoryStackPresenter>();
             CreatePresentation();

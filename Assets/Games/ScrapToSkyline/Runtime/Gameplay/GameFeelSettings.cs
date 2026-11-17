@@ -35,6 +35,11 @@ namespace Games.ScrapToSkyline.Gameplay
         [Range(0.05f, 0.5f)] public float mediumHapticDuration = 0.12f;
         [Range(0f, 1f)] public float mediumHapticIntensity = 0.65f;
 
+        [Header("Worker Life (animation only)")]
+        [Min(1f)] public float workerFidgetDelay = 5f;
+        [Min(1f)] public float workerFidgetInterval = 9f;
+        [Min(.3f)] public float workerCelebrateSeconds = 1.8f;
+
         private static GameFeelSettings _defaultInstance;
         public static GameFeelSettings Default
         {

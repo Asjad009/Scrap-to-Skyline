@@ -10,6 +10,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public Mesh padSquare, padRound, coinPile, gateBarrier;
         public GameObject surroundings;
         public Material helperMaterial;
+        public Material fxSmoke, fxStar, fxRing, fxConfetti, fxShine;
 
         private static WorldArt _default;
         public static WorldArt Default => _default != null ? _default : (_default = Resources.Load<WorldArt>("WorldArt"));

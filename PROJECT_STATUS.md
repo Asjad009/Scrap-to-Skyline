@@ -170,3 +170,9 @@ NEXT: V3 worker/helper life (idle fidget, celebration), helper uniform variant, 
 - Helpers reuse the rig in a hi-vis yellow uniform (T_Worker_Helper) with the same fidgets; timings live in GameFeelSettings.
 - Cart rebuilt on the atlas (teal tray, plank bed, gold rims, flag, spoked Kenney wheels) at the exact grip/bed/axle points; CartWheelVisual still spins wheels.
 NEXT: V4 particles (dust, sparkles, confetti, coin shine), restoration drop-in with shine sweep, rounded UI skin and icons.
+
+## Visual overhaul V4 - effects and UI look (2026-11-17)
+- WorldFx: cart dust per metre, pickup sparkles (warm wood / cool metal), confetti + star pop + ground ring on site completion and level-up, coin-pile twinkles; Reduced on Low/reduced effects.
+- RestorationFx: new build stages and tower floors drop in with bounce/overshoot (transform restored exactly), restored sites get a shine sweep.
+- UI: kit sprites redrawn glossy with depth (same sizes/borders), runtime panels/buttons rounded via UiSkin, 3D-rendered coin/wood/metal/glass/cart icons + bolt/magnet in the HUD and upgrade rows; duplicate legacy YardHud card no longer drawn.
+NEXT: V5 performance pass (draw calls, ASTC, LOD/shadows on Low), full suites, dev APK, push.

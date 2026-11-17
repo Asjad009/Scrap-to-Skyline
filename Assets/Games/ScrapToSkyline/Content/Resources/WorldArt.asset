@@ -24,3 +24,8 @@ MonoBehaviour:
   gateBarrier: {fileID: 4300000, guid: 9d9e13f6ae55c5a4faa08d0796d9bdc1, type: 2}
   surroundings: {fileID: 8593437953149561759, guid: 87418cf389ed9804f856446e2eb9a4e8, type: 3}
   helperMaterial: {fileID: 2100000, guid: 44a49864df585e348b44b2594bed3566, type: 2}
+  fxSmoke: {fileID: 2100000, guid: ca78cf9f7f3c49c428a3287bcb96498d, type: 2}
+  fxStar: {fileID: 2100000, guid: afce69b4f1b553a4d942c7a9661eafd6, type: 2}
+  fxRing: {fileID: 2100000, guid: 0cbde7f86297813499813950aea3397c, type: 2}
+  fxConfetti: {fileID: 2100000, guid: d401bfd6a1c52584f87b0f7cfcf52697, type: 2}
+  fxShine: {fileID: 2100000, guid: 82d08994670356e48aa19c57756aa272, type: 2}

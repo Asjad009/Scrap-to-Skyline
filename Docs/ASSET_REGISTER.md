@@ -32,5 +32,6 @@ Raw downloads stay in `ArtImports/` (git-ignored). Only the files the WorldKit b
 | City Kit (Suburban) 2.0 | Kenney — https://kenney.nl/assets/city-kit-suburban | CC0 1.0 | Planter |
 | City Builder Bits 1.0 (free) | Kay Lousberg (KayKit) — https://kaylousberg.com | CC0 1.0 | Background buildings, cars, street lights, benches, bushes |
 | Fantasy Props MegaKit (Standard, free) | Quaternius — https://quaternius.com | CC0 1.0 | Coin pile (idle income piles) |
+| Particle Pack | Kenney — https://kenney.nl/assets/particle-pack | CC0 1.0 | `smoke_07` (cart dust), `star_06` (sparkles, coin twinkle), `circle_01` (completion ring) |
 
-Project-generated (no third-party source): `T_Grass`, `T_Path`, `T_Decal_Dirt`, `T_Decal_Cracks`, flat atlas swatches, pad meshes, and all swatch-box parts made by `WorldKitBuilder`.
+Project-generated (no third-party source): `T_Grass`, `T_Path`, `T_Decal_Dirt`, `T_Decal_Cracks`, flat atlas swatches, pad meshes, all swatch-box parts made by `WorldKitBuilder`, the redrawn UI kit sprites, confetti/shine textures (`Tools/art/build_ui_textures.py`), `T_Worker_Helper`, and the 3D-rendered UI icons (`FxUiBuilder`, rendered from the game's own meshes).

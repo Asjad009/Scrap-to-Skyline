@@ -78,7 +78,7 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 int index = i;
                 var row = Rect(_names[i], _card); Top(row, 20, 159 + i * 98, 440, 86);
-                var image = row.gameObject.AddComponent<Image>(); image.color = new Color(.10f, .39f, .41f);
+                var image = row.gameObject.AddComponent<Image>(); image.color = new Color(.10f, .39f, .41f); UiSkin.Round(image, true);
                 var button = row.gameObject.AddComponent<Button>(); button.targetGraphic = image;
                 var colors = button.colors; colors.disabledColor = new Color(.49f, .57f, .57f); button.colors = colors;
                 _labels[i] = Label("Upgrade details", row, 8, 3, 424, 80, 20, Color.white);

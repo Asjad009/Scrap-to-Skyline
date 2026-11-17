@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f03e8cb8301874da230da2ee16dec4, type: 3}
+  m_Name: UiSkin
+  m_EditorClassIdentifier: ScrapToSkyline.Runtime::Games.ScrapToSkyline.Gameplay.UiSkin
+  panel: {fileID: 21300000, guid: f7bdd393abd8b3c499d7ad2782c5b817, type: 3}
+  button: {fileID: 21300000, guid: 5cf7dc5efff25de4f8b65b1b10851da9, type: 3}
+  coin: {fileID: 21300000, guid: edb496bd1ed3ed7448c0f81a9a49970a, type: 3}
+  wood: {fileID: 21300000, guid: 2d491dc1e74838748ba06598337226ad, type: 3}
+  metal: {fileID: 21300000, guid: 85071c8422af0384babbfdb60f8b026d, type: 3}
+  glass: {fileID: 21300000, guid: ed8a8f6df3a469e4eb4d94ef41e433c7, type: 3}
+  speed: {fileID: 21300000, guid: 2da124f58c42c6343badf9e7a247f225, type: 3}
+  capacity: {fileID: 21300000, guid: 0197475ccf0c09f41886e8f716193e80, type: 3}
+  collect: {fileID: 21300000, guid: 36e159c621a549e43b5df4453cc7e6ea, type: 3}

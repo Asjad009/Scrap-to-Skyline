@@ -23,6 +23,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private Transform _towerRoot;
         private TextMesh _gateLabel, _padLabel;
         private float _still, _nextTick, _punch;
+        private int _floorsShown = -1;
 
         internal static LandmarkSite Create(BenchObjective owner, Transform player, ProgressionBalance balance, HelperBalance helpers)
         {
@@ -114,6 +115,8 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_supplies.activeSelf != open) _supplies.SetActive(open);
             int stage = _owner.LandmarkStage, n = _floors.Length;
             for (int i = 0; i < n; i++) _floors[i].SetActive(i < stage);
+            if (_floorsShown >= 0) for (int i = _floorsShown; i < stage && i < n; i++) RestorationFx.DropIn(_floors[i], (i - _floorsShown) * .15f);
+            _floorsShown = stage;
             bool building = open && stage < n;
             _scaffoldFrame.SetActive(building);
             if (building) _scaffoldFrame.transform.localPosition = new Vector3(0, .3f + stage * 1.25f, 0);

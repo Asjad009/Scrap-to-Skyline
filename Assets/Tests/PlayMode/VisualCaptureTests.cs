@@ -109,7 +109,10 @@ namespace Games.ScrapToSkyline.Tests
                 player.enabled = false; player.transform.position = new Vector3(30.5f, start.y, .5f); player.transform.rotation = Quaternion.Euler(0f, 35f, 0f); player.enabled = true;
                 yield return new WaitForSeconds(.5f);
                 Games.ScrapToSkyline.Gameplay.WorkerLife.CelebratePlayer();
-                yield return new WaitForSeconds(.55f);
+                Games.ScrapToSkyline.Gameplay.WorldFx.Confetti(player.transform.position + player.transform.forward * 1.2f);
+                yield return new WaitForSeconds(.3f);
+                Games.ScrapToSkyline.Gameplay.WorldFx.Sparkle(player.transform.position + Vector3.up * .95f, new Color(1f, .8f, .45f));
+                yield return new WaitForSeconds(.25f);
                 var close = new GameObject("Capture close-up camera").AddComponent<Camera>();
                 close.CopyFrom(camera); close.targetTexture = target; close.fieldOfView = 34f;
                 Vector3 focus = player.transform.position + player.transform.forward * .1f + Vector3.up * .55f;

@@ -72,6 +72,7 @@ namespace Games.ScrapToSkyline.Gameplay
             if (coinMesh.TryGetComponent<MeshRenderer>(out var renderer)) { renderer.sharedMaterial = art.gold; renderer.shadowCastingMode = ShadowCastingMode.On; }
             coinMesh.transform.localPosition = Vector3.zero;
             coinMesh.transform.localScale = Vector3.one * 5f;
+            WorldFx.AttachTwinkle(coinMesh.transform.parent);
         }
 
         /// <summary>Construction barriers and cones on the approach side of a locked gate (hidden with the barrier).</summary>

@@ -26,6 +26,8 @@ namespace Games.ScrapToSkyline.Gameplay
         private readonly TextMesh[] _coinPileLabels = new TextMesh[10];
         private Material _grass, _road, _gold;
         private int _target = -1, _blockedTarget = -1, _context = -99;
+        private readonly int[] _partsShown = new int[10];
+        private bool _refreshedOnce;
         private float _still, _nextTick;
         public int CurrentTarget => _target;
         public bool BarrierVisible(int zone) => _barriers[zone].activeSelf;
@@ -160,10 +162,14 @@ namespace Games.ScrapToSkyline.Gameplay
                     _broken[n].SetActive(delivered == 0); _restored[n].SetActive(complete);
                     int count = delivered == 0 || complete ? 0 : Mathf.Max(1, Mathf.FloorToInt((float)delivered / (s.wood + s.metal) * _parts[n].Length));
                     for (int p = 0; p < _parts[n].Length; p++) _parts[n][p].SetActive(p < count);
+                    // New build stages drop in with a bounce (never on the first build after load).
+                    if (_refreshedOnce) for (int p = _partsShown[n]; p < count; p++) RestorationFx.DropIn(_parts[n][p], (p - _partsShown[n]) * .12f);
+                    _partsShown[n] = count;
                     _siteLabels[n].text = s.name + (complete ? "\nRESTORED" : "\nWOOD " + _owner.ZoneWood(n) + "/" + s.wood + "  METAL " + _owner.ZoneMetal(n) + "/" + s.metal + "\n+" + s.reward + " COINS");
                     _siteLabels[n].color = unlocked && (i == 0 || _owner.ZoneSiteComplete(n - 1)) ? new Color(.08f, .2f, .24f) : new Color(.4f, .4f, .4f);
                 }
             }
+            _refreshedOnce = true;
         }
         private bool Near(Vector3 position) { var delta = _player.position - position; delta.y = 0; return delta.sqrMagnitude <= _balance.padRadius * _balance.padRadius; }
         private int FindTarget()

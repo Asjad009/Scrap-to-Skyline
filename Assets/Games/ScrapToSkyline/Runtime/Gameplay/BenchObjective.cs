@@ -341,6 +341,7 @@ namespace Games.ScrapToSkyline.Gameplay
             if (_upgradeBalance != null && !_upgradeBalance.IsValid()) throw new InvalidOperationException("Invalid cart upgrade balance.");
             _upgradeMotor = _player.GetComponent<MovementMotor>();
             WorkerLife.Attach(_player.GetComponentInChildren<Animator>(), true);
+            WorldFx.AttachDust(_player);
             _upgradeScanner = _player.GetComponent<PickupScanner>();
             _upgradeCargo = _player.GetComponent<InventoryStackPresenter>();
             CreatePresentation();
@@ -415,6 +416,7 @@ namespace Games.ScrapToSkyline.Gameplay
         private void HandlePickupLanded(MaterialType material)
         {
             _audioCoordinator?.Haptics?.TriggerLightHaptic();
+            if (_player != null) WorldFx.Sparkle(_player.position + Vector3.up * .95f, material == MaterialType.Wood ? new Color(1f, .8f, .45f) : new Color(.6f, .85f, 1f));
         }
 
         public void ApplySettingsToFeedback()
@@ -440,6 +442,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void ApplyQualitySettings()
         {
             if (_settings == null) return;
+            WorldFx.Reduced = !_settings.highQuality || _settings.reducedEffects;
             // Shadows, SSAO and post-processing live in the URP asset of each quality level (see WorldLook).
             WorldLook.ApplyQuality(_settings.highQuality);
             Application.targetFrameRate = _settings.highQuality ? 60 : 30;
@@ -1632,6 +1635,7 @@ namespace Games.ScrapToSkyline.Gameplay
             rect.offsetMax = Vector2.zero;
             var image = panelObj.GetComponent<Image>();
             image.color = color;
+            UiSkin.Round(image);
             return panelObj;
         }
 
@@ -1665,6 +1669,7 @@ namespace Games.ScrapToSkyline.Gameplay
 
             var image = buttonObj.GetComponent<Image>();
             image.color = new Color(0.13f, 0.33f, 0.35f);
+            UiSkin.Round(image, true);
 
             var button = buttonObj.GetComponent<Button>();
             button.targetGraphic = image;

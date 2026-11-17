@@ -207,6 +207,7 @@ namespace Games.ScrapToSkyline.Gameplay
             {
                 _cartCount = cartCard.Find("CartCountText")?.GetComponent<TextMeshProUGUI>();
                 _cartSplit = cartCard.Find("MaterialSplit")?.GetComponent<TextMeshProUGUI>();
+                if (_cartSplit != null) BuildCartIcons(_cartSplit);
                 _cartFill = cartCard.Find("CartBarTrack/CartBarFill") as RectTransform;
             }
 
@@ -221,7 +222,10 @@ namespace Games.ScrapToSkyline.Gameplay
             boostRect.sizeDelta = new Vector2(120f, 54f);
 
             var boostImg = boostObj.GetComponent<Image>();
-            boostImg.color = new Color(0.96f, 0.65f, 0.12f, 0.95f);
+            boostImg.color = new Color(0.98f, 0.6f, 0.12f, 1f);
+            UiSkin.Round(boostImg, true);
+            // The legacy yard HUD duplicates the goal card; keep its data (tests, hints) but stop drawing it under the kit HUD.
+            if (_objective != null && _objective.Hud != null) _objective.Hud.HideVisuals();
 
             _speedBoostBtn = boostObj.GetComponent<Button>();
             _speedBoostBtn.onClick.AddListener(OnSpeedBoostClicked);
@@ -286,6 +290,7 @@ namespace Games.ScrapToSkyline.Gameplay
                 }
                 if (row == null) continue;
                 _upgradeRows[i] = row;
+                SetTrackIcon(row, i);
                 row.offsetMin = new Vector2(row.offsetMin.x, rowTop - rowStep * i - rowHeight);
                 row.offsetMax = new Vector2(row.offsetMax.x, rowTop - rowStep * i);
 
@@ -721,6 +726,54 @@ namespace Games.ScrapToSkyline.Gameplay
             _coinText.text = shown.ToString("N0");
         }
 
+        private TextMeshProUGUI _cartWoodText, _cartMetalText;
+
+        /// <summary>Replaces "Wood: n  Metal: n" with icon + count pairs in the same rect.</summary>
+        private void BuildCartIcons(TextMeshProUGUI split)
+        {
+            var skin = UiSkin.Default;
+            if (skin == null || skin.wood == null || skin.metal == null) return;
+            var row = new GameObject("MaterialIcons", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
+            row.SetParent(split.transform.parent, false);
+            var src = split.rectTransform;
+            row.anchorMin = src.anchorMin; row.anchorMax = src.anchorMax; row.pivot = src.pivot;
+            row.offsetMin = src.offsetMin; row.offsetMax = src.offsetMax;
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleRight; layout.spacing = 4f;
+            layout.childControlWidth = false; layout.childControlHeight = false; layout.childForceExpandWidth = false; layout.childForceExpandHeight = false;
+            float h = Mathf.Clamp(src.rect.height, 22f, 40f);
+            _cartWoodText = IconCount(row, skin.wood, split, h);
+            var gap = new GameObject("Gap", typeof(RectTransform)).GetComponent<RectTransform>(); gap.SetParent(row, false); gap.sizeDelta = new Vector2(10f, h);
+            _cartMetalText = IconCount(row, skin.metal, split, h);
+            split.gameObject.SetActive(false);
+        }
+
+        private static TextMeshProUGUI IconCount(RectTransform row, Sprite icon, TextMeshProUGUI style, float h)
+        {
+            var image = UiSkin.Icon(row, icon); image.rectTransform.sizeDelta = new Vector2(h * 1.3f, h * 1.3f);
+            var text = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            text.transform.SetParent(row, false);
+            text.font = style.font; text.fontSize = style.fontSize * 1.2f; text.color = style.color; text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.MidlineLeft; text.raycastTarget = false; text.text = "0";
+            text.rectTransform.sizeDelta = new Vector2(h * 1.6f, h);
+            return text;
+        }
+
+        private static void SetTrackIcon(Transform row, int track)
+        {
+            var skin = UiSkin.Default;
+            var box = row.Find("IconBox");
+            if (skin == null || box == null) return;
+            var sprite = track switch { 0 => skin.capacity, 1 => skin.speed, 2 => skin.collect, 3 => skin.speed, 4 => skin.capacity, _ => skin.coin };
+            if (sprite == null) return;
+            var existing = box.Find("Icon");
+            if (existing != null) { existing.GetComponent<Image>().sprite = sprite; return; }
+            foreach (Transform child in box) child.gameObject.SetActive(false);
+            var image = UiSkin.Icon(box, sprite);
+            var rt = image.rectTransform; rt.anchorMin = new Vector2(.1f, .1f); rt.anchorMax = new Vector2(.9f, .9f); rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            if (track >= 3) image.color = new Color(1f, .93f, .7f);
+        }
+
         public void RenderHud(int job, int totalJobs, string title, string progress,
             float goalFraction, int cartCurrent, int cartCapacity, int cartWood, int cartMetal)
         {
@@ -735,7 +788,8 @@ namespace Games.ScrapToSkyline.Gameplay
 
             if (_cartCount != null)
                 _cartCount.text = cartCurrent + " / " + cartCapacity;
-            if (_cartSplit != null)
+            if (_cartWoodText != null) { _cartWoodText.text = cartWood.ToString(); _cartMetalText.text = cartMetal.ToString(); }
+            else if (_cartSplit != null)
                 _cartSplit.text = "Wood: " + cartWood + "   Metal: " + cartMetal;
             if (_cartFill != null)
             {
@@ -771,7 +825,8 @@ namespace Games.ScrapToSkyline.Gameplay
             int cartTotal = cartWood + cartMetal;
             if (_cartCount != null)
                 _cartCount.text = cartTotal + " / " + capacity;
-            if (_cartSplit != null)
+            if (_cartWoodText != null) { _cartWoodText.text = cartWood.ToString(); _cartMetalText.text = cartMetal.ToString(); }
+            else if (_cartSplit != null)
                 _cartSplit.text = "Wood: " + cartWood + "   Metal: " + cartMetal;
             if (_cartFill != null)
             {

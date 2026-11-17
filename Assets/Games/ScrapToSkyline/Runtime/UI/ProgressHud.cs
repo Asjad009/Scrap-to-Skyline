@@ -270,6 +270,7 @@ namespace Games.ScrapToSkyline.Gameplay
         public void ShowCelebration(string title, string subtitle)
         {
             WorkerLife.CelebratePlayer();
+            WorldFx.ConfettiAtPlayer();
             _celebrateTitle.text = title; _celebrateSub.text = subtitle;
             _celebrateTimer = 1.6f; _celebration.SetActive(true);
         }
@@ -347,7 +348,9 @@ namespace Games.ScrapToSkyline.Gameplay
         }
         private static RectTransform Panel(string name, Transform parent, Color color)
         {
-            var rt = Rect(name, parent); var img = rt.gameObject.AddComponent<Image>(); img.color = color; img.raycastTarget = false; return rt;
+            var rt = Rect(name, parent); var img = rt.gameObject.AddComponent<Image>(); img.color = color; img.raycastTarget = false;
+            if (name != "Celebration") UiSkin.Round(img, name.Contains("Yes") || name.Contains("No") || name.Contains("Button"));
+            return rt;
         }
         private static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions align)
         {

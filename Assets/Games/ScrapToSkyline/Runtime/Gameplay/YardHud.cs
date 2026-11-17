@@ -36,6 +36,9 @@ namespace Games.ScrapToSkyline.Gameplay
         public RectTransform Header => _header;
         public bool MetalVisible => _metalRow.activeSelf;
 
+        /// <summary>Stops rendering this legacy panel (texts keep updating) when the kit HUD shows the same data.</summary>
+        public void HideVisuals() { if (_canvas != null) _canvas.enabled = false; }
+
         public static YardHud Create(Transform owner)
         {
             var go = new GameObject("Yard HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
